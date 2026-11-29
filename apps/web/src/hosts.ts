@@ -6,6 +6,9 @@ import type { LocationRewrite } from '@tanstack/react-router'
 import { appSubjects, getSubject, ROOT_DOMAIN, subjectUrl } from './subjects'
 
 /** Gamle adresser som skal over til ny. Brukes av src/server.ts. */
+/** Stien på alle verter som src/server.ts sender videre til PostHog. */
+export const INGEST_PATH = '/ingest'
+
 export const LEGACY_HOSTS: Record<string, string> = { ttk: 'ttk4115' }
 
 export type HostInfo = {

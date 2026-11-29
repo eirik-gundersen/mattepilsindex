@@ -1,5 +1,7 @@
 // Felles HTML-skall for forsiden og alle fag. Fagene legger til egen tittel, CSS og fonter i sin route.tsx.
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { startAnalytics } from '#/shared/analytics'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -15,6 +17,7 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  useEffect(startAnalytics, [])
   return (
     <html lang="nb">
       <head>

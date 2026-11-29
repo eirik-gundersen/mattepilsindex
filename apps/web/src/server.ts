@@ -1,5 +1,6 @@
 // Serverinngang. Det meste går rett til TanStack Start; dette tar seg av vertene først:
 //
+//  0. /ingest/… går til PostHog (besøkstelling, src/shared/analytics.ts).
 //  1. Gamle adresser (ttk.mattepils.no): nettleseren får en side som tar med fremgangen fra localStorage
 //     over til den nye adressen. Alt annet (bots, .txt-filer) får 301.
 //  2. mattepils.no/ttk4115/… → 301 til ttk4115.mattepils.no/…
@@ -7,7 +8,7 @@
 //  4. Chatboter får markdown for siden de ber om (src/shared/context). Det samme får alle som legger .md bak adressen.
 import { env } from 'cloudflare:workers'
 import { createServerEntry, createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
-import { LEGACY_HOSTS, parseHost, subjectOfPath } from './hosts'
+import { INGEST_PATH, LEGACY_HOSTS, parseHost, subjectOfPath } from './hosts'
 import { makeTools, renderFull, renderIndex, renderPage } from './shared/context/context'
 import { contexts } from './shared/context/registry'
 import { handoffPage } from './shared/handoff'
@@ -35,6 +36,17 @@ function markdown(body: string, status = 200) {
   })
 }
 
+// PostHog i EU. Samme opprinnelse som siden, så adblockere ikke stopper tellingen.
+async function ingest(request: Request, url: URL) {
+  const rest = url.pathname.slice(INGEST_PATH.length)
+  const origin = rest.startsWith('/static/') ? 'https://eu-assets.i.posthog.com' : 'https://eu.i.posthog.com'
+  const headers = new Headers(request.headers)
+  headers.delete('cookie')
+  const ip = request.headers.get('cf-connecting-ip')
+  if (ip) headers.set('x-forwarded-for', ip)
+  return fetch(new Request(`${origin}${rest}${url.search}`, { method: request.method, headers, body: request.body, redirect: 'manual' }))
+}
+
 async function asset(url: URL, path: string) {
   const res = await env.ASSETS.fetch(new URL(path, url))
   return res.ok ? res : null
@@ -45,6 +57,8 @@ export default createServerEntry({
     const url = new URL(request.url)
     const host = parseHost(url.host)
     const isRead = request.method === 'GET' || request.method === 'HEAD'
+
+    if (url.pathname.startsWith(`${INGEST_PATH}/`)) return ingest(request, url)
 
     // 1. Gamle adresser
     const legacy = host.base && host.sub ? LEGACY_HOSTS[host.sub] : undefined
