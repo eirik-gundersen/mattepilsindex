@@ -1,5 +1,6 @@
 // Startsiden for __CODE_UPPER__. Eksempelet viser mønsteret for state: én rad per tema i samlingen «topics».
-import { createFileRoute } from '@tanstack/react-router'
+// Markdown-versjonen for chatboter står i src/subjects/__CODE__/context.ts (stien '/').
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useHydrated } from '#/shared/state/store'
 import { topics } from '#/subjects/__CODE__/data/topics'
 import { store, type TopicState } from '#/subjects/__CODE__/lib/store'
@@ -29,7 +30,9 @@ function Home() {
                   store.log('topic-done', { ref: t.id, v: e.target.checked })
                 }}
               />
-              <span>{t.title}</span>
+              <Link to="/__CODE__/tema/$id" params={{ id: t.id }}>
+                {t.title}
+              </Link>
             </label>
           </li>
         ))}

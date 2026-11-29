@@ -5,8 +5,12 @@
 //  - public/ har ingenting på rot utenom forsidens egne filer (ellers vinner de over fagenes rotfiler)
 //  - hvert fag i appen har sitt domene i wrangler.jsonc
 //  - fagkodene er gyldige og unike
+//  - hvert fag i appen har LLM-kontekst: src/subjects/<kode>/context.ts, eller en statisk public/<kode>/llms.txt
+//  - med context.ts: hver side i src/routes/<kode>/ har en side i konteksten med samme sti, og hver side
+//    lar seg lage som markdown under MAX_PAGE_BYTES
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
+import { makeTools, MAX_PAGE_BYTES, renderFull, renderIndex, renderPage, type SubjectContext } from '../src/shared/context/context'
 import { subjects } from '../src/subjects'
 
 const web = join(import.meta.dir, '..')
@@ -37,6 +41,57 @@ for (const d of dirs('public')) {
   if (d.isDirectory() ? !app.has(d.name) : !ROOT_PUBLIC.has(d.name)) {
     errors.push(`public/${d.name}: filer for et fag skal ligge i public/<fagkode>/`)
   }
+}
+
+/** Stiene en rutemappe gir, i TanStack sin filrutenotasjon: tema.$id.tsx → /tema/$id. */
+function routePaths(dir: string): string[] {
+  const out: string[] = []
+  const walk = (d: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith('-')) continue
+      const p = join(d, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (/\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name)) {
+        const segs = relative(dir, p).replace(/\.tsx?$/, '').split(/[/.]/).filter((x) => x !== 'route' && x !== 'index')
+        out.push('/' + segs.filter((x) => !x.startsWith('(') && !x.startsWith('_')).join('/'))
+      }
+    }
+  }
+  walk(dir)
+  return [...new Set(out)]
+}
+
+for (const c of app) {
+  const ctxFile = join(web, 'src/subjects', c, 'context.ts')
+  if (!existsSync(ctxFile)) {
+    if (!existsSync(join(web, 'public', c, 'llms.txt'))) errors.push(`${c}: mangler LLM-kontekst (src/subjects/${c}/context.ts)`)
+    continue
+  }
+  const { context } = (await import(ctxFile)) as { context: SubjectContext }
+  const pagePaths = new Set(context.pages.map((p) => p.path))
+  for (const r of routePaths(join(web, 'src/routes', c))) {
+    if (!pagePaths.has(r)) errors.push(`${c}: siden ${r} mangler i context.ts (chatboter får ingenting når lenken limes inn)`)
+  }
+  const tools = makeTools(`https://${c}.mattepils.no`, async (f) => {
+    const p = join(web, 'public', c, f)
+    return existsSync(p) ? readFileSync(p, 'utf8') : null
+  })
+  const tooBig = (what: string, md: string) => {
+    const n = new TextEncoder().encode(md).length
+    if (n > MAX_PAGE_BYTES) errors.push(`${c}: ${what} er ${Math.round(n / 1000)} kB som markdown (grense ${MAX_PAGE_BYTES / 1000} kB)`)
+  }
+  tooBig('llms.txt', renderIndex(context, tools))
+  for (const page of context.pages) {
+    const all = page.path.includes('$') ? (page.list?.() ?? []) : [{}]
+    if (page.path.includes('$') && !page.list) errors.push(`${c}: ${page.path} mangler list(), så llms.txt kan ikke lenke til sidene`)
+    for (const params of all) {
+      const path = page.path.replace(/\$([A-Za-z0-9_]+)/g, (_, k: string) => params[k as keyof typeof params] ?? '')
+      const md = await renderPage(context, path, tools)
+      if (!md) errors.push(`${c}: ${path} gir ingen markdown`)
+      else tooBig(path, md)
+    }
+  }
+  await renderFull(context, tools)
 }
 
 if (errors.length) {

@@ -39,3 +39,13 @@ body {
 a { color: var(--accent); }
 
 .wrap { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}

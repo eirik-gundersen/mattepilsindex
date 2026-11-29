@@ -3,11 +3,13 @@
 //  1. Gamle adresser (ttk.mattepils.no): nettleseren får en side som tar med fremgangen fra localStorage
 //     over til den nye adressen. Alt annet (bots, .txt-filer) får 301.
 //  2. mattepils.no/ttk4115/… → 301 til ttk4115.mattepils.no/…
-//  3. Chatboter som henter forsiden til et fag får fagets llms.txt i stedet for HTML.
-//  4. Filer på rot av et fag (ttk4115.mattepils.no/llms.txt) hentes fra public/ttk4115/.
+//  3. Filer på rot av et fag (ttk4115.mattepils.no/llms.txt) hentes fra public/ttk4115/.
+//  4. Chatboter får markdown for siden de ber om (src/shared/context). Det samme får alle som legger .md bak adressen.
 import { env } from 'cloudflare:workers'
 import { createServerEntry, createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
 import { LEGACY_HOSTS, parseHost, subjectOfPath } from './hosts'
+import { makeTools, renderFull, renderIndex, renderPage } from './shared/context/context'
+import { contexts } from './shared/context/registry'
 import { handoffPage } from './shared/handoff'
 
 const start = createStartHandler(defaultStreamHandler)
@@ -24,6 +26,13 @@ function wantsMarkdown(req: Request) {
 
 function wantsHtml(req: Request) {
   return req.method === 'GET' && (req.headers.get('accept') ?? '').includes('text/html') && !wantsMarkdown(req)
+}
+
+function markdown(body: string, status = 200) {
+  return new Response(body, {
+    status,
+    headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'User-Agent, Accept', 'cache-control': 'public, max-age=300' },
+  })
 }
 
 async function asset(url: URL, path: string) {
@@ -59,20 +68,33 @@ export default createServerEntry({
     // På fagets subdomene, eller /<fag> på ukjente verter (workers.dev).
     const subject = host.subject ?? (host.base ? null : pathSubject)
     if (subject && isRead) {
-      const home = host.subject ? '/' : `/${subject}`
-      // 3. Chatboter på forsiden av faget
-      if ((url.pathname === home || url.pathname === '/index.md') && wantsMarkdown(request)) {
-        const res = await asset(url, `/${subject}/llms.txt`)
-        if (res) {
-          return new Response(res.body, {
-            headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'User-Agent, Accept', 'cache-control': 'no-store' },
-          })
-        }
-      }
-      // 4. Rotfiler for faget, f.eks. /llms.txt og /llm/2024.txt
-      if (host.subject && /\.[a-z0-9]+$/i.test(url.pathname) && pathSubject !== subject) {
-        const res = await asset(url, `/${subject}${url.pathname}`)
+      // Stien inne i faget og adressen faget har utad.
+      const path = host.subject ? url.pathname : url.pathname.slice(subject.length + 1) || '/'
+      const base = host.subject ? url.origin : `${url.origin}/${subject}`
+      const isFile = /\.[a-z0-9]+$/i.test(path)
+
+      // 3. Filer i public/<fag>/ nås fra rot av faget, f.eks. /llms.txt og /llm/2024.txt
+      if (isFile && host.subject && pathSubject !== subject) {
+        const res = await asset(url, `/${subject}${path}`)
         if (res) return res
+      }
+
+      // 4. Markdown for chatboter: samme adresse, eller adressen med .md bak
+      const ctx = contexts[subject]
+      if (ctx) {
+        const tools = makeTools(base, async (file) => (await asset(url, `/${subject}/${file}`))?.text() ?? null)
+        if (path === '/llms.txt') return markdown(renderIndex(ctx, tools))
+        if (path === '/llms-full.txt') return markdown(await renderFull(ctx, tools))
+        if (path.endsWith('.md') || (!isFile && wantsMarkdown(request))) {
+          const page = path === '/index.md' ? '/' : path.replace(/\.md$/, '')
+          const body = await renderPage(ctx, page, tools)
+          if (body) return markdown(body)
+          if (path.endsWith('.md')) return markdown(`# Fant ikke siden\n\nSe oversikten: ${tools.url('/llms.txt')}\n`, 404)
+        }
+      } else if ((path === '/' || path === '/index.md') && wantsMarkdown(request)) {
+        // Fag uten context.ts (ttk4115): forsiden gir fagets statiske llms.txt.
+        const res = await asset(url, `/${subject}/llms.txt`)
+        if (res) return markdown(await res.text())
       }
     }
 
