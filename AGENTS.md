@@ -15,7 +15,7 @@ Bun er pakkebehandler og kjører scriptene. Koden i appen kjører på workerd, s
 
 - `bun install`
 - `bun run dev`: http://localhost:3000 er forsiden, og `http://<fagkode>.localhost:3000` er et fag.
-- `bun run check`: typecheck og sjekk av fagregisteret.
+- `bun run check`: bygger (det lager `routeTree.gen.ts` for nye ruter), typechecker og sjekker fagregisteret.
 - `bun run test`
 - `bun run build`
 - `bun new-subject <fagkode> "<navn>"`

@@ -16,10 +16,10 @@ Ingenting av dette er gjort ennå. Dagens sider kjører uendret.
 1. **Deploy uten domener.** `cd apps/web && bun run build && bunx wrangler deploy`. Test på `mattepils-web.<konto>.workers.dev`: forsiden ligger på `/` og faget på `/ttk4115`.
 2. **ttk4115.mattepils.no.** Ta inn linjen for `ttk4115.mattepils.no` i `routes` i `wrangler.jsonc` og deploy. Klikk gjennom faget der.
 3. **mattepils.no.** Fjern A-recorden for root (`216.198.79.1`) i Cloudflare-DNS. Ta inn linjen for `mattepils.no` og deploy. Fjern domenet fra Vercel-prosjektet `mattepils`. `www` peker fortsatt på Vercel: bestem om den skal sendes videre til mattepils.no.
-4. **ttk.mattepils.no.** Fjern domenet fra Worker-en `ttk4115`, ta inn linjen for `ttk.mattepils.no` og deploy. Fra nå av får besøkende på den gamle adressen fremgangen sin med over (`src/shared/handoff.ts`). Worker-en `ttk4115` kan slettes når det har gått en stund.
-5. **Workers Builds.** Koble `mattepils-web` til dette repoet med root directory `apps/web`, build-kommandoen `bun run build` og deploy-kommandoen `bunx wrangler deploy`.
+4. **ttk.mattepils.no.** Først: test flyttingen med ekte data i Safari, Firefox og Chrome. Fremgangen sendes i adressen (`#flytt=…`), og `events` (opptil 3000) og `mc-history` kan bli store. Deretter: fjern domenet fra Worker-en `ttk4115`, ta inn linjen for `ttk.mattepils.no` og deploy. Fra nå av får besøkende på den gamle adressen fremgangen sin med over (`src/shared/handoff.ts`). Worker-en `ttk4115` kan slettes når det har gått en stund.
+5. **Workers Builds.** Koble `mattepils-web` til dette repoet med root directory `apps/web`, build-kommandoen `bun run build` og deploy-kommandoen `bunx wrangler deploy`. Sjekk at builden finner `bun.lock` på rot. Den trenger ikke submodulene i `sites/`.
 6. **tma4420.** Flytt Astro-appen til en egen Worker med domenet `tma4420.mattepils.no`, og endre `site` i `astro.config.mjs` (lenkene i `/context` bygges fra den). Fjern `url` på tma4420 i `apps/web/src/subjects.ts`.
 
 ## Fremgang som følger adressen
 
-localStorage hører til adressen. Den som har øvd på ttk.mattepils.no, har fremgangen sin der. Steg 4 tar den med automatisk første gang personen åpner den gamle adressen. Den som går rett til ttk4115.mattepils.no uten å innom den gamle, starter tomt og kan bruke eksport/import under Fremgang.
+localStorage hører til adressen. Den som har øvd på ttk.mattepils.no, har fremgangen sin der. Etter steg 4 følger den med automatisk når personen åpner den gamle adressen én gang. Den som allerede har startet på ttk4115.mattepils.no, får ikke data overført (den nye adressen overskrives aldri). Da er eneste vei å eksportere under Fremgang på ttk.mattepils.no **før** steg 4 og importere på den nye adressen.

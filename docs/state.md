@@ -11,6 +11,8 @@ Lageret har to slags data:
 - **Hendelser** (`store.log`): rader i samlingen `events` som aldri endres, bare legges til. Bruk dem til ting som skjer, som forsøk, svar og besøk, og regn ut tellere og statistikk fra dem.
 - Nøkler som starter med `ui:` er visningsvalg (åpen/lukket, filtre) og skal ikke synkes.
 
+Hendelser og `__t` vokser med én oppføring per hendelse eller nøkkel. Logg ting brukeren gjør, ikke ting som skjer hvert sekund. Trenger et fag hyppig logging, må lageret få en grense først.
+
 Hver endring stempler nøkkelen med tidspunktet i `__t`. Sletting lagrer tidsstempelet uten verdi. Det er alt en sync trenger.
 
 ## Senere: sync mot database (en retning, ikke en spesifikasjon)
