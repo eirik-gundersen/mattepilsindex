@@ -40,6 +40,9 @@ export const Route = createFileRoute('/')({
     meta: [{ title: 'Mattepils' }, { name: 'description', content: 'Eksamensøving fra Mattepils, ett fag per side.' }],
     links: [
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap' },
       { rel: 'stylesheet', href: indexCss },
     ],
   }),
@@ -52,34 +55,45 @@ function Index() {
 
   return (
     <main className="ix">
-      <h1 className="ix-title">Mattepils</h1>
+      <header className="ix-head">
+        <h1 className="ix-title">Mattepils</h1>
+        <p className="ix-sub">Velg fag</p>
+      </header>
       <nav className="ix-grid" aria-label="Fag">
-        {subjects.map((s) => (
-          <a
-            key={s.code}
-            className="ix-btn"
-            href={subjectHref(s.code, host) ?? undefined}
-            aria-current={chosen === s.code ? 'true' : undefined}
-            onClick={() => remember && writeChoice(s.code)}
-          >
-            <span className="ix-code">{s.code.toUpperCase()}</span>
-            <span className="ix-name">{s.name}</span>
-          </a>
-        ))}
+        {subjects.map((s) => {
+          const [, letters, digits] = s.code.toUpperCase().match(/^([A-Z]+)(\d+)$/) ?? [, s.code.toUpperCase(), '']
+          return (
+            <a
+              key={s.code}
+              className="ix-btn"
+              href={subjectHref(s.code, host) ?? undefined}
+              aria-current={chosen === s.code ? 'true' : undefined}
+              aria-label={`${s.code.toUpperCase()} ${s.name}`}
+              onClick={() => remember && writeChoice(s.code)}
+            >
+              <span className="ix-letters">{letters}</span>
+              <span className="ix-digits">{digits}</span>
+              <span className="ix-name">{s.name}</span>
+              {chosen === s.code && <span className="ix-tag">Husket</span>}
+            </a>
+          )
+        })}
       </nav>
-      <label className="ix-switch">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={remember}
-          onChange={(e) => {
-            setRemember(e.target.checked)
-            if (!e.target.checked) writeChoice(null)
-          }}
-        />
-        <span>Husk faget jeg velger</span>
-      </label>
-      <p className="ix-hint">{remember ? 'Neste gang går du rett dit. Tilbake hit: mattepils.no/?velg' : ' '}</p>
+      <div className="ix-foot">
+        <label className="ix-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={remember}
+            onChange={(e) => {
+              setRemember(e.target.checked)
+              if (!e.target.checked) writeChoice(null)
+            }}
+          />
+          <span>Husk faget jeg velger</span>
+        </label>
+        <p className="ix-hint">{remember ? 'Neste gang går du rett dit. Tilbake hit: mattepils.no/?velg' : '\u00a0'}</p>
+      </div>
     </main>
   )
 }
