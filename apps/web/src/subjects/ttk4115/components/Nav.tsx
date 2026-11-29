@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { SwitchSubject } from '#/shared/components/SwitchSubject'
 import { Countdown } from './Countdown'
 
 const links = [
@@ -37,6 +38,7 @@ export function Nav() {
         <div className="hidden shrink-0 text-[13px] xl:block">
           <Countdown />
         </div>
+        <SwitchSubject className="btn btn-sm shrink-0 no-underline" />
       </div>
     </header>
   )

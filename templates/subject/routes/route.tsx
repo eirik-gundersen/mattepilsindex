@@ -31,6 +31,7 @@ function Layout() {
           </Link>
           <span className="text-muted text-sm">__NAME__</span>
           <AskChatbot className="btn ml-auto" />
+          <SwitchSubject className="btn no-underline" />
         </div>
       </header>
       <Outlet />
@@ -38,7 +39,6 @@ function Layout() {
         <div className="wrap text-muted flex flex-wrap gap-x-6 gap-y-1">
           <span>Fremgangen lagres i denne nettleseren.</span>
           <a href="/llms.txt">For chatboter: /llms.txt</a>
-          <SwitchSubject />
         </div>
       </footer>
     </>

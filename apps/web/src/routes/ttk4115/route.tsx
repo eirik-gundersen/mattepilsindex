@@ -1,5 +1,4 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router'
-import { SwitchSubject } from '#/shared/components/SwitchSubject'
 import { Nav } from '#/subjects/ttk4115/components/Nav'
 import { DbInit } from '#/subjects/ttk4115/components/DbInit'
 import { Husk } from '#/subjects/ttk4115/components/Notes'
@@ -44,7 +43,6 @@ function Layout() {
             <span>Prioriteringen er en vurdering, ikke en fasit.</span>
             <span>Fremgangen lagres bare i denne nettleseren.</span>
             <a href="/llms.txt">For chatboter: /llms.txt</a>
-            <SwitchSubject />
           </div>
         </footer>
         <Husk />
