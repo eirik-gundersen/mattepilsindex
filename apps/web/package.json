@@ -12,7 +12,9 @@
     "check": "vite build --logLevel error && tsc --noEmit && bun scripts/check-subjects.ts",
     "cf-typegen": "wrangler types",
     "llms": "bun scripts/ttk4115/build-llms.ts",
-    "test": "bun test src"
+    "test": "bun test src",
+    "deploy": "wrangler deploy",
+    "upload": "wrangler versions upload"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",

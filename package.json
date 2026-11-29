@@ -10,7 +10,9 @@
     "build": "bun --filter web build",
     "check": "bun --filter web check",
     "new-subject": "bun scripts/new-subject.ts",
-    "test": "bun --filter web test"
+    "test": "bun --filter web test",
+    "deploy": "bun --filter web deploy",
+    "upload": "bun --filter web upload"
   },
   "trustedDependencies": [
     "esbuild",

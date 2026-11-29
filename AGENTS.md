@@ -18,6 +18,7 @@ Bun er pakkebehandler og kjører scriptene. Koden i appen kjører på workerd, s
 - `bun run check`: bygger (det lager `routeTree.gen.ts` for nye ruter), typechecker og sjekker fagregisteret.
 - `bun run test`
 - `bun run build`
+- `bun run deploy` (bare når brukeren ber om det, se Grenser)
 - `bun new-subject <fagkode> "<navn>"`
 
 ## Grenser
