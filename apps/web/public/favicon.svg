@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#16a34a"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">M</text>
+  <!-- Mattepils: funksjonskurve med vendepunkt og toppunkt, på en flis med hard skygge (neo-brutalisme). -->
+  <rect x="10" y="10" width="52" height="52" rx="3" fill="#0d0d0d"/>
+  <rect x="4" y="4" width="52" height="52" rx="3" fill="#ffd23f" stroke="#0d0d0d" stroke-width="4"/>
+  <path d="M11 45 C17 45 20 41 24 33 S32 14 39 15 C44 16 47 21 49 27" fill="none" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#ff6b9d" stroke="#0d0d0d" stroke-width="3">
+    <circle cx="24" cy="33" r="5"/>
+    <circle cx="39" cy="15" r="5"/>
+  </g>
 </svg>
