@@ -16,7 +16,7 @@ describe('verter', () => {
     expect(parseHost('mattepils.no')).toEqual({ base: 'mattepils.no', sub: null, subject: null })
     expect(parseHost('ttk.mattepils.no')).toEqual({ base: 'mattepils.no', sub: 'ttk', subject: null })
     expect(parseHost('ttk4115.localhost:3000')).toEqual({ base: 'localhost:3000', sub: 'ttk4115', subject: 'ttk4115' })
-    expect(parseHost('mattepils-web.x.workers.dev').base).toBeNull()
+    expect(parseHost('mattepilsindex.x.workers.dev').base).toBeNull()
     expect(parseHost('tfy4115.mattepils.no').subject).toBeNull() // eksternt fag
   })
 

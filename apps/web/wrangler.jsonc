@@ -1,7 +1,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   // Nytt navn. Aldri «ttk4115» eller «4115»: de Workerne kjører de gamle sidene, og en deploy med det navnet erstatter dem.
-  "name": "mattepils-web",
+  "name": "mattepilsindex",
   "compatibility_date": "2026-11-29",
   "compatibility_flags": ["nodejs_compat"],
   "main": "./src/server.ts",
