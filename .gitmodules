@@ -1,0 +1,9 @@
+[submodule "sites/tma4420"]
+	path = sites/tma4420
+	url = https://github.com/kristiangjestad/4420.git
+[submodule "sites/tfy4115"]
+	path = sites/tfy4115
+	url = https://github.com/kristiangjestad/4115.git
+[submodule "sites/tma4410"]
+	path = sites/tma4410
+	url = https://github.com/kristiangjestad/tma4410.git

@@ -23,8 +23,6 @@ export const subjects = [
   { code: 'tma4410', name: 'Forelesningsnotater', kind: 'external' },
 ] as const satisfies readonly Subject[]
 
-export type SubjectCode = (typeof subjects)[number]['code']
-
 export const ROOT_DOMAIN = 'mattepils.no'
 
 export const appSubjects: readonly string[] = subjects.filter((s) => s.kind === 'app').map((s) => s.code)

@@ -9,7 +9,8 @@
     "dev": "bun --filter web dev",
     "build": "bun --filter web build",
     "check": "bun --filter web check",
-    "new-subject": "bun scripts/new-subject.ts"
+    "new-subject": "bun scripts/new-subject.ts",
+    "test": "bun --filter web test"
   },
   "trustedDependencies": [
     "esbuild",

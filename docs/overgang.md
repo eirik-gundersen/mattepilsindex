@@ -1,0 +1,25 @@
+# Overgang til den nye appen
+
+Ingenting av dette er gjort ennå. Dagens sider kjører uendret.
+
+| Adresse | I dag | Etter overgangen |
+|---|---|---|
+| mattepils.no | Vercel-prosjektet `mattepils` | `mattepils-web` (forsiden) |
+| ttk.mattepils.no | Worker `ttk4115` | `mattepils-web`, sender videre til ttk4115.mattepils.no og tar med fremgangen |
+| ttk4115.mattepils.no | finnes ikke | `mattepils-web` |
+| tfy.mattepils.no, tfy4115.mattepils.no | Worker `4115` (Astro) | uendret; tfy4115 er hovedadressen |
+| tma4420.mattepils.no | finnes ikke (4420.vercel.app) | Astro-appen flyttet til en egen Worker |
+| tma4410.mattepils.no | Vercel | uendret |
+
+## Rekkefølge
+
+1. **Deploy uten domener.** `cd apps/web && bun run build && bunx wrangler deploy`. Test på `mattepils-web.<konto>.workers.dev`: forsiden ligger på `/` og faget på `/ttk4115`.
+2. **ttk4115.mattepils.no.** Ta inn linjen for `ttk4115.mattepils.no` i `routes` i `wrangler.jsonc` og deploy. Klikk gjennom faget der.
+3. **mattepils.no.** Fjern A-recorden for root (`216.198.79.1`) i Cloudflare-DNS. Ta inn linjen for `mattepils.no` og deploy. Fjern domenet fra Vercel-prosjektet `mattepils`. `www` peker fortsatt på Vercel: bestem om den skal sendes videre til mattepils.no.
+4. **ttk.mattepils.no.** Fjern domenet fra Worker-en `ttk4115`, ta inn linjen for `ttk.mattepils.no` og deploy. Fra nå av får besøkende på den gamle adressen fremgangen sin med over (`src/shared/handoff.ts`). Worker-en `ttk4115` kan slettes når det har gått en stund.
+5. **Workers Builds.** Koble `mattepils-web` til dette repoet med root directory `apps/web`, build-kommandoen `bun run build` og deploy-kommandoen `bunx wrangler deploy`.
+6. **tma4420.** Flytt Astro-appen til en egen Worker med domenet `tma4420.mattepils.no`, og endre `site` i `astro.config.mjs` (lenkene i `/context` bygges fra den). Fjern `url` på tma4420 i `apps/web/src/subjects.ts`.
+
+## Fremgang som følger adressen
+
+localStorage hører til adressen. Den som har øvd på ttk.mattepils.no, har fremgangen sin der. Steg 4 tar den med automatisk første gang personen åpner den gamle adressen. Den som går rett til ttk4115.mattepils.no uten å innom den gamle, starter tomt og kan bruke eksport/import under Fremgang.

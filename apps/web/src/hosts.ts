@@ -61,13 +61,6 @@ export const hostRewrite: LocationRewrite = {
   },
 }
 
-/** Adresse til forsiden fra en gitt vert. `velg` viser menyen selv om et fag er husket. */
-export function rootHref(host: string, velg = false) {
-  const { base } = parseHost(host)
-  const origin = base ? `${base.startsWith('localhost') ? 'http' : 'https'}://${base}` : ''
-  return `${origin}/${velg ? '?velg' : ''}`
-}
-
 /** Adresse til et fag fra en gitt vert. Fag i appen følger verten (localhost i dev). */
 export function subjectHref(code: string, host: string) {
   const s = getSubject(code)

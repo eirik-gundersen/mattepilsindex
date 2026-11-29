@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Fargetokens for __CODE_UPPER__. Lys og mørk modus. */
+@theme {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
+:root {
+  --bg: #f6f5f1;
+  --fg: #181b26;
+  --muted: #676b78;
+  --line: #e3e1da;
+  --accent: #d9480f;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12141b;
+    --fg: #eceef3;
+    --muted: #9a9eab;
+    --line: #2c303c;
+    --accent: #ff7a45;
+    color-scheme: dark;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--accent); }
+
+.wrap { max-width: 56rem; margin: 0 auto; padding: 0 1rem; }
