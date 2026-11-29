@@ -1,0 +1,17 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Nytt navn. Aldri «ttk4115» eller «4115»: de Workerne kjører de gamle sidene, og en deploy med det navnet erstatter dem.
+  "name": "mattepils-web",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./src/server.ts",
+  "assets": { "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "upload_source_maps": true
+  // Custom domains legges inn ved overgangen, se docs/overgang.md. De flytter DNS i det øyeblikket man deployer.
+  // "routes": [
+  //   { "pattern": "mattepils.no", "custom_domain": true },
+  //   { "pattern": "ttk4115.mattepils.no", "custom_domain": true },
+  //   { "pattern": "ttk.mattepils.no", "custom_domain": true }
+  // ]
+}

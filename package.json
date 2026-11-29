@@ -1,0 +1,21 @@
+{
+  "name": "mattepils",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun --filter web dev",
+    "build": "bun --filter web build",
+    "check": "bun --filter web check",
+    "new-subject": "bun scripts/new-subject.ts"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "workerd",
+    "sharp",
+    "lightningcss",
+    "@tailwindcss/oxide"
+  ]
+}
