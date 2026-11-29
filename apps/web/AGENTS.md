@@ -29,9 +29,19 @@ Hvert fag i appen bruker fagkoden (små bokstaver, f.eks. `ttk4115`) og har nøy
 1. Fra rot: `bun new-subject <kode> "<navn>"`.
 2. Bytt ut eksempelinnholdet i `src/subjects/<kode>/data/` og sidene i `src/routes/<kode>/` med faget, og gi hver side sin markdown i `context.ts`.
 3. Dokumenter samlingene og nøklene faget lagrer, i tabellen øverst i `src/subjects/<kode>/lib/store.ts`.
-4. `bun run check`, `bun run test` og `bun run build` går gjennom, og `http://<kode>.localhost:3000` viser faget i `bun run dev`.
+4. Lag fagets eget favicon i `public/<kode>/favicon.svg` (se Favicon under).
+5. `bun run check`, `bun run test` og `bun run build` går gjennom, og `http://<kode>.localhost:3000` viser faget i `bun run dev`.
 
-Faget er ferdig når alle fire punktene er gjort.
+Faget er ferdig når alle fem punktene er gjort.
+
+## Favicon
+
+Hvert fag har sitt eget favicon i `public/<kode>/favicon.svg`, og layouten lenker til det. Det skal se ut som det hører til samme familie som de andre: en flis med en glatt funksjonskurve over, gjerne med markerte punkter. Se `public/favicon.svg` (forsiden), `public/ttk4115/favicon.svg` og `../../sites/tma4420/public/favicon.svg`. Gi hvert fag sin egen farge og sin egen kurve, som sier noe om faget. Krav:
+
+- `viewBox="0 0 64 64"`, ingen tekst eller fonter, ingen eksterne filer, filtre eller blur.
+- Lesbart i 16 × 16: få elementer, streker på minst 4 enheter og høy kontrast. Det skal også fungere på både lyse og mørke faner.
+
+Malen lager en plassholder med fagkoden som tekst. `bun run check` feiler til den er byttet ut.
 
 ## Innhold
 

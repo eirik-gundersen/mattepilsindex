@@ -3,7 +3,7 @@
 //  - hvert fag i appen har src/routes/<kode>/route.tsx, src/subjects/<kode>/ og public/<kode>/
 //  - ingen mapper for fag som ikke står i registeret
 //  - public/ har ingenting på rot utenom forsidens egne filer (ellers vinner de over fagenes rotfiler)
-//  - hvert fag i appen har sitt domene i wrangler.jsonc
+//  - hvert fag i appen har sitt domene i wrangler.jsonc og sitt eget favicon (ikke plassholderen fra malen)
 //  - fagkodene er gyldige og unike
 //  - hvert fag i appen har LLM-kontekst: src/subjects/<kode>/context.ts, eller en statisk public/<kode>/llms.txt
 //  - med context.ts: hver side i src/routes/<kode>/ har en side i konteksten med samme sti, og hver side
@@ -32,6 +32,9 @@ for (const c of app) {
   if (!existsSync(join(web, 'src/routes', c, 'route.tsx'))) errors.push(`${c}: mangler src/routes/${c}/route.tsx`)
   if (!existsSync(join(web, 'src/subjects', c))) errors.push(`${c}: mangler src/subjects/${c}/`)
   if (!existsSync(join(web, 'public', c))) errors.push(`${c}: mangler public/${c}/`)
+  const icon = join(web, 'public', c, 'favicon.svg')
+  if (!existsSync(icon)) errors.push(`${c}: mangler eget favicon i public/${c}/favicon.svg`)
+  else if (readFileSync(icon, 'utf8').includes('plassholder')) errors.push(`${c}: public/${c}/favicon.svg er fortsatt plassholderen fra malen`)
   if (!wrangler.includes(`"${c}.mattepils.no"`)) errors.push(`${c}: mangler "${c}.mattepils.no" i routes i wrangler.jsonc`)
 }
 

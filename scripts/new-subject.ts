@@ -75,7 +75,7 @@ writeFileSync(wrangler, lines.join('\n'))
 console.log(`Laget ${code.toUpperCase()} (${name}):
   apps/web/src/routes/${code}/      sidene
   apps/web/src/subjects/${code}/    komponenter, data, lager og CSS
-  apps/web/public/${code}/          statiske filer (bilder, llms.txt)
+  apps/web/public/${code}/          statiske filer (bilder) og favicon.svg, som er en plassholder til du lager et eget
 
 Neste: cd apps/web && bun run dev, og åpne http://${code}.localhost:3000
 Sjekk før commit: bun run check && bun run build`)
