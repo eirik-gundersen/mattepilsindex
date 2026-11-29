@@ -19,8 +19,8 @@ export const subjects = [
   { code: 'ttk4115', name: 'Lineær systemteori', kind: 'app' },
   { code: 'tfy4115', name: 'Fysikk', kind: 'external' },
   // Flyttes til tma4420.mattepils.no når Astro-appen er over på Cloudflare.
-  { code: 'tma4420', name: 'Matte, uke for uke', kind: 'external', url: 'https://4420.vercel.app' },
-  { code: 'tma4410', name: 'Forelesningsnotater', kind: 'external' },
+  { code: 'tma4420', name: 'Matte 3', kind: 'external', url: 'https://4420.vercel.app' },
+  { code: 'tma4410', name: 'Matte 2', kind: 'external' },
 ] as const satisfies readonly Subject[]
 
 export const ROOT_DOMAIN = 'mattepils.no'
