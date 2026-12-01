@@ -26,3 +26,14 @@ test('leser faktisk tid, også 0, men avviser feil iframe, domene og ugyldige me
     expect(playbackTime({ ...event, data: { ...message, data: { currentTime } } }, frame)).toBeUndefined()
   }
 })
+
+test('tracking krever gyldig lengde, hastighet og avspillingstilstand', async () => {
+  const { playbackSample } = await import('./panopto')
+  const frame = {} as Window
+  const data = { currentTime: 50, duration: 100, speed: 2, isPaused: false, isFinished: false }
+  const event = (state: object) => ({ origin: PANOPTO_ORIGIN, source: frame, data: { source: 'PanoptoEmbed', id: EMBED_ID, msg: 'iframeState', data: state } })
+  expect(playbackSample(event(data), frame)).toEqual({ time: 50, duration: 100, speed: 2, paused: false, finished: false })
+  for (const invalid of [{ duration: 0 }, { currentTime: 150 }, { speed: 0 }, { isPaused: undefined }, { isFinished: 'false' }]) {
+    expect(playbackSample(event({ ...data, ...invalid }), frame)).toBeUndefined()
+  }
+})

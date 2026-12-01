@@ -5,7 +5,7 @@ import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { getVideo, getVideoModule, videoModules, videos } from '#/subjects/ttt4265/data/videos'
 import { useCommentCounts } from '#/subjects/ttt4265/lib/comments'
 import { latest, nextUnseen, whenText } from '#/subjects/ttt4265/lib/lastVideo'
-import { store, type VideoState } from '#/subjects/ttt4265/lib/store'
+import { setVideoSeen, store, type VideoState } from '#/subjects/ttt4265/lib/store'
 
 export const Route = createFileRoute('/ttt4265/video/')({
   head: () => ({ meta: [{ title: 'Video · TTT4265' }] }),
@@ -72,10 +72,11 @@ function Videos() {
                     <button
                       type="button"
                       className="check-btn"
+                      disabled={!hydrated}
                       aria-pressed={seen.has(v.id)}
                       aria-label={`Sett: ${v.title}`}
                       title={seen.has(v.id) ? 'Sett' : 'Ikke sett'}
-                      onClick={() => store.put<VideoState>('videos', v.id, { seen: !seen.has(v.id) })}
+                      onClick={() => setVideoSeen(v.id, !seen.has(v.id))}
                     >
                       <Icon name="l2" />
                     </button>

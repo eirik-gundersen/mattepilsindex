@@ -27,3 +27,13 @@ En enkel versjon av hvordan Linear gjør det, for én person med flere enheter:
 - Innlogging må avgjøres før sync kan slås på.
 
 Sync skal kunne legges til som et eget modul ved siden av `store.ts` uten at fagene endres. Hold derfor all tilgang til state inne i lageret.
+
+## TTT4265: automatisk «sett» på videoer
+
+`videos/<id>.watch` lagrer et begrenset sammendrag: videolengde og hvilke av 200 deler som er avspilt. Ingen løpende hendelseslogg. Endringer skrives normalt hvert tiende sekund, ved avsluttet visning og når videoen blir merket som sett.
+
+Bare sammenhengende fremdrift som passer med faktisk medgått tid og avspillingshastighet teller. Søking, pauser og meldingsopphold over 15 sekunder gir ikke dekning av mellomrommet. Gjentakelser teller én gang. Dekningen beholdes mellom besøk i samme nettleser.
+
+Sikkerhetsscoren er `sigmoid(-8 + 12 × dekning + 0,8 × dekning av siste tidel)`. Grensen er 0,95, med minst 80 % dekning. Dette er en vektet heuristikk, ikke en målt statistisk sannsynlighet eller et tilfeldig valg. I praksis trengs omtrent 85–92 % dekning, avhengig av hvor mye av avslutningen som er avspilt.
+
+`seenBy: 'auto'` viser at avkrysningen kom automatisk. Et manuelt klikk på videosiden eller oversikten setter `seenBy: 'manual'` og overstyrer automatikken, også når boksen fjernes. Eldre rader med eksplisitt `seen` regnes også som manuelle. Sporingen gjelder den innebygde spilleren; Canvas og separate Panopto-faner kan ikke spores her.

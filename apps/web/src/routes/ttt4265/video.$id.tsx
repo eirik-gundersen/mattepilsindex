@@ -10,9 +10,10 @@ import { Missing } from '#/subjects/ttt4265/components/Missing'
 import { PrevNext } from '#/subjects/ttt4265/components/PrevNext'
 import { getVideo, getVideoModule, panoptoEmbed, panoptoViewer, videos, type Video } from '#/subjects/ttt4265/data/videos'
 import { useMarkOpened } from '#/subjects/ttt4265/lib/lastVideo'
-import { playbackTime, remoteEmbed } from '#/subjects/ttt4265/lib/panopto'
+import { playbackSample, playbackTime, remoteEmbed } from '#/subjects/ttt4265/lib/panopto'
 import { topicsOfVideo } from '#/subjects/ttt4265/lib/links'
-import { store, type VideoState } from '#/subjects/ttt4265/lib/store'
+import { useVideoWatch } from '#/subjects/ttt4265/lib/useVideoWatch'
+import { setVideoSeen, store, type VideoState } from '#/subjects/ttt4265/lib/store'
 
 export const Route = createFileRoute('/ttt4265/video/$id')({
   loader: ({ params }) => {
@@ -32,7 +33,9 @@ function Page() {
 
 function VideoPage({ video }: { video: Video }) {
   const hydrated = useHydrated()
-  const seen = store.useRow<VideoState>('videos', video.id)?.seen ?? false
+  const row = store.useRow<VideoState>('videos', video.id)
+  const seen = row?.seen ?? false
+  const { record, reset } = useVideoWatch(video.id)
   useMarkOpened(video.id)
   // `n` gjør at samme tidspunkt kan startes flere ganger.
   const [start, setStart] = useState<{ at?: number; n: number }>({ n: 0 })
@@ -45,10 +48,12 @@ function VideoPage({ video }: { video: Video }) {
     const onMessage = (event: MessageEvent) => {
       const time = playbackTime(event, frame.current?.contentWindow ?? null)
       if (time !== undefined) currentTime.current = time
+      const sample = playbackSample(event, frame.current?.contentWindow ?? null)
+      if (sample) record(sample)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [])
+  }, [record])
   const module = getVideoModule(video.module)!
   const topics = topicsOfVideo(video.id)
   const i = videos.indexOf(video)
@@ -64,10 +69,11 @@ function VideoPage({ video }: { video: Video }) {
           className="btn seen-btn"
           disabled={!hydrated}
           aria-pressed={seen}
-          onClick={() => store.put<VideoState>('videos', video.id, { seen: !seen })}
+          title={row?.seenBy === 'auto' && seen ? 'Merket automatisk ut fra avspilte deler. Trykk for å overstyre.' : row?.seen !== undefined && row?.seenBy !== 'auto' ? 'Manuelt valg. Trykk for å endre.' : video.panopto ? 'Merker automatisk når det meste er spilt av. Du kan også velge selv.' : 'Merk videoen som sett.'}
+          onClick={() => setVideoSeen(video.id, !seen)}
         >
           <Icon name={seen ? 'l2' : 'none'} />
-          Sett
+          Sett{seen && row?.seenBy === 'auto' ? ' · auto' : ''}
         </button>
       </div>
 
@@ -111,6 +117,7 @@ function VideoPage({ video }: { video: Video }) {
           video.panopto
             ? (at) => {
                 currentTime.current = undefined
+                reset()
                 setStart((s) => ({ at, n: s.n + 1 }))
                 player.current?.scrollIntoView({ block: 'nearest' })
               }
