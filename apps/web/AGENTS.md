@@ -22,6 +22,8 @@ Hvert fag i appen bruker fagkoden (små bokstaver, f.eks. `ttk4115`) og har nøy
 
 **LLM-kontekst.** Hver side skal kunne limes inn i en chat. `src/subjects/<kode>/context.ts` har én oppføring per side i `src/routes/<kode>/`, med samme sti, og lager markdown fra de samme datafilene som siden bruker. Serveren sender den til chatboter på samme adresse, til alle på adressen med `.md` bak, og lager `/llms.txt` og `/llms-full.txt` ut fra den (`src/shared/context/`). Markdown skal ha det en chatbot trenger for å hjelpe med siden: oppgavetekst, fasit, metode og lenker til beslektede sider. Innhold som bare finnes som bilde, skal også finnes som tekst i `public/<kode>/` og leses med `file()`. `bun run check` feiler hvis en side mangler i konteksten eller blir større enn 100 kB. Bruk `<AskChatbot />` der brukeren kan trenge hjelp. TTK4115 er eldre og har en statisk `public/ttk4115/llms.txt` i stedet.
 
+**Tilbakemeldinger.** Knappen på forsiden sender til et Durable Object (`src/feedback/`), og lista ligger på `/tilbakemeldinger`. Den er ikke lenket og ikke beskyttet, så den skal aldri vise noe om avsenderen.
+
 **Felles kode** ligger i `src/shared/`. Lag en felles komponent først når et fag nummer to trenger den, og flytt den da fra faget der den oppsto.
 
 ## Nytt fag

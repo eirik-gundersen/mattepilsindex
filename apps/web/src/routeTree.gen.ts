@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TilbakemeldingerRouteImport } from './routes/tilbakemeldinger'
 import { Route as Ttk4115RouteRouteImport } from './routes/ttk4115/route'
 import { Route as Ttt4265RouteRouteImport } from './routes/ttt4265/route'
 import { Route as Ttk4115IndexRouteImport } from './routes/ttk4115/index'
@@ -30,6 +31,11 @@ import { Route as Ttk4115OppgaveExamNumRouteImport } from './routes/ttk4115/oppg
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TilbakemeldingerRoute = TilbakemeldingerRouteImport.update({
+  id: '/tilbakemeldinger',
+  path: '/tilbakemeldinger',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Ttk4115RouteRoute = Ttk4115RouteRouteImport.update({
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ttk4115': typeof Ttk4115RouteRouteWithChildren
   '/ttt4265': typeof Ttt4265RouteRouteWithChildren
+  '/tilbakemeldinger': typeof TilbakemeldingerRoute
   '/ttk4115/eksamener': typeof Ttk4115EksamenerRoute
   '/ttk4115/flervalg': typeof Ttk4115FlervalgRoute
   '/ttk4115/formelark': typeof Ttk4115FormelarkRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/tilbakemeldinger': typeof TilbakemeldingerRoute
   '/ttk4115/eksamener': typeof Ttk4115EksamenerRoute
   '/ttk4115/flervalg': typeof Ttk4115FlervalgRoute
   '/ttk4115/formelark': typeof Ttk4115FormelarkRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ttk4115': typeof Ttk4115RouteRouteWithChildren
   '/ttt4265': typeof Ttt4265RouteRouteWithChildren
+  '/tilbakemeldinger': typeof TilbakemeldingerRoute
   '/ttk4115/eksamener': typeof Ttk4115EksamenerRoute
   '/ttk4115/flervalg': typeof Ttk4115FlervalgRoute
   '/ttk4115/formelark': typeof Ttk4115FormelarkRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ttk4115'
     | '/ttt4265'
+    | '/tilbakemeldinger'
     | '/ttk4115/eksamener'
     | '/ttk4115/flervalg'
     | '/ttk4115/formelark'
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/tilbakemeldinger'
     | '/ttk4115/eksamener'
     | '/ttk4115/flervalg'
     | '/ttk4115/formelark'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ttk4115'
     | '/ttt4265'
+    | '/tilbakemeldinger'
     | '/ttk4115/eksamener'
     | '/ttk4115/flervalg'
     | '/ttk4115/formelark'
@@ -231,6 +243,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   Ttk4115RouteRoute: typeof Ttk4115RouteRouteWithChildren
   Ttt4265RouteRoute: typeof Ttt4265RouteRouteWithChildren
+  TilbakemeldingerRoute: typeof TilbakemeldingerRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tilbakemeldinger': {
+      id: '/tilbakemeldinger'
+      path: '/tilbakemeldinger'
+      fullPath: '/tilbakemeldinger'
+      preLoaderRoute: typeof TilbakemeldingerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ttk4115': {
@@ -409,6 +429,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   Ttk4115RouteRoute: Ttk4115RouteRouteWithChildren,
   Ttt4265RouteRoute: Ttt4265RouteRouteWithChildren,
+  TilbakemeldingerRoute: TilbakemeldingerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

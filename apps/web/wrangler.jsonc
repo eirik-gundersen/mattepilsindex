@@ -8,6 +8,9 @@
   "assets": { "binding": "ASSETS" },
   "observability": { "enabled": true },
   "upload_source_maps": true,
+  // Tilbakemeldinger fra forsiden (src/feedback). Migreringen oppretter lageret ved første deploy. Endre aldri en gammel tag, legg til en ny.
+  "durable_objects": { "bindings": [{ "name": "FEEDBACK", "class_name": "Feedback" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Feedback"] }],
   // Lista er hele sannheten: wrangler erstatter domenene til Worker-en med den ved deploy. mattepils.no må derfor alltid stå her.
   // De utkommenterte domenene legges inn ved overgangen, se docs/overgang.md. De flytter DNS i det øyeblikket man deployer.
   "routes": [

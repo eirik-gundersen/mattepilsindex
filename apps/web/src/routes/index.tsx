@@ -9,6 +9,7 @@ import { createIsomorphicFn } from '@tanstack/react-start'
 import { getCookie, getRequestHost } from '@tanstack/react-start/server'
 import { useEffect, useState } from 'react'
 import { subjectHref } from '#/hosts'
+import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { getSubject, ROOT_DOMAIN, subjects } from '#/subjects'
 import indexCss from '#/index.css?url'
 
@@ -114,6 +115,7 @@ function Index() {
           )}
         </p>
       </div>
+      <FeedbackButton />
     </main>
   )
 }

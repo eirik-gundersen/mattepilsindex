@@ -16,6 +16,9 @@ import { contexts } from './shared/context/registry'
 import { handoffPage } from './shared/handoff'
 import { INGEST_PATH, POSTHOG_HOST, POSTHOG_KEY } from './shared/posthog'
 
+// Durable Objects må eksporteres fra serverinngangen.
+export { Feedback } from './feedback/store'
+
 const start = createStartHandler(defaultStreamHandler)
 
 // Brukeragenter som chatboter og AI-søk bruker når de henter en lenke for en bruker.
