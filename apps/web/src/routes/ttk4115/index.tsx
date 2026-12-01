@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Countdown } from '#/subjects/ttk4115/components/Countdown'
-import { Tex } from '#/subjects/ttk4115/components/Tex'
+import { Tex } from '#/shared/components/Tex'
 import { TopicDetail } from '#/subjects/ttk4115/components/TopicDetail'
 import { ContinueCard } from '#/subjects/ttk4115/components/ContinueCard'
 import { Sidebar } from '#/subjects/ttk4115/components/Sidebar'

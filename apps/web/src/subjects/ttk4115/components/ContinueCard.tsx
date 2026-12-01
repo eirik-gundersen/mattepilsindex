@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useStored, useHydrated } from '../lib/store'
 import { dayKey, streak, type Event, type Visit } from '../lib/db'
 import { examShort, topics } from '../data/topics'
-import { Tex } from './Tex'
+import { Tex } from '#/shared/components/Tex'
 
 const EMPTY: Event[] = []
 

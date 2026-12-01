@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Pages } from '#/subjects/ttk4115/components/Pages'
-import { Tex } from '#/subjects/ttk4115/components/Tex'
+import { Tex } from '#/shared/components/Tex'
 import { MCAnswer } from '#/subjects/ttk4115/components/MCAnswer'
 import { TopicDetail } from '#/subjects/ttk4115/components/TopicDetail'
 import { getExam } from '#/subjects/ttk4115/lib/exams'

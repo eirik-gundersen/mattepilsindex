@@ -3,7 +3,7 @@ import { exams } from '#/subjects/ttk4115/lib/exams'
 import { examLabel, topicsFor } from '#/subjects/ttk4115/data/topics'
 import { useHydrated, useStored } from '#/subjects/ttk4115/lib/store'
 import { useProblems, type ExamRun } from '#/subjects/ttk4115/lib/db'
-import { Tex } from '#/subjects/ttk4115/components/Tex'
+import { Tex } from '#/shared/components/Tex'
 
 export const Route = createFileRoute('/ttk4115/eksamener')({
   head: () => ({ meta: [{ title: 'Gamle eksamener · TTK4115' }] }),

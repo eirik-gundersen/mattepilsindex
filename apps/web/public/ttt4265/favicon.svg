@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- TTT4265: underdempet sprangrespons, på en flis med hard skygge (neo-brutalisme). -->
+  <rect x="10" y="10" width="52" height="52" rx="3" fill="#0d0d0d"/>
+  <rect x="4" y="4" width="52" height="52" rx="3" fill="#3ec7ff" stroke="#0d0d0d" stroke-width="4"/>
+  <path d="M11 48 C17 48 18 14 25 14 S31 37 37 37 S43 29 49 29" fill="none" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="25" cy="14" r="5" fill="#ffd23f" stroke="#0d0d0d" stroke-width="3"/>
+</svg>

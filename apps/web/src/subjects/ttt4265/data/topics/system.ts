@@ -1,0 +1,341 @@
+import type { Topic } from '../types'
+
+const md = String.raw
+
+const seriesDenominator = {
+  name: 'Felles nevner for serie-RLC',
+  tex: md`D(s)=s^2+\frac{R}{L}s+\frac1{LC}=s^2+2\alpha s+\omega_0^2,\quad
+\alpha=\frac{R}{2L},\quad \zeta=\frac{R}{2}\sqrt{\frac CL}`,
+}
+
+const underdampedPoles = {
+  name: 'Poler ved underkritisk demping',
+  tex: md`p_{1,2}=-\alpha\pm j\beta,\quad \beta=\omega_0\sqrt{1-\zeta^2},\quad \omega_0=\frac1{\sqrt{LC}}`,
+}
+
+const responseMethod = md`Sett $G(s)=H(s)/s$ og bruk delbrøker og invers Laplace for å finne $g(t)$. Finn $h(t)$ ved invers Laplace av $H(s)$, eller ved å derivere hele den kausale sprangresponsen. Sett $s=j\omega$ for å finne frekvensresponsen.`
+
+const circuitPrompt = md`Sett opp systemfunksjonen $H(s)$ fra kretsen. Forklar hvordan du finner sprangresponsen, impulsresponsen og frekvensresponsen. Beskriv poler og nullpunkter.`
+
+const plotPrompt = md`Bruk pol- og nullpunktdiagrammet til å beskrive systemfunksjonen, amplituderesponsen, sprangresponsen og impulsresponsen.`
+
+export const systemTopics: Topic[] = [
+  {
+    id: '5',
+    title: 'Serie-RLC med utgang over kondensatoren',
+    area: 'system',
+    prompt: circuitPrompt,
+    figureText: md`Fra øvre inngangsklemme følger $R$, $L$ og $C$ i serie ned til felles retur. Utgangen måles fra knutepunktet mellom $L$ og $C$ til returen.`,
+    short: md`Kondensatorutgangen er et andreordens lavpass med to poler, ingen endelige nullpunkter og mulig ringing ved underkritisk demping.`,
+    outline: [
+      { title: 'Sett opp spenningsdeleren', body: md`Skriv $H=Z_C/(R+sL+Z_C)$ med $Z_C=1/(sC)$. Gang teller og nevner med $s/L$ for å få konstant teller $\omega_0^2$.` },
+      { title: 'Forklar responsene', body: responseMethod },
+      { title: 'Skisser tidsforløpet', body: md`For en krets i ro starter $g$ i null med horisontal tangent, fordi både kondensatorspenningen og seriestrømmen starter i null. Den ender på én. Ved $0<\zeta<1$ ringer den rundt sluttverdien med vinkelfrekvens $\beta$ og omhylling proporsjonal med $e^{-\alpha t}$.` },
+      { title: 'Skisser amplituden', body: md`Start ved én, vis eventuell resonanstopp, og tegn asymptoten $-40\,\mathrm{dB/dekade}$. Sammenlign $\omega_0$, $\beta$ og toppfrekvensen $\omega_r$.` },
+    ],
+    board: [
+      md`Tegn kretsen med utgangspil over $C$. Skriv spenningsdeleren før normalformen.`,
+      md`Marker polene $-\alpha\pm j\beta$ for det underkritiske tilfellet og skisser spranget fra 0 til 1.`,
+      md`Tegn en amplitudekurve med resonanstopp og en maksimalt flat kurve.`,
+    ],
+    formulas: [
+      seriesDenominator,
+      underdampedPoles,
+      { name: 'Lavpass', tex: md`H(s)=\frac{\omega_0^2}{D(s)}` },
+      { name: 'Sprangrespons ved underkritisk demping', tex: md`g(t)=u(t)\left[1-\frac{\omega_0}{\beta} e^{-\alpha t}\cos(\beta t-\varphi)\right],\quad \varphi=\arcsin\zeta` },
+      { name: 'Impulsrespons ved underkritisk demping', tex: md`h(t)=u(t)\frac{\omega_0^2}{\beta}e^{-\alpha t}\sin(\beta t)` },
+      { name: 'Amplitude med normalisert frekvens', tex: md`\lvert H(j\omega)\rvert=\frac1{\sqrt{(1-x^2)^2+4\zeta^2x^2}},\quad x=\frac{\omega}{\omega_0}` },
+    ],
+    pitfalls: [
+      md`Et komplekst polpar gir ringing, men resonanstopp i amplituden krever $\zeta<1/\sqrt2$.`,
+      md`Forsterkningen ved DC er én. Det finnes ingen nullpunkter ved endelig $s$.`,
+    ],
+    questions: [
+      { id: 'hvorfor-lavpass', q: md`Hvordan ser du filtertypen direkte fra kretsen?`, a: md`Ved DC er $C$ åpen og $L$ kortsluttet, så hele inngangsspenningen ligger over $C$. Ved høy frekvens går $Z_C$ mot null og $Z_L$ blir stor.` },
+      { id: 'startstigning', q: md`Hva bestemmer startstigningen til sprangresponsen?`, a: md`Fra $i=C\,dv_C/dt$ er stigningen $i(0^+)/C$. I en krets i ro holder spolen strømmen på null idet spranget kommer.` },
+      { id: 'motstand', q: md`Hva skjer når du øker $R$?`, a: md`Både $\alpha$ og $\zeta$ øker ved fast $L,C$. Ringingen dempes mer, og ved $R=2\sqrt{L/C}$ får du en dobbeltpol ved $-\omega_0$.` },
+      { id: 'topp', q: md`Når får amplituden en resonanstopp?`, a: md`For $0<\zeta<1/\sqrt2$ har nevnerens størrelseskvadrat et minimum ved $\omega_r=\omega_0\sqrt{1-2\zeta^2}$. Denne frekvensen ligger under både $\beta$ og $\omega_0$.` },
+      { id: 'butterworth', q: md`Hva betyr maksimalt flat her?`, a: md`Ved $\zeta=1/\sqrt2$ faller andreordensleddet i størrelseskvadratet til nevneren bort. Da er $\lvert H(j\omega)\rvert^2=1/(1+x^4)$, og nivået ved $\omega_0$ er omtrent $-3\,\mathrm{dB}$.` },
+      { id: 'ingen-impuls', q: md`Inneholder impulsresponsen en deltaimpuls?`, a: md`Nei. Grensen til $H(s)$ ved høy frekvens er null, og sprangresponsen er kontinuerlig ved start.` },
+      { id: 'energi', q: md`Hva er den fysiske forklaringen på ringingen?`, a: md`Energi veksler mellom spolens magnetfelt og kondensatorens elektriske felt. Motstanden omsetter energi til varme, slik at svingningene dør ut.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'impuls', 'filtre'],
+    videos: ['ks1-2', 'ks1-3', 'ks2-1', 'ks2-2', 'ks2-5', 'ks2-8'],
+  },
+  {
+    id: '6',
+    title: 'Serie-LCR med utgang over motstanden',
+    area: 'system',
+    prompt: circuitPrompt,
+    figureText: md`$L$, $C$ og $R$ ligger i serie fra øvre inngangsklemme til retur. Utgangen er spenningen over $R$, med pluss ved knutepunktet mellom $C$ og $R$.`,
+    short: md`Motstandsutgangen gir et båndpass med ett nullpunkt i origo, topp ved $\omega_0$ og båndbredde $R/L$ i rad/s.`,
+    outline: [
+      { title: 'Finn systemfunksjonen', body: md`Bruk $H=R/(R+sL+1/(sC))$. Normaliser med $s/L$ og pek på nullpunktet i origo og den felles serie-RLC-nevneren.` },
+      { title: 'Forklar responsene', body: responseMethod },
+      { title: 'Skisser spranget', body: md`$g$ starter i null fordi $i(0^+)=0$, stiger når strømmen bygges opp, og ender i null fordi kondensatoren sperrer likestrøm. Ved underkritisk demping får du en dempet sinus om null.` },
+      { title: 'Finn topp og bredde', body: md`Ved $\omega_0$ kansellerer reaktansene, og all spenningen ligger over $R$. Ved halv effekt i $R$ er $\lvert\omega L-1/(\omega C)\rvert=R$. Trekk de to positive grensefrekvensene fra hverandre for å få $\Delta\omega=R/L$.` },
+    ],
+    board: [
+      md`Skriv $v_2=Ri$ og spenningsdeleren. Marker nullpunkt og poler i $s$-planet.`,
+      md`Tegn sprangrespons med start og slutt i null. Vis en dempet sinus ved underkritisk demping.`,
+      md`Merk $\omega_0$ og halv-effektpunktene $\omega_-$ og $\omega_+$ i amplitudeskissen.`,
+    ],
+    formulas: [
+      seriesDenominator,
+      underdampedPoles,
+      { name: 'Båndpass', tex: md`H(s)=\frac{2\alpha s}{D(s)}` },
+      { name: 'Sprangrespons ved underkritisk demping', tex: md`g(t)=u(t)\frac{2\alpha}{\beta}e^{-\alpha t}\sin(\beta t)` },
+      { name: 'Impulsrespons ved underkritisk demping', tex: md`h(t)=u(t)2\alpha e^{-\alpha t}\left[\cos(\beta t)-\frac{\alpha}{\beta}\sin(\beta t)\right]` },
+      { name: 'Båndbredde og kvalitetsfaktor', tex: md`\Delta\omega=2\alpha=\frac RL,\qquad Q=\frac{\omega_0}{\Delta\omega}=\frac{\omega_0 L}{R}=\frac1{2\zeta}` },
+    ],
+    pitfalls: [
+      md`Faktoren $s$ i telleren kansellerer $1/s$ fra spranget. Derfor er det ikke noe konstant ledd i $g(t)$.`,
+      md`Toppen ligger ved $\omega_0$ også når polene er reelle.`,
+    ],
+    questions: [
+      { id: 'dc-og-hoy', q: md`Hvorfor dempes begge ytterkantene av frekvensområdet?`, a: md`Ved lav frekvens begrenser kondensatorens store impedans strømmen. Ved høy frekvens gjør spolen det samme. Utgangsspenningen følger strømmen.` },
+      { id: 'resonans', q: md`Hvorfor er toppforsterkningen akkurat én?`, a: md`Ved $\omega_0$ summerer impedansene til $L$ og $C$ seg til null. Inngang og utgang har da samme spenningsfasor.` },
+      { id: 'motstand', q: md`Hvordan endres båndbredden når $R$ øker?`, a: md`Den øker lineært, og $Q$ synker. Forsterkningen på toppen er fortsatt én.` },
+      { id: 'startstigning', q: md`Hvor bratt starter sprangresponsen?`, a: md`Fra hvile ligger enhetsspranget over spolen ved $0^+$. Da er $di/dt=1/L$ og $dg/dt=R/L$.` },
+      { id: 'overkritisk', q: md`Hvordan ser spranget ut med to ulike reelle poler?`, a: md`Det blir en differanse av to avtagende eksponentialer. Kurven går opp i én positiv pukkel og tilbake mot null uten ringing.` },
+      { id: 'impulsareal', q: md`Hva er arealet under impulsresponsen?`, a: md`Det fortegnede arealet er $H(0)=0$. Det følger også av at sprangresponsen starter og slutter på null.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'impuls'],
+    videos: ['ks1-2', 'ks1-3', 'ks2-3', 'ks2-5', 'ks2-6', 'ks2-8'],
+  },
+  {
+    id: '7',
+    title: 'Serie-RLC med utgang over spole og kondensator',
+    area: 'system',
+    prompt: circuitPrompt,
+    figureText: md`$R$ står øverst, fulgt av $L$ og $C$ i serie ned til retur. Utgangen måles fra knutepunktet under $R$ til returen, over både $L$ og $C$.`,
+    short: md`Utgangen over $L$ og $C$ gir et båndstopp med ideell null ved $\omega_0$ og direkte gjennomgang ved et sprang.`,
+    outline: [
+      { title: 'Bruk spenningsdeling og Kirchhoffs spenningslov', body: md`Skriv $H=(sL+1/(sC))/(R+sL+1/(sC))$. Siden $v_{LC}=v_1-v_R$, får du også $H_{\mathrm{BS}}=1-H_{\mathrm{BP}}$.` },
+      { title: 'Forklar responsene', body: responseMethod },
+      { title: 'Bruk komplementet', body: md`Trekk båndpassets sprangrespons fra enhetsspranget. Gjør det samme for impulsresponsen med $\delta(t)$ som inngang. Marker at sprangresponsen hopper til én og går tilbake mot én.` },
+      { title: 'Forklar stoppfrekvensen', body: md`Ved $\omega_0$ gir $L$ og $C$ like store spenningsfall med motsatt fase. Nullpunktene er derfor $\pm j\omega_0$. Polene er de samme som i tema 6.` },
+    ],
+    board: [
+      md`Sett klamme rundt både $L$ og $C$ i spenningsdeleren.`,
+      md`Tegn to nullpunkter på imaginæraksen og polparet i venstre halvplan for underkritisk demping.`,
+      md`Tegn spranget som $u-g_{\mathrm{BP}}$. Vis null i amplituden ved $\omega_0$.`,
+    ],
+    formulas: [
+      seriesDenominator,
+      underdampedPoles,
+      { name: 'Båndstopp', tex: md`H(s)=\frac{s^2+\omega_0^2}{D(s)}=1-H_{\mathrm{BP}}(s)` },
+      { name: 'Sprangrespons ved underkritisk demping', tex: md`g(t)=u(t)\left[1-\frac{2\alpha}{\beta}e^{-\alpha t}\sin(\beta t)\right]` },
+      { name: 'Impulsrespons', tex: md`h(t)=\delta(t)-h_{\mathrm{BP}}(t)` },
+    ],
+    pitfalls: [
+      md`Komplementsammenhengen gjelder de komplekse systemfunksjonene. Magnitudene skal ikke trekkes fra hverandre.`,
+      md`Den ordinære deriverten for $t>0$ mangler deltaimpulsen ved spranget.`,
+    ],
+    questions: [
+      { id: 'stopp', q: md`Hvordan kan utgangsspenningen bli null selv om det går strøm?`, a: md`Ved resonans kansellerer spenningene over $L$ og $C$ i summen. Strømmen er da begrenset av $R$.` },
+      { id: 'start', q: md`Hvorfor er $g(0^+)=1$?`, a: md`Spolestrømmen starter i null, så motstanden har null spenningsfall. Hele spranget ligger da over $L+C$.` },
+      { id: 'slutt', q: md`Hvorfor er sluttverdien også én?`, a: md`I likestrømstilstanden sperrer kondensatoren for strøm. Dermed faller all inngangsspenningen over kondensatoren.` },
+      { id: 'delta', q: md`Hva er vekten til deltaimpulsen?`, a: md`Vekten er én, som er størrelsen på hoppet i $g$. Du kan lese den av som grensen til $H(s)$ når $s$ går mot uendelig.` },
+      { id: 'r-endring', q: md`Hva skjer med båndstoppet når $R$ øker?`, a: md`Nullpunktfrekvensen er uendret ved fast $L,C$. Området mellom halv-effektpunktene blir bredere, med $\Delta\omega=R/L$.` },
+      { id: 'overkritisk', q: md`Forsvinner stoppfrekvensen ved overkritisk demping?`, a: md`Nei. Nullpunktene i telleren blir på $\pm j\omega_0$. Polene endres til to reelle poler og tidsresponsen mister ringingen.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'impuls'],
+    videos: ['ks1-3', 'ks2-3', 'ks2-5', 'ks2-6', 'ks2-8'],
+  },
+  {
+    id: '8',
+    title: 'Serie-RCL med utgang over spolen',
+    area: 'system',
+    prompt: circuitPrompt,
+    figureText: md`$R$, $C$ og $L$ er koblet i serie fra inngang til retur. Utgangen måles over den nederste komponenten, $L$, med pluss ved knutepunktet mellom $C$ og $L$.`,
+    short: md`Spoleutgangen er et andreordens høypass med dobbelt nullpunkt i origo og et enhetshopp i sprangresponsen.`,
+    outline: [
+      { title: 'Sett opp spenningsdeleren', body: md`Skriv $H=sL/(R+sL+1/(sC))$. Normaliser så telleren blir $s^2$ og nevn seriekretsens felles poler.` },
+      { title: 'Forklar responsene', body: responseMethod },
+      { title: 'Skisser sprang og impuls', body: md`Hele spranget ligger først over spolen. Deretter går spenningen mot null. Ved underkritisk demping får du ringing, og uansett positiv demping må sprangresponsen få et negativt bidrag fordi arealet er null. Impulsresponsen har deltaimpuls fra hoppet.` },
+      { title: 'Skisser frekvensresponsen', body: md`Vis stigning $+40\,\mathrm{dB/dekade}$ langt under $\omega_0$ og grense på $0\,\mathrm{dB}$ ved høy frekvens. Ved svak demping kan amplituden overstige én.` },
+    ],
+    board: [
+      md`Skriv $H$ og $G=s/D(s)$. Marker dobbelt nullpunkt i origo.`,
+      md`Skisser $g$ med hopp til én, negativt område og sluttverdi null. Marker $\delta(t)$ separat i $h$.`,
+      md`Skriv at sprangarealet er $\lim_{s\to0}G(s)=0$.`,
+    ],
+    formulas: [
+      seriesDenominator,
+      underdampedPoles,
+      { name: 'Høypass', tex: md`H(s)=\frac{s^2}{D(s)}` },
+      { name: 'Sprangrespons ved underkritisk demping', tex: md`g(t)=u(t)e^{-\alpha t}\left[\cos(\beta t)-\frac{\alpha}{\beta}\sin(\beta t)\right]` },
+      { name: 'Impulsrespons ved underkritisk demping', tex: md`h(t)=\delta(t)-u(t)e^{-\alpha t}\left[2\alpha\cos(\beta t)+\frac{\omega_0^2-2\alpha^2}{\beta}\sin(\beta t)\right]` },
+    ],
+    pitfalls: [
+      md`En spole i ro holder strømmen kontinuerlig ved spranget, men spolespenningen kan hoppe.`,
+      md`En negativ del av sprangresponsen følger av dobbelt nullpunkt i origo, også når polene er reelle.`,
+    ],
+    questions: [
+      { id: 'start-og-slutt', q: md`Hvorfor hopper utgangen til én og ender på null?`, a: md`Først holder spolen strømmen på null, og kondensatoren holder sin spenning på null. Til slutt er spolespenningen null fordi strømmen har blitt konstant.` },
+      { id: 'areal', q: md`Hvordan beviser du at sprangresponsen må bli negativ?`, a: md`For den stabile kretsen er $\int_0^\infty g(t)\,dt=\lim_{s\to0}H(s)/s=0$. Siden $g(0^+)=1$ og kurven er kontinuerlig for $t>0$, må det finnes et område med negativ spenning.` },
+      { id: 'orden', q: md`Hvordan røper amplituderesponsen et dobbelt nullpunkt i origo?`, a: md`For små $\omega$ er amplituden proporsjonal med $\omega^2$. En tidobling av frekvensen gir da en faktor hundre i amplitude, altså $40\,\mathrm{dB}$.` },
+      { id: 'direkte', q: md`Hvor finner du den direkte gjennomgangen i $H(s)$?`, a: md`Polynomdivisjon gir $H(s)=1-(2\alpha s+\omega_0^2)/D(s)$. Det konstante leddet gir $\delta(t)$ i $h$.` },
+      { id: 'topp', q: md`Hvordan henger høypassets resonanstopp sammen med lavpassets?`, a: md`Med $x=\omega/\omega_0$ er høypassamplituden lik lavpassamplituden ved $1/x$. For $0<\zeta<1/\sqrt2$ ligger derfor høypasstoppen ved $\omega_0/\sqrt{1-2\zeta^2}$.` },
+      { id: 'felles-poler', q: md`Hvorfor har spole- og kondensatorutgangen samme poler?`, a: md`De bruker den samme seriestrømmen, bestemt av hele serieimpedansen. Hvilken spenning vi leser av, bestemmer telleren.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'impuls'],
+    videos: ['ks1-2', 'ks2-3', 'ks2-5', 'ks2-6', 'ks2-8'],
+  },
+  {
+    id: '9',
+    title: 'Motstand i serie med en parallell LC-krets',
+    area: 'system',
+    prompt: circuitPrompt,
+    figureText: md`$R$ står mellom inngangens øvre klemme og utgangsknutepunktet. Både $L$ og $C$ går hver for seg fra dette knutepunktet til felles retur. Utgangen måles over begge greinene.`,
+    short: md`Parallellkretsen gir båndpass med topp ved $\omega_0$, og større seriemotstand gir mindre demping og smalere bånd.`,
+    outline: [
+      { title: 'Bruk admittans', body: md`Legg sammen $1/(sL)$ og $sC$ for å få greinparets admittans $Y_{LC}$. Spenningsdeling gir $H=1/(1+RY_{LC})$. Normaliser nevneren og les av $\alpha$ og $\zeta$.` },
+      { title: 'Forklar responsene', body: responseMethod },
+      { title: 'Koble orden til responsform', body: md`Nevneren har samme normalform som i tema 6, og telleren er $2\alpha s$. Ved underkritisk demping får du derfor en dempet sinus som sprangrespons, med $g(0^+)=g(\infty)=0$.` },
+      { title: 'Forklar toppen og dempingen', body: md`Ved $\omega_0$ kansellerer greinenes susceptanser. Kildestrømmen er null i sinusformet likevekt og utgangen blir lik inngangen. Når spenningskilden nullstilles, ligger $R$ parallelt med $L,C$. Større $R$ gir mindre effekt i motstanden ved samme spenning.` },
+    ],
+    board: [
+      md`Tegn to greiner fra utgang til retur. Skriv $Y_{LC}$ og bruk spenningsdeling.`,
+      md`Skisser båndpass og vis hvordan økende $R$ flytter det komplekse polparet mot imaginæraksen.`,
+      md`Tegn en dempet sinus for $g(t)$ og forklar hvorfor $h(t)$ har en endelig startverdi uten deltaimpuls.`,
+    ],
+    formulas: [
+      { name: 'Systemfunksjon', tex: md`H(s)=\frac1{1+R(1/(sL)+sC)}=\frac{s/(RC)}{s^2+s/(RC)+1/(LC)}` },
+      underdampedPoles,
+      { name: 'Demping og båndbredde', tex: md`\alpha=\frac1{2RC},\quad\zeta=\frac1{2R}\sqrt{\frac LC},\quad\Delta\omega=\frac1{RC},\quad Q=R\sqrt{\frac CL}` },
+      { name: 'Sprangrespons ved underkritisk demping', tex: md`g(t)=u(t)\frac{2\alpha}{\beta}e^{-\alpha t}\sin(\beta t)` },
+      { name: 'Impulsrespons ved underkritisk demping', tex: md`h(t)=u(t)2\alpha e^{-\alpha t}\left[\cos(\beta t)-\frac{\alpha}{\beta}\sin(\beta t)\right]` },
+    ],
+    pitfalls: [
+      md`Parallellgreinenes admittanser summeres. Summen av impedansene ville gitt en seriekrets.`,
+      md`Ved resonans er nettostrømmen fra kilden null i idealmodellen. Det kan likevel gå strøm i hver av LC-greinene.`,
+    ],
+    questions: [
+      { id: 'yttergrenser', q: md`Hvilken grein bestemmer responsen ved hver frekvensgrense?`, a: md`Ved lave frekvenser kortslutter spolen utgangen i grensen. Ved høye frekvenser gjør kondensatoren det samme.` },
+      { id: 'motstand', q: md`Hvorfor gir stor $R$ mindre demping?`, a: md`Ved naturlig respons er den ideelle spenningskilden kortsluttet. Motstanden ligger dermed over parallellkretsen og trekker effekt $v^2/R$, som blir mindre ved samme $v$ når $R$ øker.` },
+      { id: 'kritisk', q: md`Hva er den kritiske motstanden?`, a: md`Sett $\zeta=1$ og finn $R=\tfrac12\sqrt{L/C}$. Større $R$ gir underkritisk demping for denne topologien.` },
+      { id: 'start', q: md`Hva er startstigningen til $g(t)$?`, a: md`Ved $0^+$ er både utgangsspenning og spolestrøm null fra hvile. Strømmen $1/R$ går derfor inn i kondensatoren og gir $dg/dt=1/(RC)$.` },
+      { id: 'baandbredde', q: md`Hvordan finner du halv-effektpunktene?`, a: md`Sett $\lvert H(j\omega)\rvert=1/\sqrt2$, som gir $\lvert R(\omega C-1/(\omega L))\rvert=1$. Differansen mellom de to positive løsningene er $1/(RC)$.` },
+      { id: 'polvandring', q: md`Hvordan flytter polene seg hvis du øker $R$ fra det underkritiske området?`, a: md`Realdelen $-\alpha$ nærmer seg null mens $\beta$ øker mot $\omega_0$. De komplekse polene følger en sirkel med radius $\omega_0$.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'impuls'],
+    videos: ['ks1-4', 'ks2-2', 'ks2-3', 'ks2-4', 'ks2-6', 'ks2-8'],
+  },
+  {
+    id: '10',
+    title: 'Koble sprangrespons til krets og filtertype',
+    area: 'system',
+    prompt: md`Koble kurvene a–d til kretsene 1–4. Begrunn tilordningen fra sprangrespons og kretstopologi, og angi filtertype for hver krets.`,
+    figureText: md`Kurve a stiger fra null, overskyter og legger seg på én. b stiger fra null til en positiv pukkel og faller tilbake til null. c hopper til én og avtar mot null fra positiv side. d hopper til én, går under null og ringer av. Krets 1 har $L,C$ i serie foran $R$ til jord, med utgang over $R$. Krets 2 har $C$ foran $R$ til jord, med utgang over $R$. Krets 3 har $R,L$ foran $C$ til jord, med utgang over $C$. I krets 4 går inngangen gjennom $C_1$ og $C_2$ til plussinngangen på en spenningsfølger. $R_1$ går fra knutepunktet mellom kondensatorene til utgangen, og $R_2$ fra plussinngangen til jord.`,
+    short: md`a hører til lavpass 3, b til båndpass 1, c til førsteordens høypass 2 og d til andreordens høypass 4.`,
+    outline: [
+      { title: 'Les start og slutt', body: md`Ta tiden fra selve spranget. Fra hvile har $C$ null spenning og $L$ null strøm ved $0^+$. Ved stabil DC-likevekt er $C$ åpen og $L$ kortsluttet. Sammenlign med $g(0^+)=H(\infty)$ og $g(\infty)=H(0)$.` },
+      { title: 'Identifiser a og b', body: md`a starter i null og ender på én, som bare krets 3 gjør. Oversvinget viser underkritisk demping i dette lavpasset. b starter og ender i null, som krets 1. Den positive pukkelen stemmer med kritisk eller overkritisk demping, eller ringing med en hale som er for liten til å ses i figuren.` },
+      { title: 'Skill de to høypassene', body: md`Begge starter på én og ender på null. Krets 2 har én pol og gir et rent eksponentialforløp som i c. Krets 4 har dobbelt nullpunkt i origo, så $\int_0^\infty g(t)\,dt=0$. Den krever derfor en negativ del som i d, der ringingen også viser at polene er komplekse.` },
+      { title: 'Forklar Sallen–Key-kretsen', body: md`Kall spenningen mellom kondensatorene $v_a$. Følgeren gir $v_+=v_2$ og trekker ingen inngangsstrøm. Skriv $sC_2(v_a-v_2)=v_2/R_2$ og $sC_1(v_1-v_a)=(sC_2+1/R_1)(v_a-v_2)$. Eliminer $v_a$ for å få $H_4$.` },
+    ],
+    board: [
+      md`Skriv start- og sluttparet ved hver kurve. Sett a→3 og b→1 med en kort begrunnelse fra kretsen.`,
+      md`Skriv $H_2=s/(s+1/(RC))$ og sammenlign med telleren $s^2$ i $H_4$.`,
+      md`Marker det negative arealet i d og knytt det til nullareal for et stabilt høypass med dobbelt nullpunkt i origo.`,
+    ],
+    formulas: [
+      { name: 'Start- og sluttverdier for stabilt system', tex: md`g(0^+)=\lim_{s\to\infty}H(s),\qquad g(\infty)=H(0)` },
+      { name: 'Krets 2, RC-høypass', tex: md`H_2(s)=\frac{s}{s+1/(RC)},\qquad g_2(t)=u(t)e^{-t/(RC)}` },
+      { name: 'Krets 4, Sallen–Key-høypass med spenningsfølger', tex: md`H_4(s)=\frac{s^2}{s^2+\dfrac{s}{R_2}\left(\dfrac1{C_1}+\dfrac1{C_2}\right)+\dfrac1{R_1R_2C_1C_2}}` },
+      { name: 'Sprangareal i krets 4', tex: md`\int_0^\infty g_4(t)\,dt=G_4(0)=\lim_{s\to0}\frac{H_4(s)}s=0` },
+    ],
+    pitfalls: [
+      md`Tidsnull er tidspunktet for spranget. Plottet viser også tiden før spranget.`,
+      md`Både første- og andreordens høypass kan starte og slutte likt. Bruk polene eller dobbelt nullpunkt for å skille dem.`,
+    ],
+    questions: [
+      { id: 'sluttverdi', q: md`Hva forteller sluttverdien om filtertypen?`, a: md`Sluttverdien er DC-forsterkningen i et stabilt system med enhetssprang. Her identifiserer sluttverdien én krets 3, fordi alle de andre sperrer DC.` },
+      { id: 'startverdi', q: md`Hvorfor hopper bare c og d?`, a: md`Krets 2 og 4 har de samme teller- og nevnergradene og en direkte gjennomgang med verdi én. I de to seriekretsene med spole er de valgte utgangene over $R$ og $C$, som begge starter på null fra hvile.` },
+      { id: 'demping-b', q: md`Kan du bestemme polene fra kurve b alene?`, a: md`Formen er forenlig med kritisk eller overkritisk demping i krets 1. Uten oppløsning til å se små fortegnsskifter kan du heller ikke utelukke ringing. Start og slutt er nok til tilordningen.` },
+      { id: 'andreorden-negativ', q: md`Må krets 4 ringe for å bli negativ?`, a: md`Nei. Dobbelt nullpunkt i origo gjør at sprangarealet er null. Ringing krever derimot et komplekst polpar.` },
+      { id: 'folger', q: md`Kan du behandle plussinngangen og utgangen som samme knutepunkt i strømligningene?`, a: md`De har samme spenning for en ideell følger. De er separate knutepunkter, og strømmen gjennom $R_1$ leveres av opamputgangen.` },
+      { id: 'maal', q: md`Hvordan kan du skille krets 2 og 4 ved sinusmåling?`, a: md`Langt under knekkfrekvensene øker amplituden omtrent $20\,\mathrm{dB/dekade}$ i krets 2 og $40\,\mathrm{dB/dekade}$ i krets 4. Dette følger av antall nullpunkter i origo.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'opamp', 'filtre'],
+    videos: ['ks1-3', 'ks2-1', 'ks2-2', 'ks2-6'],
+  },
+  {
+    id: '13',
+    title: 'Nullpunkt i origo og komplekst polpar',
+    area: 'system',
+    prompt: plotPrompt,
+    figureText: md`Et åpent punkt i origo markerer et nullpunkt. To kryss til venstre for imaginæraksen ligger symmetrisk over og under realaksen og markerer et komplekskonjugert polpar. Aksene har ingen tallskala.`,
+    short: md`Ett nullpunkt i origo og et stabilt komplekst polpar gir et underkritisk andreordens båndpass med dempet sinus som sprangrespons.`,
+    outline: [
+      { title: 'Les av faktorene', body: md`Sett $p=-\alpha+j\beta$ med $\alpha,\beta>0$. Da er $H(s)=Ks/[(s-p)(s-p^*)]$ og $\omega_0=\sqrt{\alpha^2+\beta^2}$. Figuren fastsetter formen, mens $K$ må oppgis eller måles.` },
+      { title: 'Skisser amplituden', body: md`For $\omega>0$ kan amplituden skrives $\lvert K\rvert/\sqrt{4\alpha^2+(\omega-\omega_0^2/\omega)^2}$. Den er null ved DC, faller som $1/\omega$ ved høy frekvens og har topp $\lvert K\rvert/(2\alpha)$ ved $\omega_0$.` },
+      { title: 'Forklar sprangresponsen', body: md`Del $H$ på $s$. Nullpunktet i origo kansellerer sprangets pol i origo. Skriv nevneren som $(s+\alpha)^2+\beta^2$ og bruk tabell for dempet sinus. Både start og slutt er null.` },
+      { title: 'Forklar impulsresponsen', body: md`Deriver $g(t)$ for å få en dempet kombinasjon av sinus og cosinus. Siden $g$ er kontinuerlig ved start, får du ingen deltaimpuls.` },
+    ],
+    board: [
+      md`Merk $-\alpha$, $\pm\beta$ og radius $\omega_0$ fra origo til en pol.`,
+      md`Tegn avstandene fra $j\omega$ til nullpunktet og begge polene. Skisser båndpasset.`,
+      md`Skriv $G=H/s$ og tegn $g$ og $h$ for positiv $K$ med samme demping og periode.`,
+    ],
+    formulas: [
+      { name: 'Fra poler og nullpunkt til systemfunksjon', tex: md`H(s)=\frac{Ks}{(s-p)(s-p^*)}=\frac{Ks}{(s+\alpha)^2+\beta^2}` },
+      { name: 'Sprang- og impulsrespons', tex: md`g(t)=u(t)\frac K\beta e^{-\alpha t}\sin(\beta t),\quad h(t)=u(t)Ke^{-\alpha t}\left[\cos(\beta t)-\frac\alpha\beta\sin(\beta t)\right]` },
+      { name: 'Frekvenstopp og båndbredde', tex: md`\omega_{\mathrm{topp}}=\omega_0,\quad \lvert H(j\omega_0)\rvert=\frac{\lvert K\rvert}{2\alpha},\quad \Delta\omega=2\alpha` },
+    ],
+    pitfalls: [
+      md`Polenes høyde $\beta$ er ringefrekvensen. Båndpasstoppen ligger ved polenes avstand fra origo, $\omega_0$.`,
+      md`Poler og nullpunkter alene gir ikke forsterkningen $K$ eller fortegnet til tidsresponsen.`,
+    ],
+    questions: [
+      { id: 'stabil', q: md`Hva i figuren viser at responsen dør ut?`, a: md`Realdelen til begge polene er negativ. Dermed avtar de naturlige svingningene med $e^{-\alpha t}$.` },
+      { id: 'konjugat', q: md`Hvorfor kommer polene i par?`, a: md`Nevneren har reelle koeffisienter. Et komplekst null i nevneren gir derfor også et null i det komplekskonjugerte punktet.` },
+      { id: 'avstander', q: md`Hvordan anslår du amplituden fra diagrammet?`, a: md`Sett et punkt ved $j\omega$. Del avstanden til origo på produktet av avstandene til de to polene, og gang med $\lvert K\rvert$.` },
+      { id: 'topp-normalisering', q: md`Hvordan velger du $K$ for å få enhetsoverføring på toppen?`, a: md`Velg $K=2\alpha$. Da får du $H(j\omega_0)=1$, slik som i det passive serie-RLC-båndpasset.` },
+      { id: 'sprang-null', q: md`Hvorfor ringer sprangresponsen om null?`, a: md`DC-forsterkningen er null. Ekvivalent ser vi at $G=H/s$ står igjen uten pol i origo og dermed uten konstantledd i tidsresponsen.` },
+      { id: 'endring', q: md`Hva skjer når polparet kommer nærmere imaginæraksen ved samme $\omega_0$?`, a: md`$\alpha$ minker, så innsvingen varer lenger og båndbredden minker. For fast $K$ øker også toppamplituden.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'impuls'],
+    videos: ['ks1-5', 'ks2-3', 'ks2-4', 'ks2-5', 'ks2-8'],
+  },
+  {
+    id: '14',
+    title: 'Nullpunkter på imaginæraksen og poler på samme sirkel',
+    area: 'system',
+    prompt: plotPrompt,
+    figureText: md`To åpne sirkler ligger på imaginæraksen ved $\pm j\omega_0$. To kryss ligger symmetrisk om realaksen i venstre halvplan. En stiplet halvsirkel med sentrum i origo går gjennom både kryssene og de åpne sirklene.`,
+    short: md`Polene og nullpunktene har samme avstand fra origo, så systemet gir et stabilt båndstopp med null ved $\omega_0$ og lik forsterkning ved DC og høy frekvens.`,
+    outline: [
+      { title: 'Skriv faktorene', body: md`Nullpunktene gir telleren $s^2+\omega_0^2$. Polparet gir nevneren $s^2+2\alpha s+\omega_0^2$ fordi $\lvert p\rvert=\omega_0$. Behold skalafaktoren $K$.` },
+      { title: 'Les amplituden fra avstandene', body: md`Ved $j\omega=j\omega_0$ er én telleravstand null, og begge nevneravstandene er positive. Ved DC er alle de fire avstandene like. Ved høy frekvens går forholdet mellom avstandsproduktene mot én. Begge passbåndsgrensene har derfor amplitude $\lvert K\rvert$.` },
+      { title: 'Se båndstoppet som et komplement', body: md`Skriv $H=K(1-2\alpha s/D)$. Det gir et enhetssprang minus den dempede båndpassresponsen, ganget med $K$. For $K>0$ hopper $g$ til $K$, faller og ringer om $K$.` },
+      { title: 'Finn impulsresponsen', body: md`Polynomdivisjonen gir direkteleddet $K$, som svarer til $K\delta(t)$. Resten er en skalert, fortegnssnudd båndpassimpulsrespons.` },
+    ],
+    board: [
+      md`Tegn halvsirkelen og vis at $\alpha^2+\beta^2=\omega_0^2$.`,
+      md`Skisser en notch til null ved $\omega_0$, med passbåndsgrense $\lvert K\rvert$ på hver side.`,
+      md`Marker både sprangets hopp og impulsens vekt $K$. Vis det dempede leddet separat.`,
+    ],
+    formulas: [
+      { name: 'Båndstopp med skala', tex: md`H(s)=K\frac{s^2+\omega_0^2}{s^2+2\alpha s+\omega_0^2}=K\left(1-\frac{2\alpha s}{s^2+2\alpha s+\omega_0^2}\right)` },
+      { name: 'Sprangrespons', tex: md`g(t)=Ku(t)\left[1-\frac{2\alpha}{\beta}e^{-\alpha t}\sin(\beta t)\right]` },
+      { name: 'Impulsrespons', tex: md`h(t)=K\delta(t)-2K\alpha u(t)e^{-\alpha t}\left[\cos(\beta t)-\frac{\alpha}{\beta}\sin(\beta t)\right]` },
+    ],
+    pitfalls: [
+      md`Stoppfrekvensen leses fra nullpunktene. Imaginærdelen til polparet gir ringefrekvensen $\beta$.`,
+      md`Nullpunkter på imaginæraksen er forenlig med stabilitet. Her har polene negativ realdel.`,
+    ],
+    questions: [
+      { id: 'lik-forsterkning', q: md`Hvilken detalj i figuren gjør DC-forsterkningen lik høyfrekvensgrensen?`, a: md`Samme radius for poler og nullpunkter gir samme konstantledd i teller og nevner før skalering. Høyfrekvensgrensen blir også $K$ fordi de to polynomene har samme grad og er normert til samme ledende koeffisient.` },
+      { id: 'notch-uten-sirkel', q: md`Hva hvis nullpunktene flyttes langs imaginæraksen mens polene står fast?`, a: md`Stoppfrekvensen følger nullpunktene. DC-nivået endres med forholdet mellom kvadratene av nullpunktsradiusen og polradiusen, mens høyfrekvensgrensen fortsatt er $K$.` },
+      { id: 'bredde', q: md`Hvordan endres bredden hvis polene nærmer seg nullpunktene langs sirkelen?`, a: md`$\alpha$ minker, så området mellom halv-effektpunktene, med bredde $2\alpha$, blir smalere. Nullpunktet i amplituden blir liggende på samme frekvens så lenge pol og nullpunkt er forskjellige.` },
+      { id: 'kausalitet', q: md`Hvorfor gir like teller- og nevnergrader en deltaimpuls?`, a: md`Polynomdivisjon gir et konstant direkteledd. Invers Laplace av dette leddet er en deltaimpuls, som representerer direkte overføring av inngangen.` },
+      { id: 'krets', q: md`Hvordan kan du realisere dette med passive komponenter?`, a: md`Bruk serie-RLC og ta ut spenningen over $L+C$ som i tema 7. Da blir $K=1$ og $\alpha=R/(2L)$.` },
+      { id: 'areal', q: md`Hva er samlet areal under impulsresponsen når deltaimpulsen tas med?`, a: md`Arealet er $H(0)=K$. Deltaimpulsen bidrar med $K$, og den ordinære båndpassdelen har fortegnet areal null.` },
+    ],
+    chapters: ['laplace', 'orden2', 'poler', 'impuls', 'filtre'],
+    videos: ['ks2-3', 'ks2-4', 'ks2-5', 'ks2-6', 'ks2-8'],
+  },
+]

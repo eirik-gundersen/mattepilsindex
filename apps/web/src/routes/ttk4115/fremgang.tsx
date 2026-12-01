@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useMemo, useRef, useState } from 'react'
-import { Tex } from '#/subjects/ttk4115/components/Tex'
+import { Tex } from '#/shared/components/Tex'
 import { ago } from '#/subjects/ttk4115/components/ContinueCard'
 import { useHydrated, useSet, useStored } from '#/subjects/ttk4115/lib/store'
 import {

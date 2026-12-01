@@ -1,10 +1,11 @@
 # Overgang til den nye appen
 
-Ingenting av dette er gjort ennå. Dagens sider kjører uendret.
+Gjort: mattepils.no og ttt4265.mattepils.no ligger på `mattepilsindex`, og push til `main` deployer (steg 1, 4 og 6). Resten gjenstår.
 
 | Adresse | I dag | Etter overgangen |
 |---|---|---|
-| mattepils.no | Vercel-prosjektet `mattepils` | `mattepilsindex` (forsiden) |
+| mattepils.no | `mattepilsindex` (forsiden) | uendret |
+| ttt4265.mattepils.no | `mattepilsindex` | uendret |
 | ttk.mattepils.no | Worker `ttk4115` | `mattepilsindex`, sender videre til ttk4115.mattepils.no og tar med fremgangen |
 | ttk4115.mattepils.no | finnes ikke | `mattepilsindex` |
 | tfy.mattepils.no, tfy4115.mattepils.no | Worker `4115` (Astro) | uendret; tfy4115 er hovedadressen |

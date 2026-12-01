@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Tex } from './Tex'
+import { Tex } from '#/shared/components/Tex'
 import { examShort, parseOcc, type Topic } from '../data/topics'
 import { useHydrated } from '../lib/store'
 import { pkey, useProblems } from '../lib/db'

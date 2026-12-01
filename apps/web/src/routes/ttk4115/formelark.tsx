@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Pages } from '#/subjects/ttk4115/components/Pages'
-import { Tex } from '#/subjects/ttk4115/components/Tex'
+import { Tex } from '#/shared/components/Tex'
 
 export const Route = createFileRoute('/ttk4115/formelark')({
   head: () => ({ meta: [{ title: 'Formelark · TTK4115' }] }),

@@ -1,0 +1,14 @@
+// Oppgaven slik den stilles på eksamen, med figur. Det eneste man ser mens man forbereder seg.
+import type { Topic } from '../data/types'
+import { TopicFigure } from './figures'
+import { Md } from './Md'
+
+export function Prompt({ topic }: { topic: Topic }) {
+  return (
+    <section className={`box prompt a-${topic.area}`}>
+      <h2 className="sr-only">Oppgave</h2>
+      <Md>{topic.prompt}</Md>
+      <TopicFigure id={topic.id} label={topic.figureText} />
+    </section>
+  )
+}

@@ -1,7 +1,7 @@
 import { tierInfo, topics, type Tier } from '../data/topics'
 import { useHydrated, useSet } from '../lib/store'
 import { useTopicMeta } from '../lib/db'
-import { Tex } from './Tex'
+import { Tex } from '#/shared/components/Tex'
 
 const tierColor: Record<Tier, string> = { 1: 'var(--t1)', 2: 'var(--t2)', 3: 'var(--t3)', 4: 'var(--t4)' }
 

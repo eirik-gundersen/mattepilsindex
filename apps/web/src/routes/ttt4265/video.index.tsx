@@ -1,0 +1,78 @@
+// Alle videomodulene, med sett/ikke sett og antall kommentarer. Ingen iframes her.
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { useHydrated } from '#/shared/state/store'
+import { Icon } from '#/subjects/ttt4265/components/Icon'
+import { videoModules, videos } from '#/subjects/ttt4265/data/videos'
+import { useCommentCounts } from '#/subjects/ttt4265/lib/comments'
+import { store, type VideoState } from '#/subjects/ttt4265/lib/store'
+
+export const Route = createFileRoute('/ttt4265/video/')({
+  head: () => ({ meta: [{ title: 'Video · TTT4265' }] }),
+  component: Videos,
+})
+
+function Videos() {
+  const hydrated = useHydrated()
+  const rows = store.useRows<VideoState>('videos')
+  const seen = new Set(hydrated ? rows.filter((r) => r.seen).map((r) => r.id) : [])
+  const comments = useCommentCounts()
+  const seenCount = videos.filter((v) => seen.has(v.id)).length
+
+  return (
+    <main className="wrap page stack">
+      <h1 className="sr-only">Video</h1>
+      <div className="meter" role="img" aria-label={`${seenCount} av ${videos.length} videoer sett`}>
+        <span className="count">
+          {seenCount}/{videos.length}
+        </span>
+        <div className="bar">{seenCount > 0 && <span className="lvl-2" style={{ width: `${(100 * seenCount) / videos.length}%` }} />}</div>
+      </div>
+      {videoModules.map((m) => {
+        const list = videos.filter((v) => v.module === m.id)
+        return (
+          <section key={m.id} className={`a-${m.area}`}>
+            <h2 className="area-head">
+              <a href={m.canvas} target="_blank" rel="noreferrer" title="Åpne i Canvas">
+                {m.title} <Icon name="external" />
+              </a>
+            </h2>
+            <ul className="videos">
+              {list.map((v) => {
+                const n = comments[v.id] ?? 0
+                return (
+                  <li key={v.id}>
+                    <button
+                      type="button"
+                      className="check-btn"
+                      aria-pressed={seen.has(v.id)}
+                      aria-label={`Sett: ${v.title}`}
+                      title={seen.has(v.id) ? 'Sett' : 'Ikke sett'}
+                      onClick={() => store.put<VideoState>('videos', v.id, { seen: !seen.has(v.id) })}
+                    >
+                      <Icon name="l2" />
+                    </button>
+                    <Link to="/ttt4265/video/$id" params={{ id: v.id }} className="video-link">
+                      {v.title}
+                    </Link>
+                    {!v.panopto && (
+                      <span className="video-meta" title="Bare i Canvas">
+                        <Icon name="lock" />
+                        <span className="sr-only">Bare i Canvas</span>
+                      </span>
+                    )}
+                    {n > 0 && (
+                      <span className="video-meta" title="Kommentarer">
+                        <Icon name="comment" /> {n}
+                        <span className="sr-only">{n === 1 ? 'kommentar' : 'kommentarer'}</span>
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )
+      })}
+    </main>
+  )
+}
