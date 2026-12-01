@@ -1,6 +1,6 @@
 /* Spilleren vokser ut i sidemargene og skyver resten av siden nedover. */
 .cinema-stage {
-  --cinema-width: max(100%, min(80vw, 142.2222dvh));
+  --cinema-width: max(100%, calc(100vw - 2rem));
   width: 100%;
   margin-left: 0;
   transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 360ms cubic-bezier(0.22, 1, 0.36, 1);

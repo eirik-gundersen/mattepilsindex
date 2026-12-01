@@ -184,7 +184,7 @@ export const context = defineContext({
         return join(
           `«${v.title}» i modulen ${m.title}. Innholdet i videoen finnes ikke som tekst her. Bruk samtaletemaene.`,
           v.panopto ? `Video: ${panoptoViewer(v.panopto)}` : `Denne videoen ligger bare i Canvas (krever innlogging): ${m.canvas}`,
-          v.panopto ? 'Knappen «Kinomodus» under videoen utvider spilleren i selve siden, opp mot 80 % av vinduets bredde og høyde med videoens proporsjoner bevart. Innholdet under flyttes nedover. Knappen «Liten visning» går tilbake. Videoen merkes automatisk som sett når avspilte deler gir tilstrekkelig dekning. Hopping til slutten er ikke nok, og manuelle valg overstyrer automatikken. Avspillingsdekning og notater lagres i nettleseren. Tidspunktet fra den innebygde spilleren fylles inn når studenten begynner å skrive et nytt notat, og kan endres eller fjernes manuelt.' : '',
+          v.panopto ? 'Knappen «Kinomodus» under videoen utvider spilleren i selve siden, til hele sidebredden med en liten kant på hver side og videoens proporsjoner bevart. Innholdet under flyttes nedover. Knappen «Liten visning» går tilbake. Videoen merkes automatisk som sett når avspilte deler gir tilstrekkelig dekning. Hopping til slutten er ikke nok, og manuelle valg overstyrer automatikken. Avspillingsdekning og notater lagres i nettleseren. Tidspunktet fra den innebygde spilleren fylles inn når studenten begynner å skrive et nytt notat, og kan endres eller fjernes manuelt.' : '',
           section('Samtaletemaer', bullets(topicsOfVideo(id).map((t) => topicLink(t, link)))),
         )
       },
