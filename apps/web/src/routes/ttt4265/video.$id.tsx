@@ -2,6 +2,7 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
+import { CinemaPlayer } from '#/subjects/ttt4265/components/CinemaPlayer'
 import { Comments } from '#/subjects/ttt4265/components/Comments'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { Links } from '#/subjects/ttt4265/components/Links'
@@ -72,7 +73,7 @@ function VideoPage({ video }: { video: Video }) {
 
       {video.panopto ? (
         <div ref={player}>
-          <div className="player">
+          <CinemaPlayer>
             {host && (
               <iframe
                 ref={frame}
@@ -82,7 +83,7 @@ function VideoPage({ video }: { video: Video }) {
                 allow="autoplay; fullscreen; picture-in-picture"
               />
             )}
-          </div>
+          </CinemaPlayer>
           <p className="small muted">
             Krever ofte NTNU-innlogging.{' '}
             <a href={panoptoViewer(video.panopto)} target="_blank" rel="noreferrer">

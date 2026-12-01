@@ -1,0 +1,11 @@
+/* Plassen på siden står igjen når samme spiller løftes til kinomodus. */
+.cinema-slot { position: relative; aspect-ratio: 16 / 9; padding-top: 3.25rem; box-sizing: content-box; margin-bottom: 0.625rem; }
+.cinema-stage { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.cinema-toolbar { display: flex; justify-content: flex-end; align-items: center; flex: 0 0 3.25rem; padding: 0 0.625rem; background: var(--paper); border: 1.5px solid var(--line); border-bottom: 0; }
+.cinema-stage .player { flex: 1; min-height: 0; aspect-ratio: auto; margin: 0; }
+.cinema-stage.is-cinema { position: fixed; inset: 10dvh 10vw auto; width: 80vw; height: 80dvh; z-index: 31; box-shadow: 0 1rem 4rem #0006; }
+.cinema-backdrop { position: fixed; inset: 0; z-index: 30; border: 0; background: #10100fe6; cursor: default; opacity: 0; visibility: hidden; transition: opacity 360ms ease, visibility 360ms; }
+.cinema-backdrop.is-open { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .cinema-backdrop { transition: none; }
+}

@@ -4,6 +4,8 @@ const paths = {
   practice: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4',
   book: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',
   video: 'M4 5h16v14H4zM10 9l5 3-5 3z',
+  expand: 'M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5',
+  shrink: 'M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5',
   play: 'M7 4l13 8-13 8z',
   pause: 'M8 5v14M16 5v14',
   redraw: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
