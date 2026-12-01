@@ -7,15 +7,13 @@
 // - Hver hendelse får `subject` (fagkoden, eller 'forside'), så PostHog kan dele opp per fag.
 // - Kjører ikke i dev.
 import posthog from 'posthog-js'
-import { INGEST_PATH, parseHost } from '#/hosts'
-
-/** Prosjektnøkkelen fra PostHog (Project settings). Den er offentlig og trygg å ha i repoet. */
-const POSTHOG_KEY = 'phc_zp9zmdhb9tezxMgwtgCrLDVY7aDgYhf5Y3z7kPDdF6ML'
+import { parseHost } from '#/hosts'
+import { INGEST_PATH, POSTHOG_KEY } from '#/shared/posthog'
 
 let started = false
 
 export function startAnalytics() {
-  if (started || !POSTHOG_KEY || import.meta.env.DEV) return
+  if (started || import.meta.env.DEV) return
   started = true
   posthog.init(POSTHOG_KEY, {
     api_host: INGEST_PATH,
