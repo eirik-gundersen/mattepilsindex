@@ -98,7 +98,12 @@ function CommentForm({ initial, submit, onSubmit, onCancel, getCurrentTime }: Fo
   }
 
   return (
-    <form className="comment-form" onSubmit={send}>
+    <form className="comment-form" onSubmit={send} onKeyDown={(e) => {
+      if (hydrated && e.metaKey && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+        e.preventDefault()
+        if (!e.repeat) e.currentTarget.requestSubmit()
+      }
+    }}>
       <div className="field">
         <textarea
           aria-label={initial ? 'Rediger kommentar' : 'Ny kommentar'}
