@@ -71,5 +71,7 @@ export function subjectHref(code: string, host: string) {
   if (s.kind === 'external') return subjectUrl(s)
   const { base } = parseHost(host)
   if (!base) return `/${s.code}`
+  // Fag som ennå ikke har sitt eget subdomene, lenkes til der de ligger i dag. Lokalt brukes appen.
+  if (base === ROOT_DOMAIN && s.url) return s.url
   return `${base.startsWith('localhost') ? 'http' : 'https'}://${s.code}.${base}/`
 }

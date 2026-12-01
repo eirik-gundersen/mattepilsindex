@@ -37,6 +37,8 @@ describe('verter', () => {
 
   test('lenker til forsiden og fag', () => {
     expect(subjectHref('ttk4115', 'localhost:3000')).toBe('http://ttk4115.localhost:3000/')
+    expect(subjectHref('ttk4115', 'mattepils.no')).toBe('https://ttk.mattepils.no')
+    expect(subjectHref('tma4410', 'mattepils.no')).toBe('https://tma4410.vercel.app')
     expect(subjectHref('tfy4115', 'mattepils.no')).toBe('https://tfy4115.mattepils.no')
     expect(subjectHref('evil.com', 'mattepils.no')).toBeNull()
   })
