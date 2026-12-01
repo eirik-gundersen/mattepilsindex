@@ -1,5 +1,6 @@
-// Fremgangen som filter: hvert tema er en spektrallinje, og det man kan glir inn i passbåndet. Se lib/filterMap.ts.
+// Fremgangen som et lavpassfilter: temaene man kan, glir opp på platået. Se lib/filterMap.ts.
 // Bevegelsen starter der figuren sto sist, så temaet man nettopp vurderte flytter seg når man kommer tilbake.
+// Kurven er SVG som strekkes, punktene er HTML, så begge er like skarpe i alle bredder.
 import { Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
@@ -9,16 +10,11 @@ import { levelSlug, useTopicLevels } from '../lib/levels'
 import { levelText } from './Level'
 
 const ids = topics.map((t) => t.id)
-const SLOT = 32
-const PAD = 22
-const W = ids.length * SLOT + 2 * PAD
-const R = 13
-
 type Frame = { fc: number; n: number; x: number[] }
-const frameOf = (s: FilterState): Frame => ({ fc: s.fc, n: s.n, x: ids.map((id) => s.slot[id]) })
+const frameOf = (s: FilterState): Frame => ({ fc: s.fc, n: s.n, x: ids.map((id) => s.pos[id]) })
 const START = frameOf(filterState(ids, {}))
 
-// Der figuren sto sist på denne fanen. Deles av alle visningene.
+// Der figuren sto sist i denne fanen. Deles av alle visningene.
 let last = START
 
 const ease = (t: number) => 1 - (1 - t) ** 3
@@ -28,11 +24,11 @@ function useFrame(target: FilterState): Frame {
   const hydrated = useHydrated()
   const [frame, setFrame] = useState(START)
   const current = useRef(START)
-  const key = `${target.fc}|${target.n}|${ids.map((id) => target.slot[id]).join()}`
+  const to = frameOf(target)
+  const key = [to.fc, to.n, ...to.x].join('|')
 
   useEffect(() => {
     if (!hydrated) return
-    const to = frameOf(target)
     const from = current.current === START ? last : current.current
     const show = (f: Frame) => {
       current.current = last = f
@@ -47,80 +43,50 @@ function useFrame(target: FilterState): Frame {
       if (t < 1) id = requestAnimationFrame(step)
     })
     return () => cancelAnimationFrame(id)
-    // key dekker alt i target.
+    // key dekker alt i to.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, hydrated])
 
   return frame
 }
 
-/** `current` fremhever ett tema og gir den lave varianten uten tall og tekst. */
+const N = 120
+
+/** `current` fremhever ett tema og gir den lave varianten. */
 export function FilterMap({ current }: { current?: string }) {
   const levels = useTopicLevels()
   const target = useMemo(() => filterState(ids, levels), [levels])
   const { fc, n, x } = useFrame(target)
   const small = current !== undefined
 
-  const base = small ? 62 : 214
-  const top = small ? 16 : 34
-  const px = (f: number) => PAD + f * SLOT
-  const py = (g: number) => base - g * (base - top)
-  const at = (f: number) => py(gain(f, fc, n))
-
-  const end = ids.length
-  const curve = Array.from({ length: 161 }, (_, i) => {
-    const f = (end * i) / 160
-    return `${px(f).toFixed(1)} ${at(f).toFixed(1)}`
-  }).join('L')
-  const knee = Math.min(fc, end)
+  const curve = Array.from({ length: N + 1 }, (_, i) => `${((100 * i) / N).toFixed(2)} ${(100 * (1 - gain(i / N, fc, n))).toFixed(2)}`).join('L')
 
   return (
-    <figure className={`fmap${small ? ' fmap-small' : ''}`}>
-      <svg viewBox={`0 0 ${W} ${small ? 80 : 258}`} role="group" aria-label={`${target.known} av ${ids.length} temaer i passbåndet`}>
-        <path className="fmap-pass" d={`M${px(0)} ${base}L${curve}L${px(end)} ${base}Z`} />
-        <path className="fmap-axis" d={`M${px(0)} ${top - 12}V${base}H${W - 4}`} />
-        {!small && fc > 0.4 && fc < end && (
-          <g className="fmap-knee">
-            <path d={`M${px(knee)} ${top - 12}V${base}`} />
-            <text x={px(knee) + 8} y={top - 14}>
-              f<tspan dy="4" fontSize="11">c</tspan>
-            </text>
-          </g>
-        )}
-        {!small && (
-          <>
-            <text className="fmap-label" x={px(0)} y={base + 34}>Passbånd</text>
-            {fc < end && <text className="fmap-label" x={px(end)} y={base + 34} textAnchor="end">Sperrebånd</text>}
-          </>
-        )}
+    <div className={`fmap${small ? ' fmap-small' : ''}`} role="group" aria-label={`${target.known} av ${ids.length} temaer i passbåndet`}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path className="fmap-area" d={`M0 100L${curve}L100 100Z`} />
         <path className="fmap-curve" d={`M${curve}`} />
-        {topics.map((t, i) => {
-          const f = x[i] + 0.5
-          const cx = px(f)
-          const cy = at(f)
-          const on = t.id === current
-          const r = small ? (on ? 9 : 5) : R
-          const body = (
-            <>
-              <path className="fmap-stem" d={`M${cx} ${base}V${cy}`} />
-              <circle cx={cx} cy={cy} r={r} />
-              {(!small || on) && (
-                <text x={cx} y={cy} dominantBaseline="central" textAnchor="middle" fontSize={small ? 10 : 14}>
-                  {t.id}
-                </text>
-              )}
-            </>
-          )
-          const cls = `fmap-dot lvl-${levelSlug(levels[t.id])}${on ? ' on' : ''}`
-          if (small) return <g key={t.id} className={cls}>{body}</g>
-          return (
-            <Link key={t.id} to="/ttt4265/tema/$id" params={{ id: t.id }} className={cls} aria-label={`${t.id}. ${t.title.replace(/\$/g, '')}: ${levelText(levels[t.id])}`}>
-              <title>{`${t.title.replace(/\$/g, '')} · ${levelText(levels[t.id])}`}</title>
-              {body}
-            </Link>
-          )
-        })}
       </svg>
-    </figure>
+      {topics.map((t, i) => {
+        const on = t.id === current
+        const name = t.title.replace(/\$/g, '')
+        return (
+          <Link
+            key={t.id}
+            to="/ttt4265/tema/$id"
+            params={{ id: t.id }}
+            className={`fmap-dot lvl-${levelSlug(levels[t.id])}${on ? ' on' : ''}`}
+            style={{ left: `${(100 * x[i]).toFixed(2)}%`, top: `${(100 * (1 - gain(x[i], fc, n))).toFixed(2)}%` }}
+            aria-label={`${t.id}. ${name}: ${levelText(levels[t.id])}`}
+            aria-current={on ? 'true' : undefined}
+            tabIndex={small ? -1 : undefined}
+          >
+            <span className="fmap-tip" data-side={x[i] > 0.75 ? 'left' : x[i] < 0.25 ? 'right' : undefined} aria-hidden="true">
+              <b>{t.id}</b> {name}
+            </span>
+          </Link>
+        )
+      })}
+    </div>
   )
 }
