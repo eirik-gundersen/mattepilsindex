@@ -12,6 +12,7 @@ export function Comments({ video, onSeek, getCurrentTime }: { video: string; onS
   return (
     <section className="box">
       <h2 className="sr-only">Kommentarer</h2>
+      <CommentForm getCurrentTime={getCurrentTime} submit="Legg til" onSubmit={(input) => addComment(video, input)} />
       {comments.length > 0 && (
         <ul className="comments">
           {comments.map((c) => (
@@ -33,7 +34,6 @@ export function Comments({ video, onSeek, getCurrentTime }: { video: string; onS
           ))}
         </ul>
       )}
-      <CommentForm getCurrentTime={getCurrentTime} submit="Legg til" onSubmit={(input) => addComment(video, input)} />
     </section>
   )
 }
