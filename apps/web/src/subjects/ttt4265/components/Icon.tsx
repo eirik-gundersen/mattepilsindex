@@ -20,6 +20,8 @@ const paths = {
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   lock: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3',
   edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
+  marker: 'M4 20h16M8 16l-2-2 9-10 5 5-9 8zM8 16l3 1',
+  copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   l0: 'M7 7l10 10M17 7L7 17',
   l1: 'M4 13c3-5 5-5 8-1s5 4 8-1',

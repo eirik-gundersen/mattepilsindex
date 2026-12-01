@@ -5,9 +5,11 @@ import { useHydrated } from '#/shared/state/store'
 import { Tex } from '#/shared/components/Tex'
 import { FilterMap } from '#/subjects/ttt4265/components/FilterMap'
 import { LevelIcon } from '#/subjects/ttt4265/components/Level'
+import { NoteCount } from '#/subjects/ttt4265/components/NoteCount'
 import { topics } from '#/subjects/ttt4265/data/topics'
 import { areas, type Area } from '#/subjects/ttt4265/data/types'
 import { knownCount, levelSlug, useQuestionLevels, useTopicLevels } from '#/subjects/ttt4265/lib/levels'
+import { useNoteCounts } from '#/subjects/ttt4265/lib/notes'
 import { questionKey, store, type Level } from '#/subjects/ttt4265/lib/store'
 
 export const Route = createFileRoute('/ttt4265/')({ component: Home })
@@ -24,6 +26,7 @@ function Home() {
   const hydrated = useHydrated()
   const levels = useTopicLevels()
   const questions = useQuestionLevels()
+  const notes = useNoteCounts()
   const [stored, setFilter] = store.useStored<Filter>('ui:niva', 'alle')
   const filter = hydrated ? stored : 'alle'
 
@@ -72,6 +75,7 @@ function Home() {
                         ))}
                       </span>
                     </span>
+                    <NoteCount n={notes[`/tema/${t.id}`]} />
                     <LevelIcon level={levels[t.id]} />
                   </Link>
                 </li>

@@ -1,8 +1,10 @@
 // Kapitteloversikt, gruppert på område.
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Tex } from '#/shared/components/Tex'
+import { NoteCount } from '#/subjects/ttt4265/components/NoteCount'
 import { chapters } from '#/subjects/ttt4265/data/pensum'
 import { areas, type Area } from '#/subjects/ttt4265/data/types'
+import { useNoteCounts } from '#/subjects/ttt4265/lib/notes'
 
 export const Route = createFileRoute('/ttt4265/pensum/')({
   head: () => ({ meta: [{ title: 'Pensum · TTT4265' }] }),
@@ -10,6 +12,7 @@ export const Route = createFileRoute('/ttt4265/pensum/')({
 })
 
 function Chapters() {
+  const notes = useNoteCounts()
   return (
     <main className="wrap page stack">
       <h1 className="sr-only">Pensum</h1>
@@ -24,7 +27,10 @@ function Chapters() {
               {list.map((c) => (
                 <li key={c.id}>
                   <Link to="/ttt4265/pensum/$id" params={{ id: c.id }} className="card card-text" title={c.sources.join(' · ')}>
-                    <Tex className="card-title">{c.title}</Tex>
+                    <span className="card-body">
+                      <Tex className="card-title">{c.title}</Tex>
+                    </span>
+                    <NoteCount n={notes[`/pensum/${c.id}`]} />
                   </Link>
                 </li>
               ))}

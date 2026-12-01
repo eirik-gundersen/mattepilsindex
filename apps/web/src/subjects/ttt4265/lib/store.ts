@@ -3,11 +3,12 @@
 //  samling / nøkkel       innhold
 //  ──────────────────────────────────────────────────────────────────────────
 //  questions/<tema>.<id>  QuestionState  egenvurdering av ett spørsmål
-//  topics/<tema>          TopicState     hvor godt man kan temaet, eget notat
+//  topics/<tema>          TopicState     hvor godt man kan temaet (note: gammelt notat, flyttet til notes)
 //  videos/<id>            VideoState     sett (manuelt/auto), sist åpnet, avspilte deler (maks 200)
 //  comments/<id>          Comment        kommentar til en video, med valgfritt tidspunkt
+//  notes/<id>             Note           sidenotat, med valgfritt sitat (lib/notes.ts)
 //  events/<id>            hendelseslogg  (store.log): 'attempt' og 'question'
-//  ui:*                   visningsvalg, synkes ikke
+//  ui:*                   visningsvalg og utkast, synkes ikke
 import type { WatchProgress } from './videoWatch'
 import { createStore } from '#/shared/state/store'
 
@@ -36,6 +37,19 @@ export function canAutoMark(row: VideoState | undefined) {
   return row?.seen === undefined || row.seenBy === 'auto'
 }
 export type Comment = { video: string; text: string; /** Sekunder inn i videoen. */ at?: number; createdAt: number }
+
+export type Note = {
+  text: string
+  /** Siden notatet hører til, f.eks. «/tema/4». */
+  page: string
+  /** id-en til delen av siden. */
+  section?: string
+  /** Teksten det er notert til, med formler som $tex$, og litt av det som står foran (lib/quote.ts). */
+  quote?: string
+  before?: string
+  done?: boolean
+  createdAt: number
+}
 
 /** Et gjennomført øvingsforsøk, logget med store.log('attempt', …). Skalaene er vurderingskriteriene til eksamen. */
 export type Attempt = { topic: string; bredde: 1 | 2 | 3; dybde: 1 | 2 | 3; kommunikasjon: 1 | 2 | 3; note?: string }

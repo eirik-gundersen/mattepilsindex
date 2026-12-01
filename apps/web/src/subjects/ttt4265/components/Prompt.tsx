@@ -5,7 +5,7 @@ import { Md } from './Md'
 
 export function Prompt({ topic }: { topic: Topic }) {
   return (
-    <section className={`box prompt a-${topic.area}`}>
+    <section className={`box prompt a-${topic.area}`} data-note-page={`/tema/${topic.id}`}>
       <h2 className="sr-only">Oppgave</h2>
       <Md>{topic.prompt}</Md>
       <TopicFigure id={topic.id} label={topic.figureText} />

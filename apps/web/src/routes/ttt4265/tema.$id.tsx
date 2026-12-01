@@ -16,6 +16,7 @@ import { getTopic, topics } from '#/subjects/ttt4265/data/topics'
 import type { Topic } from '#/subjects/ttt4265/data/types'
 import { getVideo } from '#/subjects/ttt4265/data/videos'
 import { setTopicLevel } from '#/subjects/ttt4265/lib/levels'
+import { useReveal } from '#/subjects/ttt4265/lib/reveal'
 import { store, type TopicState } from '#/subjects/ttt4265/lib/store'
 
 export const Route = createFileRoute('/ttt4265/tema/$id')({
@@ -39,6 +40,9 @@ function TopicPage({ topic }: { topic: Topic }) {
   const hydrated = useHydrated()
   const row = store.useRow<TopicState>('topics', topic.id)
   const [visible, setVisible] = useState(false)
+
+  // Et sitat som ikke står i et av spørsmålene, står i svaret.
+  useReveal((section) => section?.startsWith('svar-') || setVisible(true))
 
   const i = topics.indexOf(topic)
   const prev = topics[i - 1]
@@ -66,16 +70,6 @@ function TopicPage({ topic }: { topic: Topic }) {
       {visible && <Answer topic={topic} />}
 
       <Questions topic={topic} />
-
-      <textarea
-        aria-label="Eget notat"
-        placeholder="Notat"
-        className="input"
-        rows={3}
-        disabled={!hydrated}
-        value={row?.note ?? ''}
-        onChange={(e) => store.put<TopicState>('topics', topic.id, { note: e.target.value || undefined })}
-      />
 
       <Links chapters={chapters} videos={videos} />
 

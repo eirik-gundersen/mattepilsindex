@@ -5,8 +5,10 @@ import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { Links } from '#/subjects/ttt4265/components/Links'
 import { Md } from '#/subjects/ttt4265/components/Md'
 import { Missing } from '#/subjects/ttt4265/components/Missing'
+import { NoteCount } from '#/subjects/ttt4265/components/NoteCount'
 import { PrevNext } from '#/subjects/ttt4265/components/PrevNext'
 import { chapters, getChapter } from '#/subjects/ttt4265/data/pensum'
+import { useNoteCounts } from '#/subjects/ttt4265/lib/notes'
 import { topicsOfChapter, videosOfChapter } from '#/subjects/ttt4265/lib/links'
 
 export const Route = createFileRoute('/ttt4265/pensum/$id')({
@@ -22,6 +24,7 @@ export const Route = createFileRoute('/ttt4265/pensum/$id')({
 
 function ChapterPage() {
   const chapter = getChapter(Route.useParams().id)
+  const notes = useNoteCounts()
   if (!chapter) return <Missing />
   const i = chapters.indexOf(chapter)
   const prev = chapters[i - 1]
@@ -45,7 +48,8 @@ function ChapterPage() {
                 <li key={s.id}>
                   <Link to="/ttt4265/pensum/$id" params={{ id: chapter.id }} hash={s.id}>
                     <Tex>{s.title}</Tex>
-                  </Link>
+                  </Link>{' '}
+                  <NoteCount n={notes[`/pensum/${chapter.id}#${s.id}`]} />
                 </li>
               ))}
             </ol>

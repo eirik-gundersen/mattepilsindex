@@ -7,6 +7,7 @@ import { StorageWarning } from '#/shared/components/StorageWarning'
 import { SwitchSubject } from '#/shared/components/SwitchSubject'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { Missing } from '#/subjects/ttt4265/components/Missing'
+import { SideNotes } from '#/subjects/ttt4265/components/SideNotes'
 import { store } from '#/subjects/ttt4265/lib/store'
 import appCss from '#/subjects/ttt4265/styles.css?url'
 import katexCss from 'katex/dist/katex.min.css?url'
@@ -78,6 +79,7 @@ function Layout() {
           <FeedbackButton from="TTT4265" />
         </div>
       </footer>
+      <SideNotes />
     </>
   )
 }

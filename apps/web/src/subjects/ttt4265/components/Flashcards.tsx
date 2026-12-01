@@ -201,7 +201,7 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
       <div className="bar" role="progressbar" aria-label="Fremgang i bunken" aria-valuemin={0} aria-valuemax={total} aria-valuenow={pos}>
         {LEVELS.map((l) => counts[l] > 0 && <span key={l} className={`lvl-${l}`} style={{ width: `${(100 * counts[l]) / total}%` }} />)}
       </div>
-      <div className={`box flash a-${card.topic.area}`} ref={cardRef} tabIndex={-1}>
+      <div className={`box flash a-${card.topic.area}`} data-note-page={`/tema/${card.topic.id}`} ref={cardRef} tabIndex={-1}>
         <p className="row between">
           <Link to="/ttt4265/tema/$id" params={{ id: card.topic.id }} className="num num-sm" aria-label={`Tema ${card.topic.id}: ${card.topic.title}`} title={card.topic.title}>
             {card.topic.id}
@@ -211,7 +211,7 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
         <Md className="flash-q">{card.question.q}</Md>
         {shown ? (
           <>
-            <div className="q-answer">
+            <div className="q-answer" id={`svar-${card.question.id}`}>
               <Md>{card.question.a}</Md>
             </div>
             <div className="picker" role="group" aria-label="Hvor godt kunne du det?">

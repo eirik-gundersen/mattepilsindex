@@ -37,3 +37,11 @@ Bare sammenhengende fremdrift som passer med faktisk medgått tid og avspillings
 Sikkerhetsscoren er `sigmoid(-8 + 12 × dekning + 0,8 × dekning av siste tidel)`. Grensen er 0,95, med minst 80 % dekning. Dette er en vektet heuristikk, ikke en målt statistisk sannsynlighet eller et tilfeldig valg. I praksis trengs omtrent 85–92 % dekning, avhengig av hvor mye av avslutningen som er avspilt.
 
 `seenBy: 'auto'` viser at avkrysningen kom automatisk. Et manuelt klikk på videosiden eller oversikten setter `seenBy: 'manual'` og overstyrer automatikken, også når boksen fjernes. Eldre rader med eksplisitt `seen` regnes også som manuelle. Sporingen gjelder den innebygde spilleren; Canvas og separate Panopto-faner kan ikke spores her.
+
+## TTT4265: sidenotater
+
+Ett notat er én rad i `notes`, og hører til en side (`page`, f.eks. `/tema/4`). `section` er id-en til delen av siden. Er det notert til markert tekst, er `quote` teksten med formler som `$tex$`, og `before` noen tegn foran. `lib/quote.ts` leser siden på samme form og finner igjen stedet. Er innholdet endret så sitatet ikke finnes, beholdes notatet i panelet uten utheving. Derfor trengs ingen posisjoner i DOM-en, og uthevingen (CSS Custom Highlight API) endrer den ikke. Nettlesere uten støtte viser bare notatene i panelet.
+
+Innhold fra et tema som vises på en annen side (øving), er merket med `data-note-page`, så notatene havner på temaet. I en muntlig runde er notatene om temaet skjult til fasiten vises.
+
+Utkastet ligger i `ui:notat-utkast`. Notatfeltet som før lå på temasidene (`topics/<tema>.note`), kopieres til raden `notes/tema-<tema>` én gang og blir ellers liggende urørt.

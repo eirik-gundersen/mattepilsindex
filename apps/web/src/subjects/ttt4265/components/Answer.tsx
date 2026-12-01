@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Tex, texToHtml } from '#/shared/components/Tex'
 import type { Topic } from '../data/types'
 import { setQuestionLevel, useQuestionLevels } from '../lib/levels'
+import { useReveal } from '../lib/reveal'
 import { questionKey } from '../lib/store'
 import { Icon } from './Icon'
 import { LevelIcon, LevelPicker } from './Level'
@@ -11,7 +12,7 @@ import { Md } from './Md'
 
 export function Answer({ topic }: { topic: Topic }) {
   return (
-    <div className="stack">
+    <div className="stack" data-note-page={`/tema/${topic.id}`}>
       <section className="box box-key">
         <h2 className="sr-only">Kort svar</h2>
         <Md>{topic.short}</Md>
@@ -90,9 +91,13 @@ function Formulas({ list }: { list: Topic['formulas'] }) {
 export function Questions({ topic }: { topic: Topic }) {
   const levels = useQuestionLevels()
   const [open, setOpen] = useState<string[]>([])
+  useReveal((section) => {
+    const q = topic.questions.find((x) => section === `svar-${x.id}`)
+    if (q) setOpen((p) => (p.includes(q.id) ? p : [...p, q.id]))
+  })
   if (!topic.questions.length) return null
   return (
-    <section className="box">
+    <section className="box" data-note-page={`/tema/${topic.id}`}>
       <div className="row between">
         <h2 className="h2">Spørsmål</h2>
         <Link to="/ttt4265/ov" search={{ modus: 'sporsmal', utvalg: `tema:${topic.id}` }} className="btn btn-icon" aria-label="Øv på spørsmålene" title="Øv på spørsmålene">

@@ -67,6 +67,7 @@ export const context = defineContext({
     'Svar på norsk, bokmål.',
     'Eksamen er muntlig og uten hjelpemidler: hjelp studenten til å forklare med egne ord, og still oppfølgingsspørsmål.',
     'Bruk notasjonen og disposisjonene her når de passer. Vis utregninger steg for steg.',
+    'Studenten kan lime inn egne notater fra siden. Linjer som begynner med «>» er sitater fra siden, resten er studentens egne ord.',
     'Spør før du viser fasiten hvis studenten vil prøve selv først.',
   ],
   pages: [
