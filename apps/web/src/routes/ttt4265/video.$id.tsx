@@ -1,6 +1,6 @@
 // Én video med sett-knapp, samtaletemaer og kommentarer.
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { Comments } from '#/subjects/ttt4265/components/Comments'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
@@ -9,6 +9,7 @@ import { Missing } from '#/subjects/ttt4265/components/Missing'
 import { PrevNext } from '#/subjects/ttt4265/components/PrevNext'
 import { getVideo, getVideoModule, panoptoEmbed, panoptoViewer, videos, type Video } from '#/subjects/ttt4265/data/videos'
 import { useMarkOpened } from '#/subjects/ttt4265/lib/lastVideo'
+import { playbackTime, remoteEmbed } from '#/subjects/ttt4265/lib/panopto'
 import { topicsOfVideo } from '#/subjects/ttt4265/lib/links'
 import { store, type VideoState } from '#/subjects/ttt4265/lib/store'
 
@@ -35,6 +36,18 @@ function VideoPage({ video }: { video: Video }) {
   // `n` gjør at samme tidspunkt kan startes flere ganger.
   const [start, setStart] = useState<{ at?: number; n: number }>({ n: 0 })
   const player = useRef<HTMLDivElement>(null)
+  const frame = useRef<HTMLIFrameElement>(null)
+  const currentTime = useRef<number | undefined>(undefined)
+  const [host, setHost] = useState('')
+  useEffect(() => {
+    setHost(window.location.origin)
+    const onMessage = (event: MessageEvent) => {
+      const time = playbackTime(event, frame.current?.contentWindow ?? null)
+      if (time !== undefined) currentTime.current = time
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
   const module = getVideoModule(video.module)!
   const topics = topicsOfVideo(video.id)
   const i = videos.indexOf(video)
@@ -60,12 +73,15 @@ function VideoPage({ video }: { video: Video }) {
       {video.panopto ? (
         <div ref={player}>
           <div className="player">
-            <iframe
-              key={start.n}
-              src={panoptoEmbed(video.panopto, start.at)}
-              title={video.title}
-              allow="autoplay; fullscreen; picture-in-picture"
-            />
+            {host && (
+              <iframe
+                ref={frame}
+                key={start.n}
+                src={remoteEmbed(panoptoEmbed(video.panopto, start.at), host)}
+                title={video.title}
+                allow="autoplay; fullscreen; picture-in-picture"
+              />
+            )}
           </div>
           <p className="small muted">
             Krever ofte NTNU-innlogging.{' '}
@@ -89,9 +105,11 @@ function VideoPage({ video }: { video: Video }) {
 
       <Comments
         video={video.id}
+        getCurrentTime={video.panopto ? () => currentTime.current : undefined}
         onSeek={
           video.panopto
             ? (at) => {
+                currentTime.current = undefined
                 setStart((s) => ({ at, n: s.n + 1 }))
                 player.current?.scrollIntoView({ block: 'nearest' })
               }

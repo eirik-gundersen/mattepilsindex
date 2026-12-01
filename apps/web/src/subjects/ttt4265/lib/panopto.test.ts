@@ -1,0 +1,28 @@
+import { expect, test } from 'bun:test'
+import { EMBED_ID, PANOPTO_ORIGIN, playbackTime, remoteEmbed } from './panopto'
+
+test('Embed API får riktig avsenderadresse og beholder starttid og spillerinnstillinger', () => {
+  const url = new URL(remoteEmbed(`${PANOPTO_ORIGIN}/Panopto/Pages/Embed.aspx?id=video&start=75&autoplay=true`, 'https://ttt4265.mattepils.no'))
+  expect(url.searchParams.get('remoteHost')).toBe('https://ttt4265.mattepils.no')
+  expect(url.searchParams.get('remoteEmbed')).toBe('true')
+  expect(url.searchParams.get('embedApiId')).toBe(EMBED_ID)
+  expect(url.searchParams.get('start')).toBe('75')
+  expect(url.searchParams.get('autoplay')).toBe('true')
+})
+
+test('leser faktisk tid, også 0, men avviser feil iframe, domene og ugyldige meldinger', () => {
+  const frame = {} as Window
+  const message = { source: 'PanoptoEmbed', id: EMBED_ID, msg: 'iframeState', data: { currentTime: 83.6 } }
+  const event = { origin: PANOPTO_ORIGIN, source: frame, data: JSON.stringify(message) }
+  expect(playbackTime(event, frame)).toBe(83.6)
+  expect(playbackTime({ ...event, data: { ...message, data: { currentTime: 0 } } }, frame)).toBe(0)
+  expect(playbackTime(event, {} as Window)).toBeUndefined()
+  expect(playbackTime(event, null)).toBeUndefined()
+  expect(playbackTime({ ...event, origin: 'https://example.com' }, frame)).toBeUndefined()
+  for (const data of ['invalid JSON', null, { ...message, id: 'other' }, { ...message, msg: 'iframeLoginShown' }, { ...message, source: 'other' }]) {
+    expect(playbackTime({ ...event, data }, frame)).toBeUndefined()
+  }
+  for (const currentTime of [-1, NaN, Infinity, '83', undefined]) {
+    expect(playbackTime({ ...event, data: { ...message, data: { currentTime } } }, frame)).toBeUndefined()
+  }
+})

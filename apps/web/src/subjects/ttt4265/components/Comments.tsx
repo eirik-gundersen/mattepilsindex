@@ -1,12 +1,12 @@
 // Kommentarer til én video. Lagringen ligger i lib/comments.ts.
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { addComment, COMMENTS_NOTICE, editComment, removeComment, useComments, type CommentInput, type VideoComment } from '../lib/comments'
 import { formatTime, parseTime } from '../lib/time'
 import { Icon } from './Icon'
 import { useHydrated } from '#/shared/state/store'
 
 /** `onSeek` mangler når videoen ikke kan spilles av her. Da er tidspunktet bare tekst. */
-export function Comments({ video, onSeek }: { video: string; onSeek?: (seconds: number) => void }) {
+export function Comments({ video, onSeek, getCurrentTime }: { video: string; onSeek?: (seconds: number) => void; getCurrentTime?: () => number | undefined }) {
   const comments = useComments(video)
   const [editing, setEditing] = useState<string | null>(null)
   return (
@@ -33,7 +33,7 @@ export function Comments({ video, onSeek }: { video: string; onSeek?: (seconds: 
           ))}
         </ul>
       )}
-      <CommentForm submit="Legg til" onSubmit={(input) => addComment(video, input)} />
+      <CommentForm getCurrentTime={getCurrentTime} submit="Legg til" onSubmit={(input) => addComment(video, input)} />
     </section>
   )
 }
@@ -65,14 +65,25 @@ function CommentView({ comment: c, onSeek, onEdit }: { comment: VideoComment; on
   )
 }
 
-type FormProps = { initial?: VideoComment; submit: string; onSubmit: (input: CommentInput) => void; onCancel?: () => void }
+type FormProps = { getCurrentTime?: () => number | undefined; initial?: VideoComment; submit: string; onSubmit: (input: CommentInput) => void; onCancel?: () => void }
 
-function CommentForm({ initial, submit, onSubmit, onCancel }: FormProps) {
+function CommentForm({ initial, submit, onSubmit, onCancel, getCurrentTime }: FormProps) {
   const id = useId()
   const hydrated = useHydrated()
   const [text, setText] = useState(initial?.text ?? '')
   const [at, setAt] = useState(initial?.at === undefined ? '' : formatTime(initial.at))
   const [error, setError] = useState('')
+  // Ett tidspunkt per notat. Å redigere tidspunktet manuelt teller også som et valg.
+  const started = useRef(false)
+
+  function write(value: string) {
+    if (!initial && !started.current && value.length > 0) {
+      started.current = true
+      const time = getCurrentTime?.()
+      if (time !== undefined && Number.isFinite(time) && time >= 0) setAt(formatTime(time))
+    }
+    setText(value)
+  }
 
   function send(e: FormEvent) {
     e.preventDefault()
@@ -83,6 +94,7 @@ function CommentForm({ initial, submit, onSubmit, onCancel }: FormProps) {
     onSubmit({ text: text.trim(), at: seconds })
     setText('')
     setAt('')
+    started.current = false
   }
 
   return (
@@ -92,7 +104,7 @@ function CommentForm({ initial, submit, onSubmit, onCancel }: FormProps) {
           aria-label={initial ? 'Rediger kommentar' : 'Ny kommentar'}
           placeholder={initial ? undefined : 'Kommentar'}
           className="input"
-          rows={3} value={text} onChange={(e) => setText(e.target.value)} disabled={!hydrated} />
+          rows={3} value={text} onChange={(e) => write(e.target.value)} disabled={!hydrated} />
       </div>
       <div className="row">
         <div className="field">
@@ -101,7 +113,10 @@ function CommentForm({ initial, submit, onSubmit, onCancel }: FormProps) {
             className="input input-time"
             placeholder="m:ss"
             value={at}
-            onChange={(e) => setAt(e.target.value)}
+            onChange={(e) => {
+              started.current = true
+              setAt(e.target.value)
+            }}
             disabled={!hydrated}
             aria-describedby={error ? `${id}e` : undefined}
           />
