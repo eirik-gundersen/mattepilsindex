@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./filtermap.css";
 
 /* TTT4265: dempet neo-brutalisme. Samme form som forsiden (streker, harde skygger, firkanter), men tynnere
    streker, dempede farger og aldri rent svart mot hvitt. Farge bare der den betyr noe. */
@@ -209,6 +210,8 @@ button:disabled { cursor: not-allowed; }
 .formulas > div:first-child { border-top: 0; padding-top: 0; }
 .formulas dt { color: var(--muted); font-size: 0.9375rem; }
 .formulas dd { overflow-x: auto; overflow-y: hidden; }
+.more { margin-top: 0.875rem; border-top: 1.5px solid var(--soft); padding-top: 0.625rem; }
+.more > summary { color: var(--muted); cursor: pointer; min-height: 2.75rem; display: list-item; line-height: 2.75rem; }
 .questions > li { border-top: 1.5px solid var(--soft); }
 .questions > li:first-child { border-top: 0; }
 .q-btn { width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.25rem; text-align: left; min-height: 3rem; }

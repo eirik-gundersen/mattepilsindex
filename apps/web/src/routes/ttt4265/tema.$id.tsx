@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
 import { Answer, Questions } from '#/subjects/ttt4265/components/Answer'
+import { FilterMap } from '#/subjects/ttt4265/components/FilterMap'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { LevelPicker } from '#/subjects/ttt4265/components/Level'
 import { Links } from '#/subjects/ttt4265/components/Links'
@@ -55,6 +56,7 @@ function TopicPage({ topic }: { topic: Topic }) {
         <LevelPicker label="Hvor godt kan du temaet?" level={row?.level} onChange={(l) => setTopicLevel(topic.id, l)} />
       </div>
 
+      <FilterMap current={topic.id} />
       <Prompt topic={topic} />
 
       <button type="button" className="btn btn-primary reveal" aria-expanded={visible} onClick={() => setVisible(!visible)} disabled={!hydrated}>

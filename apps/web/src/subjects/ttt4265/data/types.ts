@@ -33,8 +33,8 @@ export type Topic = {
   outline: { title: string; body: string }[]
   /** Hva som skal på tavla. */
   board: string[]
-  /** Formlene man må kunne, uten $-tegn (KaTeX, vises sentrert). */
-  formulas: { name: string; tex: string }[]
+  /** Formler uten $-tegn (KaTeX, vises sentrert). `extra`: til kontroll og dybde, trengs ikke utenat på eksamen. */
+  formulas: { name: string; tex: string; extra?: boolean }[]
   /** Vanlige feil. */
   pitfalls: string[]
   /** Oppfølgingsspørsmål med svar. 6–10 per tema. */

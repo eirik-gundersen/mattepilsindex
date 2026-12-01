@@ -1,0 +1,21 @@
+/* Fremgangen som filter, se components/FilterMap.tsx. */
+.fmap { margin: 0; padding: 0.5rem; border: 1.5px solid var(--line); background: var(--paper); box-shadow: var(--sh); }
+.fmap svg { display: block; width: 100%; height: auto; }
+.fmap-pass { fill: var(--l2); opacity: 0.28; }
+.fmap-axis { fill: none; stroke: var(--line); stroke-width: 2; }
+.fmap-curve { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.fmap-knee path { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fmap-knee text, .fmap-label { fill: var(--muted); font-size: 15px; }
+.fmap-stem { stroke: var(--line); stroke-width: 2; }
+.fmap-dot circle { fill: var(--l, var(--soft)); stroke: var(--ink); stroke-width: 1.75; }
+.fmap-dot.lvl-none circle { fill: var(--paper); stroke: var(--line); }
+.fmap-dot text { fill: var(--on); font-weight: 700; font-family: "Space Grotesk", ui-sans-serif, sans-serif; pointer-events: none; }
+.fmap-dot.lvl-none text { fill: var(--muted); }
+a.fmap-dot { cursor: pointer; text-decoration: none; }
+a.fmap-dot:hover circle, a.fmap-dot:focus-visible circle { stroke: var(--link); stroke-width: 3; }
+a.fmap-dot:focus-visible { outline: none; }
+.fmap-small { padding: 0.25rem; box-shadow: none; }
+.fmap-small .fmap-dot:not(.on) { opacity: 0.6; }
+.fmap-small .fmap-dot.on circle { stroke-width: 2.5; stroke: var(--ink); }
+/* Mobil: tallene blir for små, så punktene er bare farge. Kortene under har tallene. */
+@media (max-width: 34rem) { .fmap:not(.fmap-small) .fmap-dot text { display: none; } .fmap-knee text, .fmap-label { font-size: 24px; } }

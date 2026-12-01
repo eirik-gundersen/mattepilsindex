@@ -27,8 +27,13 @@ const exam = [
   'Eksamen er muntlig. Studenten trekker ett av 21 samtaletemaer.',
   'Studenten har 15 minutter forberedelse uten hjelpemidler, og presenterer deretter temaet, gjerne på tavla. Sensor stiller oppfølgingsspørsmål.',
   'Studenten kan trekke på nytt én gang. Da må det nye temaet besvares.',
+  'Nivået: forståelse, ikke tallregning eller lange utledninger. Uttrykket for H(s) skal settes opp fra kretsen. Responsene skal forklares: hvordan man finner dem, og hva man venter å få.',
+  'For differensialforsterkere kreves det verken småsignalskjema med aktiv last eller uttrykk for inngangs- og utgangsmotstand. Målemetoden og den generelle framgangsmåten kan det spørres om.',
+  'Temaet er et utgangspunkt. Sensor kan spørre om andre deler av emnet. Alle temaene er like sannsynlige.',
   'Vurderes på tre kriterier: bredde (dekker hele temaet), dybde (forklarer hvorfor og tåler oppfølgingsspørsmål) og kommunikasjon (ryddig, presist og godt brukt tavle).',
 ]
+
+const formulasMd = (list: Topic['formulas']) => list.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')
 
 function topicMd(t: Topic, link: Link) {
   return join(
@@ -38,7 +43,8 @@ function topicMd(t: Topic, link: Link) {
     section('Kort svar', t.short),
     section('Disposisjon', t.outline.map((o, i) => `### ${i + 1}. ${o.title}\n\n${o.body}`).join('\n\n')),
     section('Tavla', bullets(t.board)),
-    section('Formler', t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')),
+    section('Formler', formulasMd(t.formulas.filter((f) => !f.extra))),
+    section('Formler som ikke trengs utenat', formulasMd(t.formulas.filter((f) => f.extra))),
     section('Fallgruver', bullets(t.pitfalls)),
     section('Oppfølgingsspørsmål', t.questions.map((q, i) => `### ${i + 1}. ${q.q}\n\n${q.a}`).join('\n\n')),
     section(

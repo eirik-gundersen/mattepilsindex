@@ -10,10 +10,8 @@ export const filterChapters: Chapter[] = [
     sections: [
       {
         id: 'lti',
-        title: 'Linearitet og tidsinvarians',
-        body: String.raw`La $\mathcal H$ betegne systemet. Linearitet betyr at $\mathcal H\{ax_1+bx_2\}=a\mathcal H\{x_1\}+b\mathcal H\{x_2\}$. Tidsinvarians betyr at en forskyvning på $\tau$ av inngangen gir samme forskyvning av utgangen. For en krets tar vi her responsen fra null initialtilstand.
-
-Komplekse eksponentialer er egenfunksjoner til LTI-systemer. En sinus i stasjonær tilstand beholder derfor frekvensen, men kan få annen amplitude og fase. Et RLC-filter med konstante komponentverdier er et eksempel.`,
+        title: 'Sinus inn, sinus ut',
+        body: String.raw`Linearitet og tidsinvarians står i kapitlet om impulsrespons. Her er det viktigste følgende: Komplekse eksponentialer er egenfunksjoner til LTI-systemer. En sinus i stasjonær tilstand beholder derfor frekvensen, men kan få annen amplitude og fase. Et RLC-filter med konstante komponentverdier er et eksempel.`,
       },
       {
         id: 'impuls',
@@ -78,7 +76,7 @@ Fra $H_{\mathrm{HP}}=1-H_{\mathrm{LP}}$ følger $h_{\mathrm{HP}}(t)=\delta(t)-h_
       {
         id: 'butterworth',
         title: 'Butterworth, orden og polplassering',
-        body: String.raw`For lavpass av orden $n$ er amplitudekvadratet $1/(1+(f/f_c)^{2n})$. Rundt null er det første avviket fra én av orden $2n$, som gir maksimal flathet. Ved $f_c$ er effekten halvert og amplituden $1/\sqrt 2$. Langt over knekken faller amplituden med omtrent $20n$ dB per dekade. Når $n$ vokser, nærmer amplituderesponsen seg idealet unna knekkfrekvensen. Fasens frekvensavhengighet, gruppeforsinkelsen og tiden brukt på innsvingen har betydning for bølgeformen.
+        body: String.raw`For lavpass av orden $n$ er amplitudekvadratet $1/(1+(f/f_c)^{2n})$. Rundt null er det første avviket fra én av orden $2n$, som gir maksimal flathet. Ved $f_c$ er effekten halvert og amplituden $1/\sqrt 2$. Langt over knekken faller amplituden med omtrent $20n$ dB per dekade. Når $n$ vokser, nærmer amplituderesponsen seg idealet unna knekkfrekvensen. Fasen vris mer, og sprangresponsen ringer mer.
 
 Kravet til amplitudekvadratet bestemmer polene til produktet $H(s)H(-s)$. For lavpass velger vi de $n$ polene i venstre halvplan. De ligger jevnt fordelt på en halvsirkel med radius $\omega_c=2\pi f_c$, med vinkler $\theta_k=\pi/2+(2k-1)\pi/(2n)$ for $k=1,\ldots,n$. Et konjugert par med vinkel $\theta$ får nevner
 
@@ -155,7 +153,7 @@ For frekvenser lenger unna kan vi først flytte frekvensen med et helt multiplum
         title: 'Fra analogt signal til kode',
         body: String.raw`Kjeden er analog kilde, analogt anti-alias-filter og så ADC. Filteret gir en praktisk båndbegrensning ved å dempe de høye frekvensene. En sample-and-hold kan holde prøvespenningen stabil mens omformeren velger en kode. Kvantiseringen fordeler måleområdet på $2^N$ koder for $N$ bit.
 
-For et ideelt uniformt trinn $\Delta$ har avrundingsfeilen størrelse høyst $\Delta/2$ innenfor området uten overstyring. Modellerer vi feilen som uniformt fordelt og ukorrelert med signalet, får vi varians $\Delta^2/12$. Svake eller periodiske signaler kan gi strukturert kvantiseringsfeil. Flere bit gir finere nivåer, mens større $f_s$ kan gi rom for et slakere analogt filter ved samme nyttebånd.`,
+Det gir en avrundingsfeil, som er noe annet enn aliasing. Flere bit gir finere nivåer, mens større $f_s$ kan gi rom for et slakere analogt filter ved samme nyttebånd.`,
       },
       {
         id: 'd7',
@@ -199,9 +197,9 @@ I en synkron teller bruker alle vippene samme klokke. I en asynkron rippelteller
       {
         id: 'knapper',
         title: 'Knappeprell og flankedeteksjon',
-        body: String.raw`En mekanisk knapp kan skifte nivå flere ganger når kontakten slutter eller bryter. Signalet kan også endres nær en klokkeflanke. Før knappen vanligvis gjennom to synkroniseringsvipper for å redusere risikoen for at metastabilitet forplanter seg. En prelldemper kan så kreve at nivået er stabilt et gitt antall perioder før det godtas.
+        body: String.raw`En mekanisk knapp kan skifte nivå flere ganger når kontakten slutter eller bryter. Signalet kan også endres nær en klokkeflanke. En prelldemper krever at nivået er stabilt et gitt antall perioder før det godtas.
 
-Lagre to påfølgende prøver av det rensede nivået $S$ og bruk $K[n]=S[n]\overline{S[n-1]}$. $K$ er høy i én periode ved overgang fra lav til høy, null mens knappen holdes inne og null ved slipp. Dermed kan en tilstandsmaskin telle trykk selv med en rask klokke. Kontroller både nedtrykk og slipp med et tidsdiagram.`,
+Send det rensede nivået $S$ gjennom to vipper etter hverandre og bruk $K=Q_1\overline{Q_2}$. $K$ er høy i én periode ved overgang fra lav til høy, null mens knappen holdes inne og null ved slipp. Dermed kan en tilstandsmaskin telle trykk selv med en rask klokke. Kontroller både nedtrykk og slipp med et tidsdiagram.`,
       },
       {
         id: 'lfsr',
@@ -223,10 +221,16 @@ På en FPGA implementeres kombinatoriske funksjoner typisk i oppslagstabeller og
     sections: [
       {
         id: 'moore-mealy',
-        title: 'Moore og Mealy',
-        body: String.raw`Tilstanden oppsummerer den delen av tidligere innganger som trengs for å bestemme fremtidig oppførsel. Ved en klokkeflanke lagrer registeret $Q^+=F(Q,X)$. I en Moore-maskin er $Z=G(Q)$, og utgangen skrives i tilstandssirkelen. I en Mealy-maskin er $Z=G(Q,X)$, og pilene merkes med vilkår og utgang.
+        title: 'Oppbygging',
+        body: String.raw`Tilstanden oppsummerer den delen av fortiden som trengs for å bestemme fremtidig oppførsel. Alle tilstandsmaskiner har samme struktur (Øving 17):
 
-Mealy kan gi utslag på inngangen før neste klokkeflanke. Moore-utgangen følger den lagrede tilstanden etter flanken. Kombinatorisk dekoding kan gi korte pulser når flere tilstandsbiter endres med ulik forsinkelse. En registrert utgang kan brukes der mottakeren trenger en puls uten slike overganger.`,
+- **Tilstandsregister:** $N$ vipper med felles klokke. $N$ bit gir inntil $2^N$ tilstander.
+- **Neste-tilstandslogikk** $G_1$: $T_{n+1}=G_1(T_n,\text{innganger})$.
+- **Utgangslogikk** $G_2$: utgangen beregnet fra tilstanden.
+
+Klokka forteller når tilstanden kan skifte, ikke at den gjør det. En teller er også en tilstandsmaskin.
+
+Skrives utgangen i sirklene, avhenger den bare av tilstanden (kalles Moore). Skrives den på pilene, avhenger den også av inngangen (kalles Mealy).`,
       },
       {
         id: 'fra-krets',
@@ -279,14 +283,12 @@ Beregn valget som «behold» ved $I$, «øk med én» ved riktig knapp i tilstan
       },
       {
         id: 'timing',
-        title: 'Klokketider og ubrukte koder',
-        body: String.raw`Setup-tid er tiden databiten må være stabil før flanken. Hold-tid er tiden den må være stabil etter. Mellom to vipper med ideelt felles klokkesignal må maksimal forsinkelse tilfredsstille
+        title: 'Synkron og asynkron, ubrukte koder',
+        body: String.raw`En utgang er **synkron** når den bare avhenger av vippeutganger, for da skifter den bare ved klokkeflanker. Går en inngang gjennom porter rett til utgangen, er den **asynkron** og kan skifte når som helst. Knappemodulen $K=Q_1\overline{Q_2}$ er synkron. En port som kombinerer $X$ med en vippeutgang, er asynkron.
 
-$$T_{\mathrm{clk}}\ge t_{\mathrm{clk}\to Q,\max}+t_{\mathrm{logikk},\max}+t_{\mathrm{setup}}.$$
+Forsinkelse: et seriell-seriell skiftregister med $N$ vipper forsinker en endring mellom $N-1$ og $N$ klokkeperioder. Fire vipper og 20 ns gir minst 60 ns.
 
-Den lengste banen gir en grense for maksimal klokkefrekvens. Minste forsinkelse må samtidig møte $t_{\mathrm{clk}\to Q,\min}+t_{\mathrm{logikk},\min}\ge t_{\mathrm{hold}}$. En langsommere klokke gir mer tid til setup, mens hold avhenger av oppførselen rundt samme flanke. Klokkeskjevhet og jitter må med i en fysisk tidsanalyse.
-
-Angi resettilstand og oppførsel fra ubrukte bitkoder. For kodelåsen kan 101, 110 og 111 gi låst utgang og retur til 000 på neste flanke. Hvis slike koder behandles som frie verdier bare for å forenkle logikken, må du sjekke hva den ferdige kretsen faktisk gjør når en ubrukt kode oppstår.`,
+Angi starttilstand og oppførsel fra ubrukte bitkoder. For kodelåsen kan 101, 110 og 111 gi låst utgang og retur til 000 på neste flanke. Ellers kan maskinen låse seg.`,
       },
     ],
   },

@@ -178,7 +178,7 @@ export const transistorTopics: Topic[] = [
       { name: 'Inngangsmotstand', tex: String.raw`r_i=R_1\parallel R_2\parallel\left[r_\pi+(1+\beta)R_E\right]` },
       { name: 'Utgangsmotstand', tex: String.raw`r_o=R_E\parallel\frac{r_\pi+R_1\parallel R_2\parallel R_s}{1+\beta}` },
       { name: 'Utgangsmotstand med ideell kilde', tex: String.raw`r_o\approx\frac{r_\pi}{1+\beta}\approx\frac{1}{g_m}=\frac{V_T}{I_C}` },
-      { name: 'Største utsving nedover med last', tex: String.raw`\hat v_{ned}=I_E(R_E\parallel R_L)` },
+      { name: 'Største utsving nedover med last', tex: String.raw`\hat v_{ned}=I_E(R_E\parallel R_L)`, extra: true },
     ],
     pitfalls: [
       String.raw`Å si at kretsen er unyttig fordi $A\approx 1$. Den gir strøm- og effektforsterkning.`,
@@ -221,7 +221,7 @@ export const transistorTopics: Topic[] = [
       {
         id: 'forbedre',
         q: String.raw`Hvordan kan bufferen forbedres?`,
-        a: String.raw`Større arbeidsstrøm gir lavere $r_o$ og mer utsving med last. Høyere motstander i spenningsdeleren gir høyere $r_i$, på bekostning av stabiliteten. Man kan også bruke en Darlington-kobling, bytte $R_E$ med en strømkilde eller lage et push-pull-trinn.`,
+        a: String.raw`Større arbeidsstrøm gir lavere $r_o$ og mer utsving med last. Høyere motstander i spenningsdeleren gir høyere $r_i$, på bekostning av stabiliteten. Man kan også bruke to transistorer etter hverandre (Darlington) eller bytte $R_E$ med en strømkilde.`,
       },
       {
         id: 'mot-sourcefolger',
@@ -413,7 +413,7 @@ export const transistorTopics: Topic[] = [
       { name: 'Strømsummen', tex: String.raw`i_{D1}+i_{D2}=I_0` },
       { name: 'Med motstandslast, én side', tex: String.raw`A=\frac{g_mR_D}{2}` },
       { name: 'Med speillast', tex: String.raw`A\approx g_m\left(r_{o2}\parallel r_{o4}\right)` },
-      { name: 'Sourcefølger', tex: String.raw`A_5=\frac{g_{m5}R_S}{1+g_{m5}R_S}\approx 1,\qquad R_o\approx R_S\parallel\frac{1}{g_{m5}}` },
+      { name: 'Sourcefølger', tex: String.raw`A_5=\frac{g_{m5}R_S}{1+g_{m5}R_S}\approx 1,\qquad R_o\approx R_S\parallel\frac{1}{g_{m5}}`, extra: true },
       { name: 'Aktivt område (NMOS)', tex: String.raw`V_{GS}>V_t,\qquad V_{DS}>V_{GS}-V_t` },
       { name: 'Inverterende kobling', tex: String.raw`\frac{v_2}{v_1}=-\frac{R_2}{R_1+\frac{R_1+R_2}{A}}` },
     ],
@@ -453,7 +453,7 @@ export const transistorTopics: Topic[] = [
       {
         id: 'ekstra-trinn',
         q: String.raw`Hva ville du lagt til for å få en bedre opamp?`,
-        a: String.raw`Et forsterkertrinn til, et push-pull-utgangstrinn, bedre strømkilder og tilpassede transistorer på samme brikke. Da må man også kontrollere frekvensgangen, så tilbakekoblingen ikke gir selvsvingning.`,
+        a: String.raw`Et forsterkertrinn til for større $A$, et utgangstrinn som kan både levere og trekke strøm, en bedre strømkilde og bedre tilpassede transistorer. I D6 er poenget å vise hvor god eller dårlig løsningen er, ikke å lage den beste.`,
       },
       {
         id: 'bipolar',
@@ -488,7 +488,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         title: 'Krets til venstre',
-        body: String.raw`Motstandene $R_D$ gjør strømendringene om til spenning. Ved småsignal er source virtuell jord, så hver side ser $v_d/2$. Tar vi ut $v_D^+$ alene, er forsterkningen $g_mR_D/2$. Differensielt er den $g_mR_D$.`,
+        body: String.raw`Motstandene $R_D$ gjør strømendringene om til spenning. Ved småsignal er source virtuell jord, så hver side ser $v_d/2$. Tar vi ut $v_D^+$ alene, er forsterkningen $g_mR_D/2$. Tas begge utgangene, er den $g_mR_D$.`,
       },
       {
         title: 'Hvorfor ikke bare stor RD',
@@ -520,10 +520,10 @@ export const transistorTopics: Topic[] = [
     formulas: [
       { name: 'Enkeltsidig med motstandslast', tex: String.raw`A=\frac{g_mR_D}{2}` },
       { name: 'Differensielt med motstandslast', tex: String.raw`A_d=g_mR_D` },
-      { name: 'Grensen for motstandslast', tex: String.raw`A=\frac{I_DR_D}{V_{ov}},\qquad V_{ov}=V_{GS}-V_t` },
+      { name: 'Grensen for motstandslast', tex: String.raw`A=\frac{I_DR_D}{V_{ov}},\qquad V_{ov}=V_{GS}-V_t`, extra: true },
       { name: 'Med aktiv last', tex: String.raw`A\approx g_m\left(r_{o2}\parallel r_{o4}\right)` },
       { name: 'Utgangsmotstand', tex: String.raw`r_{o,\,RD}=R_D,\qquad r_{o,\,speil}=r_{o2}\parallel r_{o4}` },
-      { name: 'Småsignalmotstand', tex: String.raw`r_o\approx\frac{1}{\lambda I_D}` },
+      { name: 'Småsignalmotstand', tex: String.raw`r_o\approx\frac{1}{\lambda I_D}`, extra: true },
     ],
     pitfalls: [
       String.raw`Å glemme faktoren $1/2$ når utgangen tas fra én side.`,
@@ -571,17 +571,12 @@ export const transistorTopics: Topic[] = [
       {
         id: 'bjt-aktiv',
         q: String.raw`Hva om transistorene er bipolare?`,
-        a: String.raw`Prinsippet er likt. $g_m$ er større, og $g_mr_o=V_A/V_T$ er gjerne større enn for MOSFET, så forsterkningen blir større. Men inngangene trekker basestrøm, og speilet har en liten feil på grunn av basestrømmene.`,
-      },
-      {
-        id: 'frekvens',
-        q: String.raw`Hva begrenser frekvensgangen?`,
-        a: String.raw`Parasittkapasitanser i utgangsnoden sammen med den store motstanden gir en lavpass. Stor $r_o$ gir stor forsterkning, men lav knekkfrekvens. Tregheten i speilet gir i tillegg en faseforskyvning.`,
+        a: String.raw`Prinsippet er likt. $g_m$ er større ved samme strøm, og småsignalmotstanden mellom kollektor og emitter er gjerne større, så forsterkningen blir større. Men inngangene trekker basestrøm.`,
       },
       {
         id: 'fellesmodus',
         q: String.raw`Hva skjer med signal som er likt på begge innganger?`,
-        a: String.raw`Source-noden følger med, og begge strømmene endrer seg like lite. Med ideell strømkilde er utslaget null. Med en reell strømkilde er det lite, omtrent $R_D/(2r_{ss})$ ganger signalet i kretsen til venstre, der $r_{ss}$ er strømkildens utgangsmotstand.`,
+        a: String.raw`Source-noden følger med, og begge strømmene endrer seg like lite. Med ideell strømkilde er utslaget null. Med en reell strømkilde er det lite, men ikke null, fordi strømmen øker litt når spenningen over kilden øker.`,
       },
     ],
     chapters: ['differensial', 'mosfet', 'opamp'],
@@ -621,7 +616,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         title: 'Begrensning',
-        body: String.raw`Utgangen er skjev: $Q_5$ leverer mye strøm oppover, men nedover er det bare $R_S$. Med liten last klipper de negative halvperiodene. Større utgangsstrøm krever push-pull.`,
+        body: String.raw`Utgangen er skjev: $Q_5$ leverer mye strøm oppover, men nedover er det bare $R_S$. Med liten last klipper de negative halvperiodene. Mindre $R_S$ hjelper, men koster strøm.`,
       },
     ],
     board: [
@@ -636,7 +631,7 @@ export const transistorTopics: Topic[] = [
       { name: 'Utgangsmotstand', tex: String.raw`r_o\approx R_S\parallel\frac{1}{g_{m5}}` },
       { name: 'Nivåskift', tex: String.raw`v_o=v_{G5}-V_{GS5}` },
       { name: 'Arbeidsstrøm i Q5 ved null ut', tex: String.raw`I_{D5}=\frac{v_o-V^-}{R_S}=\frac{\lvert V^-\rvert}{R_S}` },
-      { name: 'Nedre grense med last', tex: String.raw`v_{o,min}=V^-\frac{R_L}{R_L+R_S}` },
+      { name: 'Nedre grense med last', tex: String.raw`v_{o,min}=V^-\frac{R_L}{R_L+R_S}`, extra: true },
     ],
     pitfalls: [
       String.raw`Å si at $Q_5$ gir spenningsforsterkning. Den følger.`,
@@ -684,7 +679,7 @@ export const transistorTopics: Topic[] = [
       {
         id: 'bedre-utgang',
         q: String.raw`Hvordan ville du forbedret utgangstrinnet?`,
-        a: String.raw`Bytt $R_S$ med en strømkilde, eller lag push-pull med en NMOS og en PMOS, så utgangen både kan levere og trekke strøm. Det koster en overgangsforvrengning som må dempes, og litt flere komponenter.`,
+        a: String.raw`Bytt $R_S$ med en strømkilde, eller bruk et trinn med én transistor som leverer og én som trekker strøm. Mindre $R_S$ hjelper også, men gir større tomgangsstrøm.`,
       },
       {
         id: 'maal-ro',
@@ -709,7 +704,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         title: 'Forsterkning',
-        body: String.raw`$g_m=I_C/V_T$ med $I_C=I_0/2$, og $A\approx g_m(r_{o2}\parallel r_{o4})$. Med samme Early-spenning i begge kanselleres strømmen. Målt i Øving 11 med motstandslast: ca. 86, mot ca. 17 for MOSFET.`,
+        body: String.raw`$g_m=I_C/V_T$ med $I_C=I_0/2$, og $A\approx g_m(r_{o2}\parallel r_{o4})$. Målt i Øving 11 med motstandslast: ca. 86, mot ca. 17 for MOSFET.`,
       },
       {
         title: 'Inngangsmotstand',
@@ -746,13 +741,14 @@ export const transistorTopics: Topic[] = [
     formulas: [
       { name: 'Transkonduktans', tex: String.raw`g_m=\frac{I_C}{V_T},\qquad I_C=\frac{I_0}{2}` },
       { name: 'Åpen sløyfe uten last', tex: String.raw`A\approx g_m\left(r_{o2}\parallel r_{o4}\right)` },
-      { name: 'Inngangsmotstand, differensielt', tex: String.raw`r_i\approx 2r_\pi=\frac{2\beta V_T}{I_C}` },
+      { name: 'Inngangsmotstand, differensielt', tex: String.raw`r_i\approx 2r_\pi=\frac{2\beta V_T}{I_C}`, extra: true },
       { name: 'Måling av inngangsmotstand', tex: String.raw`r_i=\frac{V_i}{V_s-V_i}\,R'` },
       { name: 'Måling av utgangsmotstand', tex: String.raw`r_o=\frac{V_o-V_L}{V_L}\,R_L` },
       { name: 'Lukket sløyfe', tex: String.raw`\frac{v_2}{v_1}=-\frac{R_2}{R_1+\frac{R_1+R_2}{A}}` },
-      { name: 'Effektiv A med last', tex: String.raw`A'=A\,\frac{R_L}{R_L+r_o}` },
+      { name: 'Effektiv A med last', tex: String.raw`A'=A\,\frac{R_L}{R_L+r_o}`, extra: true },
     ],
     pitfalls: [
+      String.raw`Å bruke tiden på småsignalskjema eller uttrykk for $r_i$ og $r_o$ i krets A. Det er målemetoden som etterspørres. Kjenn likevel den generelle framgangsmåten med testkilde.`,
       String.raw`Å si at inngangsmotstanden er uendelig, som for MOSFET. Basestrømmen er ikke null.`,
       String.raw`Å bruke seriekondensator på inngangen når basestrømmen mangler en annen vei. Da har basen ingen likestrømsvei.`,
       String.raw`Å glemme at tilbakekoblingen selv er en last for utgangen.`,
@@ -763,7 +759,7 @@ export const transistorTopics: Topic[] = [
       {
         id: 'hvorfor-bjt',
         q: String.raw`Hvorfor kan den bipolare forsterkeren gi større forsterkning enn MOSFET-utgaven?`,
-        a: String.raw`Ved samme strøm er $g_m=I_C/V_T$ større enn $2I_D/V_{ov}$. Og $r_o$ mellom kollektor og emitter er ofte større. Med aktiv last er $A\approx V_A/(2V_T)$ når begge har samme Early-spenning, som kan bli flere hundre til over tusen uten last.`,
+        a: String.raw`Ved samme strøm er $g_m=I_C/V_T$ større enn $2I_D/V_{ov}$. Og småsignalmotstanden mellom kollektor og emitter er enda høyere enn mellom drain og source. Det siste er hovedgrunnen med aktiv last. Med motstandslast er det $g_m$ som avgjør: ca. 86 mot 17 i Øving 11.`,
       },
       {
         id: 'ri-endelig',
@@ -806,9 +802,9 @@ export const transistorTopics: Topic[] = [
         a: String.raw`Legg en buffer på utgangen, så lasten ikke ser $r_o$. Bruk MOSFET på inngangen om basestrømmen er et problem, eller et forsterkertrinn til for mer $A$. Da bør man også passe på stabiliteten.`,
       },
       {
-        id: 'speilfeil',
-        q: String.raw`Speiler PNP-paret strømmen perfekt?`,
-        a: String.raw`Nesten. Begge basene trekker litt av strømmen til $Q_1$, så speilforholdet er $1/(1+2/\beta)$. Det gir litt offset. Ulike transistorer og $V_{CE}$ bidrar også.`,
+        id: 'generell-ri-ro',
+        q: String.raw`Hvordan finner du inngangs- og utgangsmotstand ved regning, generelt?`,
+        a: String.raw`Tegn småsignalskjemaet. $r_i$: testspenning $v_x$ på inngangen, finn $i_x$, ta forholdet. $r_o$: nullstill signalkilden, fjern lasten, sett $v_x$ på utgangen. De styrte kildene blir stående i begge tilfellene.`,
       },
     ],
     chapters: ['differensial', 'opamp', 'smasignal'],

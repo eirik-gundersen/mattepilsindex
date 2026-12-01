@@ -54,6 +54,14 @@ $$H_{\mathrm{LP}}(s)=\frac{1/\tau}{s+1/\tau},\qquad H_{\mathrm{HP}}(s)=\frac{s}{
 
 Ved delbrøker får lavpasset $G_{\mathrm{LP}}=1/s-1/(s+1/\tau)$. Dermed bygger $g_{\mathrm{LP}}(t)=u(t)(1-e^{-t/\tau})$ seg opp mot én. For høypass kanselleres $s$ i telleren mot sprangets $1/s$. Da hopper $g_{\mathrm{HP}}(t)=u(t)e^{-t/\tau}$ til én og avtar mot null. Etter én tidskonstant har det avtagende leddet falt til $1/e$ av startverdien.`,
       },
+      {
+        id: 'gjensidig-induktans',
+        title: 'Gjensidig induktans',
+        body: md`Nilsson & Riedel 6.4 står på lista, men har ingen øving, video i Canvas eller samtaletema i 2026. Kjenn prinsippet. To spoler som deler magnetfelt, induserer spenning i hverandre:
+$$v_1=L_1\frac{di_1}{dt}\pm M\frac{di_2}{dt},\qquad v_2=L_2\frac{di_2}{dt}\pm M\frac{di_1}{dt}.$$
+
+Fortegnet følger prikkregelen: går strømmen inn i prikken på den ene spolen, er den induserte spenningen positiv ved prikken på den andre.`,
+      },
     ],
   },
   {
@@ -133,7 +141,7 @@ For båndpasset gir $G(s)=2\alpha/D(s)$ en dempet sinus ved underkritisk demping
         body: md`Forkort felles faktorer før du leser av overføringsfunksjonen. Røttene i den reduserte telleren er nullpunkter $z_i$, og røttene i den reduserte nevneren er poler $p_k$:
 $$H(s)=K\frac{\prod_i(s-z_i)}{\prod_k(s-p_k)}.$$
 
-Et kausalt, rasjonalt og proper system er BIBO-stabilt når alle polene i $H$ ligger strengt i venstre halvplan. Da gir en begrenset inngang en begrenset utgang. En pol med positiv realdel gir et voksende tidsledd. En enkel pol på imaginæraksen gir et ledd som vedvarer, og systemet er ikke BIBO-stabilt. En kansellert faktor kan skjule en intern svingemåte fra akkurat denne inngang–utgang-overføringen.`,
+Et kausalt system er stabilt når alle polene ligger i venstre halvplan. Da dør egensvingningene ut, og en begrenset inngang gir en begrenset utgang. En pol med positiv realdel gir et voksende tidsledd. En enkel pol på imaginæraksen gir en svingning som aldri dør ut. Passive kretser med motstand er stabile.`,
       },
       {
         id: 'tidsrespons',
@@ -216,7 +224,7 @@ I et RC-høypass er $g(t)=u(t)e^{-t/\tau}$. Derfor er $h(t)=\delta(t)-u(t)e^{-t/
         body: md`Dekomponer inngangen som en sum av vektede og forskjøvede impulser, uttrykt som et integral. Tidsinvarians gir responsen $h(t-\tau)$ fra en impuls ved $\tau$, og linearitet gir integralet av de vektede responsene.
 $$y(t)=(x*h)(t)=\int_{-\infty}^{\infty}x(\tau)h(t-\tau)\,d\tau,\qquad Y(s)=X(s)H(s).$$
 
-For et kausalt system og en inngang som starter ved null, bidrar bare inngangshistorien fram til $t$. Direkteleddet $d\delta(t)$ i $h$ gir bidraget $dx(t)$ i utgangen. For et stabilt system er Fourier-transformen av $h$ lik $H(j\omega)$. Dette er samme frekvensrespons som du får ved å sette $s=j\omega$ i systemfunksjonen.`,
+For et stabilt system er Fourier-transformen av $h$ lik $H(j\omega)$. Dette er samme frekvensrespons som du får ved å sette $s=j\omega$ i systemfunksjonen.`,
       },
     ],
   },

@@ -3,6 +3,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useHydrated } from '#/shared/state/store'
 import { Tex } from '#/shared/components/Tex'
+import { FilterMap } from '#/subjects/ttt4265/components/FilterMap'
 import { LevelIcon } from '#/subjects/ttt4265/components/Level'
 import { topics } from '#/subjects/ttt4265/data/topics'
 import { areas, type Area } from '#/subjects/ttt4265/data/types'
@@ -32,6 +33,7 @@ function Home() {
   return (
     <main className="wrap page stack">
       <h1 className="sr-only">Temaer</h1>
+      <FilterMap />
 
       {/* Fremgang og filter i ett. Trykk på det valgte en gang til for å vise alle. */}
       <div className="filters" role="group" aria-label="Vis temaer">

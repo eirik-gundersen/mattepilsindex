@@ -46,16 +46,13 @@ export function Answer({ topic }: { topic: Topic }) {
       {topic.formulas.length > 0 && (
         <section className="box">
           <h2 className="h2">Formler</h2>
-          <dl className="formulas">
-            {topic.formulas.map((f, i) => (
-              <div key={i}>
-                <dt>
-                  <Tex>{f.name}</Tex>
-                </dt>
-                <dd dangerouslySetInnerHTML={{ __html: texToHtml(`$$${f.tex}$$`) }} />
-              </div>
-            ))}
-          </dl>
+          <Formulas list={topic.formulas.filter((f) => !f.extra)} />
+          {topic.formulas.some((f) => f.extra) && (
+            <details className="more">
+              <summary>Trengs ikke utenat</summary>
+              <Formulas list={topic.formulas.filter((f) => f.extra)} />
+            </details>
+          )}
         </section>
       )}
       {topic.pitfalls.length > 0 && (
@@ -71,6 +68,21 @@ export function Answer({ topic }: { topic: Topic }) {
         </section>
       )}
     </div>
+  )
+}
+
+function Formulas({ list }: { list: Topic['formulas'] }) {
+  return (
+    <dl className="formulas">
+      {list.map((f, i) => (
+        <div key={i}>
+          <dt>
+            <Tex>{f.name}</Tex>
+          </dt>
+          <dd dangerouslySetInnerHTML={{ __html: texToHtml(`$$${f.tex}$$`) }} />
+        </div>
+      ))}
+    </dl>
   )
 }
 

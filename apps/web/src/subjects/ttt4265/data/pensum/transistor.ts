@@ -367,6 +367,13 @@ To ting å legge merke til:
 `,
       },
       {
+        id: 'fellesbase',
+        title: 'Felles base',
+        body: String.raw`
+Den tredje BJT-koblingen står i Floyd 6.5, men er ikke brukt i øvinger eller samtaletema. Kjenn den igjen: signalet inn på emitteren og ut fra kollektoren, med basen i signaljord. Den inverterer ikke, har stor spenningsforsterkning ($g_mR_C$), svært lav inngangsmotstand (ca. $1/g_m$) og $r_o\approx R_C$. Strømforsterkningen er ca. 1.
+`,
+      },
+      {
         id: 'klipping',
         title: 'Utsving, klipping og forvrengning',
         body: String.raw`
@@ -533,13 +540,9 @@ For et MOS-par går hele strømmen over i én transistor når
 
 $$\lvert v_d\rvert=\sqrt2\,V_{ov},\qquad V_{ov}=V_{GS}-V_t\ \text{ ved balanse}$$
 
-For et BJT-par er fordelingen
+For et BJT-par er området mye smalere: kurven er bare nogenlunde rett for $\lvert v_d\rvert$ mindre enn ca. $V_T=26$ mV.
 
-$$i_{C1}=\frac{I_0}{1+e^{-v_d/V_T}},\qquad i_{C1}-i_{C2}=I_0\tanh\frac{v_d}{2V_T}$$
-
-(basestrømmene er sløyfet). Den er bare nogenlunde lineær for $\lvert v_d\rvert$ mindre enn ca. $V_T=26$ mV, og ved 100 mV er nesten all strøm over på én side.
-
-Kurven er symmetrisk om null. Derfor gir et balansert par mest **odde** harmoniske (3., 5., …) når det drives hardt, mens en fellesemitter alene gir mye 2. harmonisk.
+Kurven er symmetrisk om null. Derfor gir et balansert par mest odde harmoniske når det drives hardt.
 
 **Utgangens område.** $Q_2$ må holde seg i aktivt område, så $v_D>v^--V_t$. Med inngangen på 0 V og $V_t\approx 2$ V kan utgangen altså ikke gå lenger ned enn ca. $-2$ V.
 `,
@@ -571,13 +574,7 @@ Forsterkningen er altså likespenningen over $R_D$ delt på overspenningen. Like
         body: String.raw`
 Fellesmodussignalet er gjennomsnittet av inngangene, $v_{cm}=\frac12(v^++v^-)$. Med en ideell strømkilde er fellesmodusforsterkningen null.
 
-En reell strømkilde har en utgangsmotstand $r_{ss}$. Stiger begge inngangene, stiger source-punktet, og strømmen øker litt, med ca. $v_{cm}/r_{ss}$ fordelt på to grener. Enkeltsidig er fellesmodusforsterkningen
-
-$$A_{cm}\approx-\frac{R_D}{2r_{ss}}$$
-
-og forholdet mellom differensiell og felles forsterkning er
-
-$$\text{CMRR}=\left\lvert\frac{A_d}{A_{cm}}\right\rvert\approx g_mr_{ss}$$
+En reell strømkilde har en endelig utgangsmotstand. Stiger begge inngangene, stiger source-punktet, strømmen øker litt, og litt av fellessignalet kommer ut. Forholdet mellom differensiell og felles forsterkning kalles CMRR. Jo bedre strømkilde, jo større CMRR.
 
 Derfor brukes en **strømkilde** i halen og ikke en vanlig motstand. En motstand ville gitt dårligere undertrykkelse, og strømmen ville fulgt fellesnivået.
 
@@ -627,9 +624,9 @@ Løsningen er en **buffer**. En sourcefølger har nesten uendelig inngangsmotsta
 Bytt NMOS med NPN og PMOS med PNP. Virkemåten er den samme. Forskjellene:
 
 - **Større $g_m$.** $g_m=I_C/V_T$ med $I_C=I_0/2$. Ved samme strøm er det flere ganger mer enn for MOSFET.
-- **Større forsterkning.** $A\approx g_m(r_{o2}\parallel r_{o4})$. Med $r_o=V_A/I_C$ kanselleres strømmen, og $A\approx V_A/(2V_T)$ hvis begge har samme Early-spenning. Størrelsesorden tusen er rimelig uten last.
+- **Større forsterkning.** $A\approx g_m(r_{o2}\parallel r_{o4})$, og småsignalmotstanden mellom kollektor og emitter er enda høyere enn mellom drain og source.
 - **Endelig inngangsmotstand.** Differensielt er den $2r_\pi$. Kilden må levere basestrøm, både signal og likestrøm.
-- **Basestrøm gir offset.** Likestrømmen $I_B$ i motstander på inngangen gir likespenningsforskjeller. I tillegg tar speilet litt av strømmen til basene sine: $I_{C4}=I_{C3}$, men $I_{C1}=I_{C3}+2I_B$, så speilforholdet er $1/(1+2/\beta)$.
+- **Basestrøm gir offset.** Likestrømmen $I_B$ i motstander på inngangen gir likespenningsforskjeller. Speilet mister også litt strøm til basene sine.
 - **Mindre lineært område.** $\lvert v_d\rvert$ må være mindre enn ca. 26 mV, mot noen tideler volt for MOS.
 - **Bedre likhet.** $V_{BE}$ spriker mindre mellom eksemplarer enn $V_t$.
 
@@ -662,7 +659,7 @@ $$v_o=A(v^+-v^-)\quad\text{begrenset av forsyningene}$$
 | Utsving | helt til forsyningene | mindre | mindre, og skjevt med sourcefølger |
 | Frekvens | alle | avtar ved høye frekvenser | avtar ved høye frekvenser |
 
-Reelle egenskaper som ikke finnes i den enkle modellen, er også inngangsstrømmer, fellesmodusforsterkning, begrenset utgangsstrøm og begrenset endringshastighet (slew rate).
+Reelle egenskaper som ikke finnes i den enkle modellen, er også inngangsstrømmer, fellesmodusforsterkning og begrenset utgangsstrøm.
 `,
       },
       {
@@ -676,7 +673,7 @@ Reelle egenskaper som ikke finnes i den enkle modellen, er også inngangsstrømm
 
 Det er to oppgaver som ikke lar seg forene i ett trinn. Forsterkertrinnet trenger en **stor** lastmotstand for å gi stor spenningsforsterkning. Utgangen trenger **lav** utgangsmotstand for å drive en last. Derfor deles jobben.
 
-I kommersielle opamper ligger det gjerne et ekstra forsterkertrinn (fellesemitter eller fellessource) mellom differensialtrinnet og utgangen, og utgangen er et push-pull-trinn som kan både levere og trekke strøm.
+I kommersielle opamper ligger det gjerne et ekstra forsterkertrinn (fellesemitter eller fellessource) mellom differensialtrinnet og utgangen, og utgangen kan både levere og trekke strøm.
 
 **Arbeidspunktet.** Utgangen bør ligge på 0 V når inngangene er like. Med sourcefølger må drain på $Q_2$ da ligge på ca. $+V_{GS5}$, siden følgeren skifter nivået ned. Med speillast ligger drain naturlig på $V^+-V_{SG3}$. Med ±5 V og terskler på rundt 2 V går det omtrent opp.
 `,
