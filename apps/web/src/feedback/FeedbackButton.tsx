@@ -1,11 +1,13 @@
-// Knappen nederst til høyre på forsiden. Åpner et tekstfelt; det som sendes, havner på /tilbakemeldinger.
+// Knappen nederst på forsiden og i fag som vil ha den. Åpner et tekstfelt; det som sendes, havner på /tilbakemeldinger.
+// Utseendet (.fb …) står i CSS-en til forsiden eller faget.
 import { useEffect, useRef, useState } from 'react'
 import { sendFeedback } from './api'
 import { MAX_LENGTH } from './rules'
 
 type Status = 'idle' | 'sending' | 'sent' | 'limit' | 'error'
 
-export function FeedbackButton() {
+/** `from` (f.eks. «TTT4265») settes foran teksten sammen med siden, så lista viser hva den gjelder. */
+export function FeedbackButton({ from }: { from?: string }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [status, setStatus] = useState<Status>('idle')
@@ -27,7 +29,7 @@ export function FeedbackButton() {
     if (!text.trim() || status === 'sending') return
     setStatus('sending')
     try {
-      const res = await sendFeedback({ data: text })
+      const res = await sendFeedback({ data: from ? `${from} ${location.pathname}: ${text}` : text })
       if (res === 'ok') setText('')
       setStatus(res === 'ok' ? 'sent' : 'limit')
     } catch {
@@ -47,7 +49,7 @@ export function FeedbackButton() {
             ref={field}
             className="fb-text"
             rows={5}
-            maxLength={MAX_LENGTH}
+            maxLength={from ? MAX_LENGTH - 100 : MAX_LENGTH}
             placeholder="Feil, ønsker eller ros"
             value={text}
             readOnly={status === 'sending'}

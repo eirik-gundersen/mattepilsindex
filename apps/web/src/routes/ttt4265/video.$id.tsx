@@ -8,6 +8,7 @@ import { Links } from '#/subjects/ttt4265/components/Links'
 import { Missing } from '#/subjects/ttt4265/components/Missing'
 import { PrevNext } from '#/subjects/ttt4265/components/PrevNext'
 import { getVideo, getVideoModule, panoptoEmbed, panoptoViewer, videos, type Video } from '#/subjects/ttt4265/data/videos'
+import { useMarkOpened } from '#/subjects/ttt4265/lib/lastVideo'
 import { topicsOfVideo } from '#/subjects/ttt4265/lib/links'
 import { store, type VideoState } from '#/subjects/ttt4265/lib/store'
 
@@ -30,6 +31,7 @@ function Page() {
 function VideoPage({ video }: { video: Video }) {
   const hydrated = useHydrated()
   const seen = store.useRow<VideoState>('videos', video.id)?.seen ?? false
+  useMarkOpened(video.id)
   // `n` gjør at samme tidspunkt kan startes flere ganger.
   const [start, setStart] = useState<{ at?: number; n: number }>({ n: 0 })
   const player = useRef<HTMLDivElement>(null)

@@ -18,10 +18,11 @@ Bun er pakkebehandler og kjører scriptene. Koden i appen kjører på workerd, s
 - `bun run check`: bygger (det lager `routeTree.gen.ts` for nye ruter), typechecker og sjekker fagregisteret.
 - `bun run test`
 - `bun run build`
-- `bun run deploy` (bare når brukeren ber om det, se Grenser)
+- `bun run deploy` (trengs ikke til vanlig: push til `main` deployer, se Grenser)
 - `bun new-subject <fagkode> "<navn>"`
 
 ## Grenser
 
-- Deploy, DNS og custom domains gjøres bare når brukeren ber om det i samme samtale. En deploy av `apps/web` oppdaterer forsiden og alle Start-fagene på en gang.
+- Når oppgaven er ferdig og `bun run check`, `bun run test` og `bun run build` går gjennom: commit og push til `main` uten å spørre. Cloudflare bygger og deployer fra `main`, så en push legger ut forsiden og alle Start-fagene på en gang. Ta bare med filene som hører til oppgaven (andre kan jobbe i samme mappe), hent og rebase på `origin/main` først, og sjekk siden etterpå. Ikke push halvferdig arbeid.
+- DNS, domener (`routes` i `wrangler.jsonc`) og sletting av Workere gjøres bare når brukeren ber om det i samme samtale.
 - Repoet er offentlig. Canvas-eksport, PDF-er og annet privat materiale skal ikke inn.

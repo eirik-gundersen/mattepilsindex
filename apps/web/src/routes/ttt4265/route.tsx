@@ -1,5 +1,6 @@
 // Layout for TTT4265: tittel, CSS og ramme rundt alle sidene i faget.
 import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
+import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
 import { StorageWarning } from '#/shared/components/StorageWarning'
@@ -72,6 +73,9 @@ function Layout() {
         <div className="wrap row">
           <SwitchSubject />
           <a href="/llms.txt">llms.txt</a>
+        </div>
+        <div className="wrap">
+          <FeedbackButton from="TTT4265" />
         </div>
       </footer>
     </>
