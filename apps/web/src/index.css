@@ -91,11 +91,6 @@ body {
   box-shadow: var(--shadow);
   transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
 }
-.ix-btn:nth-child(6n + 2) { --c: var(--c2); }
-.ix-btn:nth-child(6n + 3) { --c: var(--c3); }
-.ix-btn:nth-child(6n + 4) { --c: var(--c4); }
-.ix-btn:nth-child(6n + 5) { --c: var(--c5); }
-.ix-btn:nth-child(6n + 6) { --c: var(--c6); }
 .ix-btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
 .ix-btn:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
 .ix-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
@@ -161,7 +156,51 @@ body {
 .ix-switch input:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .ix-hint { margin: 0; color: var(--muted); font-size: 0.875rem; font-weight: 500; }
 
+/* Husket fag: «Åpner … » i 2 sekunder med en stor vei ut. */
+.ix-open { align-items: center; text-align: center; gap: 1.75rem; }
+.ix-open-btn { width: min(16rem, 70vw); }
+.ix-btn-big .ix-letters { font-size: 1.5rem; }
+.ix-btn-big .ix-digits { font-size: clamp(3rem, 14vw, 4.5rem); }
+.ix-btn-big .ix-name { font-size: 1rem; }
+.ix-bar {
+  width: min(16rem, 70vw);
+  height: 1rem;
+  border: 3px solid var(--ink);
+  background: var(--bg);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.ix-bar span { display: block; height: 100%; width: 0; background: var(--ink); }
+.ix-bar-run span { animation: ix-fill var(--ms, 2s) linear forwards; }
+@keyframes ix-fill { to { width: 100%; } }
+.ix-other {
+  padding: 0.875rem 1.5rem;
+  border: 3px solid var(--ink);
+  background: var(--c1);
+  color: var(--on-color);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+}
+.ix-other:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+.ix-other:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
+.ix-other:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
+.ix-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ix-other { transition: none; }
+  .ix-other:hover, .ix-other:active { transform: none; }
   .ix-btn, .ix-switch input::after { transition: none; }
   .ix-btn:hover, .ix-btn:active { transform: none; }
 }
