@@ -74,8 +74,6 @@ function Layout() {
         <div className="wrap row">
           <SwitchSubject />
           <a href="/llms.txt">llms.txt</a>
-        </div>
-        <div className="wrap">
           <FeedbackButton from="TTT4265" />
         </div>
       </footer>

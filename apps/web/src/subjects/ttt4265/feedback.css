@@ -1,7 +1,9 @@
 /* Tilbakemelding (src/feedback/FeedbackButton.tsx): i sidefoten, som en del av siden. */
-.fb { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin-top: 1rem; }
+.fb { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.fb:has(.fb-panel) { flex-basis: 100%; }
 .fb-btn { min-height: 2.75rem; padding: 0.375rem 0.875rem; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600; box-shadow: var(--sh); }
 .fb-btn:hover { background: var(--soft); }
+.fb > .fb-btn { min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
 .fb-send { background: var(--primary); color: var(--on); }
 .fb-send:hover { background: var(--primary); }
 .fb-send[aria-disabled="true"] { opacity: 0.55; cursor: default; }
