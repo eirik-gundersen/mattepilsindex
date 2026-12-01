@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { topics } from '../data/topics'
 import type { Topic } from '../data/types'
 import { isUtvalg, newDeck, rate, selectCards } from './deck'
 import { draw, isScored, newRound, redraw, toReview, toTalk } from './oral'
@@ -56,4 +57,8 @@ test('bunken: utvalg, bare det jeg ikke kan, og vurdering', () => {
   const d = newDeck('alle', keys('alle'))
   expect([...d.order].sort()).toEqual(keys('alle'))
   expect(rate(d, '1.a', 0)).toMatchObject({ pos: 1, ratings: { '1.a': 0 } })
+})
+
+test('hvert tema forklarer det spørsmålene bygger på', () => {
+  for (const t of topics) expect(t.given.length, `tema ${t.id}`).toBeGreaterThan(40)
 })

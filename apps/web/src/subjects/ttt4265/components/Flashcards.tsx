@@ -1,7 +1,9 @@
 // Flashcards gjennom oppfølgingsspørsmålene. Bunken ligger i «ui:bunke», så den overlever en sidelasting.
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
+import { getChapter } from '../data/pensum'
 import { topics } from '../data/topics'
 import { areas, type Area } from '../data/types'
 import { newDeck, rate, selectCards, type Deck } from '../lib/deck'
@@ -9,7 +11,9 @@ import { LEVELS, setQuestionLevel, useQuestionLevels } from '../lib/levels'
 import { levelNames, store, type Level } from '../lib/store'
 import { Icon } from './Icon'
 import { LevelIcon } from './Level'
+import { Links } from './Links'
 import { Md } from './Md'
+import { QuestionContext } from './QuestionContext'
 
 type Props = { utvalg: string | undefined; onUtvalg: (utvalg: string) => void }
 
@@ -202,33 +206,39 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
         {LEVELS.map((l) => counts[l] > 0 && <span key={l} className={`lvl-${l}`} style={{ width: `${(100 * counts[l]) / total}%` }} />)}
       </div>
       <div className={`box flash a-${card.topic.area}`} data-note-page={`/tema/${card.topic.id}`} ref={cardRef} tabIndex={-1}>
-        <p className="row between">
-          <Link to="/ttt4265/tema/$id" params={{ id: card.topic.id }} className="num num-sm" aria-label={`Tema ${card.topic.id}: ${card.topic.title}`} title={card.topic.title}>
-            {card.topic.id}
+        <div className="flash-head">
+          <Link to="/ttt4265/tema/$id" params={{ id: card.topic.id }} className="flash-topic">
+            <span className="num num-sm">{card.topic.id}</span>
+            <Tex>{card.topic.title}</Tex>
           </Link>
           <LevelIcon level={levels[card.key]} />
-        </p>
+        </div>
         <Md className="flash-q">{card.question.q}</Md>
-        {shown ? (
-          <>
-            <div className="q-answer" id={`svar-${card.question.id}`}>
-              <Md>{card.question.a}</Md>
-            </div>
-            <div className="picker" role="group" aria-label="Hvor godt kunne du det?">
-              {LEVELS.map((l) => (
-                <button key={l} type="button" className={`picker-btn picker-fill lvl-${l}`} onClick={() => answer(l)}>
-                  <kbd>{l + 1}</kbd>
-                  {levelNames[l]}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <button type="button" className="btn btn-primary btn-lg" onClick={show} title="Mellomrom">
-            Vis svar
-          </button>
-        )}
+        <QuestionContext topic={card.topic} />
+        <div className="flash-answer">
+          {shown ? (
+            <>
+              <div className="q-answer" id={`svar-${card.question.id}`}>
+                <Md>{card.question.a}</Md>
+              </div>
+              <div className="picker" role="group" aria-label="Hvor godt kunne du det?">
+                {LEVELS.map((l) => (
+                  <button key={l} type="button" className={`picker-btn picker-fill lvl-${l}`} onClick={() => answer(l)}>
+                    <kbd>{l + 1}</kbd>
+                    {levelNames[l]}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <button type="button" className="btn btn-primary btn-lg" onClick={show} title="Mellomrom">
+              Vis svar
+            </button>
+          )}
+        </div>
       </div>
+      {/* Stoffet bak spørsmålet. Bunken husker hvor man er. */}
+      <Links chapters={card.topic.chapters.flatMap((id) => getChapter(id) ?? [])} />
     </div>
   )
 }

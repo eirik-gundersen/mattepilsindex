@@ -7,6 +7,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Forklar formålet med kretsen og hvordan den virker. Begynn gjerne med hva et arbeidspunkt er, og hvorfor det er viktig.`,
     figureText: String.raw`En NPN-transistor. En motstand fra $V_{CC}$ til basen og en fra basen til jord (spenningsdeler $R_1$, $R_2$). En kollektormotstand $R_C$ fra $V_{CC}$ og en emittermotstand $R_E$ til jord. Inngangen går gjennom en kondensator til basen. Utgangen tas fra kollektoren gjennom en kondensator. Det er ingen kondensator over $R_E$. Figuren har ikke komponentnavn.`,
+    given: String.raw`Fellesemitter med NPN-transistor. $\beta=I_C/I_B$, $r_\pi$ er småsignalmotstanden fra base til emitter, og $A=v_2/v_1$ er forsterkningen fra inngang til utgang.`,
     short: String.raw`En inverterende spenningsforsterker der spenningsdeleren og $R_E$ gir et stabilt arbeidspunkt, og der forsterkningen er lav, men forutsigbar: $A\approx-R_C/R_E$.`,
     outline: [
       {
@@ -77,42 +78,42 @@ export const transistorTopics: Topic[] = [
       },
       {
         id: 'vc-eller-vce',
-        q: String.raw`Er det $V_C$ eller $V_{CE}$ som skal være $V_{CC}/2$?`,
-        a: String.raw`Det avhenger av hva man vil oppnå. Vil man ha størst symmetrisk utsving, skal utgangen ligge midt mellom sperring og metning. I denne kretsen, der emitteren beveger seg med signalet, svarer det til $V_{CE}\approx V_{CC}/2$. $V_C$ ligger da over $V_{CC}/2$.`,
+        q: String.raw`Du vil ha størst mulig symmetrisk utsving på utgangen. Er det $V_C$ eller $V_{CE}$ som skal være $V_{CC}/2$?`,
+        a: String.raw`$V_{CE}$, omtrent. Utgangen skal ligge midt mellom sperring og metning. I denne kretsen, der emitteren beveger seg med signalet, svarer det til $V_{CE}\approx V_{CC}/2$. $V_C$ ligger da over $V_{CC}/2$.`,
       },
       {
         id: 'uten-re',
-        q: String.raw`Hva skjer hvis vi kortslutter $R_E$?`,
+        q: String.raw`Hva skjer med arbeidspunktet hvis du kortslutter $R_E$?`,
         a: String.raw`Da ligger basen på 0,7 V, og spenningsdeleren prøver å tvinge den høyere. Basestrømmen blir stor, og transistoren går lett i metning. Arbeidspunktet blir svært følsomt for $V_{BE}$, $\beta$ og temperatur.`,
       },
       {
         id: 'avkobling',
-        q: String.raw`Hva skjer om du setter en stor kondensator over $R_E$?`,
+        q: String.raw`Hva skjer med arbeidspunkt, forsterkning og inngangsmotstand om du setter en stor kondensator i parallell med $R_E$?`,
         a: String.raw`Arbeidspunktet endres ikke, for kondensatoren er åpen for likestrøm. For signalet er emitteren jordet, så $A=-\beta R_C/r_\pi$, som er mye større. Inngangsmotstanden synker til $R_1\parallel R_2\parallel r_\pi$, forvrengningen øker, og forsterkningen avhenger av transistoren igjen.`,
       },
       {
         id: 'hvorfor-ikke-beta',
-        q: String.raw`Hvorfor er forsterkningen nesten uavhengig av $\beta$?`,
+        q: String.raw`Forsterkningen er $A\approx-R_C/R_E$. Hvorfor er den nesten uavhengig av $\beta$?`,
         a: String.raw`Når $(1+\beta)R_E\gg r_\pi$, dominerer $R_E$ i nevneren, og $\beta/(1+\beta)\approx 1$. Emitteren følger basen, så signalstrømmen er $v_1/R_E$ uansett transistor. Det er negativ tilbakekobling.`,
       },
       {
         id: 'spenningsdeler-strom',
-        q: String.raw`Hvordan ville du valgt $R_1$ og $R_2$?`,
+        q: String.raw`Hvordan ville du valgt forholdet mellom $R_1$ og $R_2$, og hvor store de skal være?`,
         a: String.raw`Forholdet gir $V_B$. Nivået velges slik at strømmen i deleren er mye større enn $I_B$, minst 10 ganger. Velger man motstandene for små, blir inngangsmotstanden lav og strømforbruket stort.`,
       },
       {
         id: 'last',
-        q: String.raw`Hva skjer med forsterkningen når du kobler til en last?`,
+        q: String.raw`Hva skjer med forsterkningen når du kobler en last $R_L$ fra utgangen til jord?`,
         a: String.raw`Lasten ligger signalmessig i parallell med $R_C$, så $A\approx-(R_C\parallel R_L)/R_E$. Er $R_L$ mye mindre enn $R_C$, blir nesten hele signalet borte. Da trengs en buffer, for eksempel en emitterfølger.`,
       },
       {
         id: 'finn-ro',
-        q: String.raw`Hvordan finner du utgangsmotstanden analytisk?`,
+        q: String.raw`Hvordan finner du utgangsmotstanden analytisk, og hva blir den?`,
         a: String.raw`Nullstill signalkilden, fjern lasten, sett en testspenning på utgangen og finn strømmen. Med inngangen nullstilt er $i_b=0$ når transistorens $r_o$ sløyfes, så den styrte kilden er null og bare $R_C$ er igjen.`,
       },
       {
         id: 'klipping',
-        q: String.raw`Hvordan ser du på oscilloskopet om arbeidspunktet er feil?`,
+        q: String.raw`Hvordan ser du på oscilloskopet om arbeidspunktet ligger for høyt eller for lavt?`,
         a: String.raw`Øk amplituden. Klipper toppene av utgangen først, ligger $V_C$ for høyt og transistoren sperrer. Klipper bunnen først, ligger $V_C$ for lavt og transistoren går i metning. Ved riktig valg klipper begge omtrent samtidig.`,
       },
       {
@@ -130,6 +131,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Forklar formålet med kretsen og hvordan den virker. Begynn gjerne med hva et arbeidspunkt er, og hvorfor det er viktig.`,
     figureText: String.raw`En NPN-transistor med kollektoren rett til $V_{CC}$. En motstand fra $V_{CC}$ til basen og en fra basen til jord. En emittermotstand $R_E$ til jord. Inngangen går gjennom en kondensator til basen. Utgangen tas fra emitteren gjennom en kondensator. Det er ingen kollektormotstand, og figuren har ikke komponentnavn.`,
+    given: String.raw`Emitterfølger med NPN-transistor. $\beta=I_C/I_B$, $r_\pi$ er småsignalmotstanden fra base til emitter og $g_m$ transkonduktansen. Kilden har indre motstand $R_s$, og en last $R_L$ kobles fra utgangen til jord. $r_i$ og $r_o$ er inngangs- og utgangsmotstanden.`,
     short: String.raw`En buffer: spenningsforsterkning nær 1, høy inngangsmotstand og lav utgangsmotstand, så en svak kilde kan drive en tung last.`,
     outline: [
       {
@@ -190,42 +192,42 @@ export const transistorTopics: Topic[] = [
     questions: [
       {
         id: 'hvorfor-buffer',
-        q: String.raw`Hvorfor trenger vi en krets med forsterkning 1?`,
+        q: String.raw`Emitterfølgeren har spenningsforsterkning omtrent 1. Hva er vitsen med en slik krets?`,
         a: String.raw`Fordi en kilde med indre motstand mister spenning når den belastes. Bufferen trekker nesten ingen strøm fra kilden og leverer strømmen til lasten selv. Spenningen er den samme, men effekten er mye større.`,
       },
       {
         id: 'hvorfor-under-1',
-        q: String.raw`Hvorfor er forsterkningen litt mindre enn 1?`,
+        q: String.raw`Hvorfor er spenningsforsterkningen litt mindre enn 1?`,
         a: String.raw`Litt av inngangsspenningen må ligge over $r_\pi$ for at det skal gå signalstrøm. Forholdet er $r_\pi$ mot $(1+\beta)R_E$, altså omtrent $1/g_m$ mot $R_E$. Større $I_E$ eller større $R_E$ gir en forsterkning nærmere 1.`,
       },
       {
         id: 'motstandstransformasjon',
-        q: String.raw`Hvorfor blir inngangsmotstanden så høy?`,
+        q: String.raw`Hvorfor blir inngangsmotstanden så høy, og hva begrenser den i praksis?`,
         a: String.raw`Emittermotstanden fører $(1+\beta)$ ganger basestrømmen. Spenningen over den er derfor $(1+\beta)R_Ei_b$. Fra basen ser den ut som $(1+\beta)R_E$. I praksis er det ofte spenningsdeleren som begrenser.`,
       },
       {
         id: 'ro-utledning',
-        q: String.raw`Hvordan ville du gått fram for å finne utgangsmotstanden?`,
+        q: String.raw`Hvordan ville du gått fram for å finne utgangsmotstanden analytisk?`,
         a: String.raw`Nullstill signalkilden, men behold $R_s$. Sett $v_x$ på emitteren. Da går $v_x/(r_\pi+R_1\parallel R_2\parallel R_s)$ inn i basen, og den styrte kilden tar $\beta$ ganger det samme. Sammen med $R_E$ gir det uttrykket for $r_o$.`,
       },
       {
         id: 'kollektormotstand',
-        q: String.raw`Hva skjer om du setter inn en kollektormotstand?`,
+        q: String.raw`Hva skjer om du setter inn en motstand mellom $V_{CC}$ og kollektoren?`,
         a: String.raw`Spenningsforsterkningen fra base til emitter endres nesten ikke så lenge transistoren er i aktivt område. Men $V_C$ synker, så utsvinget oppover blir mindre. Motstanden kan begrense strømmen ved feil, men hjelper ellers ikke.`,
       },
       {
         id: 'tung-last',
-        q: String.raw`Hva skjer med en tung last, for eksempel 100 Ω?`,
+        q: String.raw`Hva skjer med forsterkning, inngangsmotstand og utsving når lasten er tung, for eksempel 100 Ω?`,
         a: String.raw`$A$ og $r_i$ synker, fordi $R_E$ byttes ut med $R_E\parallel R_L$. Det verste er ofte klipping: oppover kan transistoren levere mye strøm, men nedover er grensen $I_E(R_E\parallel R_L)$. De negative halvperiodene klipper.`,
       },
       {
         id: 'forbedre',
-        q: String.raw`Hvordan kan bufferen forbedres?`,
+        q: String.raw`Hvordan kan du endre emitterfølgeren for å få lavere $r_o$, høyere $r_i$ eller større utsving?`,
         a: String.raw`Større arbeidsstrøm gir lavere $r_o$ og mer utsving med last. Høyere motstander i spenningsdeleren gir høyere $r_i$, på bekostning av stabiliteten. Man kan også bruke to transistorer etter hverandre (Darlington) eller bytte $R_E$ med en strømkilde.`,
       },
       {
         id: 'mot-sourcefolger',
-        q: String.raw`Hvordan skiller den seg fra en sourcefølger?`,
+        q: String.raw`Hvordan skiller emitterfølgeren seg fra en sourcefølger med MOSFET?`,
         a: String.raw`Virkemåten er den samme. Sourcefølgeren har nesten uendelig inngangsmotstand, for gaten trekker ikke strøm. Emitterfølgeren har større $g_m$ ved samme strøm, så den har lavere $r_o$ og forsterkning nærmere 1. Nivåskiftet er ca. 0,7 V mot $V_{GS}$ på et par volt.`,
       },
       {
@@ -235,7 +237,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         id: 'frekvens',
-        q: String.raw`Hva bestemmer nedre knekkfrekvens?`,
+        q: String.raw`Hva bestemmer nedre knekkfrekvens, og hvilken av kondensatorene må være størst?`,
         a: String.raw`Inngangskondensatoren ser $R_s+r_i$, og utgangskondensatoren ser $r_o+R_L$. Siden $R_L$ ofte er liten, må utgangskondensatoren gjerne være størst. I D5 skulle dette måles som nedre 3 dB-frekvens.`,
       },
     ],
@@ -248,6 +250,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Forklar formålet med kretsen og hvordan den virker. Begynn gjerne med hva et arbeidspunkt er, og hvorfor det er viktig.`,
     figureText: String.raw`En NPN-transistor med emitteren rett i jord. En motstand $R_B$ fra $V_{CC}$ til basen og en motstand $R_C$ fra $V_{CC}$ til kollektoren. Inngangen går gjennom en kondensator til basen. Utgangen tas fra kollektoren gjennom en kondensator. Det er verken spenningsdeler eller emittermotstand. Figuren har ikke komponentnavn.`,
+    given: String.raw`Fellesemitter med NPN-transistor og emitteren rett i jord. $\beta=I_C/I_B$, $r_\pi$ er småsignalmotstanden fra base til emitter, $g_m$ transkonduktansen, og $A$ forsterkningen fra inngang til utgang.`,
     short: String.raw`Den enkleste inverterende forsterkeren: stor forsterkning, $A=-\beta R_C/r_\pi$, men arbeidspunktet følger $\beta$ og temperaturen.`,
     outline: [
       {
@@ -309,37 +312,37 @@ export const transistorTopics: Topic[] = [
     questions: [
       {
         id: 'hvorfor-rb',
-        q: String.raw`Hva hadde skjedd uten $R_B$?`,
+        q: String.raw`Hva hadde skjedd om du fjernet $R_B$?`,
         a: String.raw`Da går det ingen likestrøm i basen, transistoren er sperret og $V_C=V_{CC}$. Et lite signal åpner ikke overgangen. Et stort signal slipper i beste fall bare toppene gjennom, og forvrengningen blir enorm.`,
       },
       {
         id: 'dobbel-beta',
-        q: String.raw`Hva skjer hvis du bytter til en transistor med dobbelt så stor $\beta$?`,
+        q: String.raw`Kretsen er innstilt med $V_C=V_{CC}/2$. Hva skjer hvis du bytter til en transistor med dobbelt så stor $\beta$?`,
         a: String.raw`$I_B$ er den samme, så $I_C$ dobles og spenningsfallet over $R_C$ dobles. Lå $V_C$ på $V_{CC}/2$, går transistoren i metning. Da virker ikke forsterkeren.`,
       },
       {
         id: 'temperatur',
-        q: String.raw`Hva skjer når transistoren blir varm?`,
+        q: String.raw`Hva skjer med arbeidspunktet når transistoren blir varm?`,
         a: String.raw`$\beta$ øker, og $V_{BE}$ synker litt. $I_C$ øker, og $V_C$ synker mot metning. Ingenting i kretsen motvirker det, for det finnes ingen $R_E$ som gir tilbakekobling.`,
       },
       {
         id: 'storre-rc',
-        q: String.raw`Hva skjer om du øker $R_C$?`,
+        q: String.raw`Hva skjer med forsterkning, utsving og utgangsmotstand om du øker $R_C$?`,
         a: String.raw`Forsterkningen øker, siden $A=-g_mR_C$. Men $V_C$ synker når $I_C$ er den samme, så utgangen klipper nedover tidligere. Utgangsmotstanden øker like mye som $R_C$.`,
       },
       {
         id: 'finn-beta',
-        q: String.raw`Hvordan ville du målt $\beta$?`,
+        q: String.raw`Hvordan ville du målt $\beta$ til transistoren i denne kretsen?`,
         a: String.raw`Mål $V_B$ og $V_C$ uten signal. $I_B=(V_{CC}-V_B)/R_B$, $I_C=(V_{CC}-V_C)/R_C$, og $\beta=I_C/I_B$. I Øving 9 ga det ca. 320 for en BC547.`,
       },
       {
         id: 'maks-inn',
-        q: String.raw`Hvor stort signal tåler den?`,
+        q: String.raw`Hvor stort inngangssignal tåler kretsen før det blir synlig forvrengning, og før den klipper?`,
         a: String.raw`Den eksponentielle kurven gir synlig forvrengning allerede når $v_{be}$ nærmer seg 10 mV. Utgangen klipper når den når $V_{CE,sat}$ eller $V_{CC}$. Med $A$ rundt 100 er det noen få titalls millivolt inn.`,
       },
       {
         id: 'fordobling-vcc',
-        q: String.raw`Hvorfor kan man få større forsterkning med høyere forsyning?`,
+        q: String.raw`Hvorfor kan du få større forsterkning med høyere $V_{CC}$?`,
         a: String.raw`Forsterkningen er likespenningen over $R_C$ delt på $V_T$. Høyere $V_{CC}$ gir plass til mer likespenning over $R_C$ uten at transistoren går i metning.`,
       },
       {
@@ -349,12 +352,12 @@ export const transistorTopics: Topic[] = [
       },
       {
         id: 'last-rc',
-        q: String.raw`Hva skjer om lasten er like stor som $R_C$?`,
+        q: String.raw`Hva skjer med utgangssignalet om du kobler på en last som er like stor som $R_C$?`,
         a: String.raw`Utgangen halveres, for lasten og $r_o=R_C$ danner en spenningsdeler. Det er det samme som at $R_C$ byttes ut med $R_C\parallel R_L$ i uttrykket for $A$.`,
       },
       {
         id: 'nar-brukbar',
-        q: String.raw`Når kan du likevel bruke denne kretsen?`,
+        q: String.raw`Arbeidspunktet i denne kretsen er ustabilt. Når kan du bruke den likevel?`,
         a: String.raw`Når kravene er små, transistoren er valgt ut og temperaturen er stabil, eller når man bare vil vise prinsippet. Skal den produseres i antall, bør man bruke spenningsdeler og $R_E$.`,
       },
     ],
@@ -367,6 +370,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Tegn et kretsskjema som kan fungere som operasjonsforsterker, og forklar virkemåten.`,
     figureText: String.raw`Opampsymbolet: en trekant med ikke-inverterende inngang $v^+$, inverterende inngang $v^-$, utgang $v_D^+$ og forsyningene $V^+$ og $V^-$.`,
+    given: String.raw`En mulig opamp: differensialpar $Q_1$, $Q_2$ med strømkilde $I_0$, strømspeil $Q_3$, $Q_4$ som last, og sourcefølger $Q_5$ med $R_S$. Den enkleste varianten har motstander $R_D$ i stedet for speilet og ingen følger. $A$ er forsterkningen i åpen sløyfe, og $V_t$ er terskelspenningen.`,
     short: String.raw`En strømkilde og et differensialpar med strømspeil som last gir forsterkning av forskjellen, og en sourcefølger gir lav utgangsmotstand.`,
     outline: [
       {
@@ -427,47 +431,47 @@ export const transistorTopics: Topic[] = [
     questions: [
       {
         id: 'hvilken-utgang',
-        q: String.raw`Hvorfor er $v^+$ på den siden som ikke har utgangen?`,
+        q: String.raw`$v^+$ er på gaten til $Q_1$. Hvorfor tas signalet videre fra drain på $Q_2$ og ikke fra $Q_1$?`,
         a: String.raw`Øker $v^+$, øker strømmen i $Q_1$, og drain på $Q_1$ synker. Den er inverterende i forhold til $v^+$. Strømmen i $Q_2$ synker tilsvarende, og drain på $Q_2$ stiger. Derfor er $Q_2$-siden riktig utgang.`,
       },
       {
         id: 'hvorfor-stromkilde',
-        q: String.raw`Hvorfor strømkilde og ikke motstand i halen?`,
+        q: String.raw`Hvorfor brukes en strømkilde $I_0$ og ikke en motstand under differensialparet?`,
         a: String.raw`Da er summen av strømmene uavhengig av fellesnivået, og bare forskjellen på inngangene gir utslag. En motstand ville gitt strøm som følger fellesnivået og dårligere fellesmodusundertrykkelse.`,
       },
       {
         id: 'hvorfor-hoy-ri',
-        q: String.raw`Hvorfor er inngangsmotstanden høy?`,
+        q: String.raw`Hvorfor har kretsen høy inngangsmotstand?`,
         a: String.raw`Gatene er isolert, så det går nesten ingen strøm inn. Motstandene som lager arbeidspunktet, er utenfor inngangen. Med bipolare transistorer ville inngangsmotstanden vært $2r_\pi$ i stedet.`,
       },
       {
         id: 'sette-null',
-        q: String.raw`Hvordan får du 0 V ut når inngangene er like?`,
+        q: String.raw`Hvordan stiller du inn kretsen så du får 0 V ut når inngangene er like?`,
         a: String.raw`Juster $I_0$ slik at utgangsnoden får rett spenning. Med $R_D$ er det $V^+=R_DI_0/2$. Med følger må drain på $Q_2$ ligge $V_{GS5}$ over null. I praksis blir det rest-offset fordi transistorene er ulike.`,
       },
       {
         id: 'trenger-buffer',
-        q: String.raw`Når trenger du buffer, og når ikke?`,
+        q: String.raw`Når trenger du bufferen $Q_5$, $R_S$, og når klarer du deg uten?`,
         a: String.raw`Hvis lasten (og tilbakekoblingsmotstandene) er mye større enn utgangsmotstanden i forsterkertrinnet, trengs den ikke. Ellers faller forsterkningen. I Øving 12 var den nødvendig for å få $-10$ med 10 kΩ i tilbakekoblingen.`,
       },
       {
         id: 'ekstra-trinn',
-        q: String.raw`Hva ville du lagt til for å få en bedre opamp?`,
+        q: String.raw`Hva ville du lagt til i kretsen for å få en bedre opamp?`,
         a: String.raw`Et forsterkertrinn til for større $A$, et utgangstrinn som kan både levere og trekke strøm, en bedre strømkilde og bedre tilpassede transistorer. I D6 er poenget å vise hvor god eller dårlig løsningen er, ikke å lage den beste.`,
       },
       {
         id: 'bipolar',
-        q: String.raw`Kan du bygge den med BJT-er i stedet?`,
+        q: String.raw`Kan du bygge kretsen med BJT-er i stedet, og hva endrer seg?`,
         a: String.raw`Ja. NPN-par med PNP-speil og emitterfølger på utgangen. $g_m$ er større, så forsterkningen blir større, men inngangene trekker basestrøm, så $R_i$ er endelig.`,
       },
       {
         id: 'begrensninger',
-        q: String.raw`Hva begrenser utsvinget?`,
+        q: String.raw`Hva begrenser hvor langt opp og ned utgangen kan svinge?`,
         a: String.raw`Alle transistorene må være i aktivt område. Nedover må $Q_2$ holde seg aktiv, altså $v_D>v^--V_t$, og oppover må $Q_4$ holde seg aktiv. Med følger er også lasten en grense når utgangen skal trekkes ned.`,
       },
       {
         id: 'prinsipp-tilbakekobling',
-        q: String.raw`Hvorfor er det greit at $A$ er ukjent og varierer?`,
+        q: String.raw`Kretsen brukes i en inverterende kobling med $R_1$ inn og $R_2$ i tilbakekoblingen. Hvorfor er det greit at $A$ er ukjent og varierer?`,
         a: String.raw`Med negativ tilbakekobling bestemmes forsterkningen av $R_2/R_1$ så lenge sløyfeforsterkningen $T=AR_1/(R_1+R_2)$ er mye større enn 1. Avviket er ca. $1/T$, så man trenger ikke å vite $A$ nøyaktig, bare at den er stor.`,
       },
     ],
@@ -480,6 +484,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Forklar hva som skiller de to forsterkerne, og hvorfor den til høyre kan gi større forsterkning.`,
     figureText: String.raw`To NMOS-differensialpar $Q_1$, $Q_2$ med felles source til strømkilden $I_0$ mot $V^-$. $v^+$ er på gaten til $Q_1$ og $v^-$ på gaten til $Q_2$. Til venstre: motstander $R_D$ fra $V^+$ til hver drain, med utgangene $v_D^-$ på $Q_1$ og $v_D^+$ på $Q_2$. Til høyre: PMOS-ene $Q_3$ og $Q_4$ fra $V^+$. Gatene er koblet sammen, $Q_3$ er diodekoblet (gate til drain på $Q_1$-siden), og utgangen $v_D^+$ tas mellom $Q_4$ og $Q_2$.`,
+    given: String.raw`To differensialforsterkere med NMOS-par og strømkilde $I_0$. Til venstre er lasten motstander $R_D$, til høyre et strømspeil $Q_3$, $Q_4$. $v_d=v^+-v^-$ er differensialsignalet, $g_m$ transkonduktansen, og $r_{o2}$ og $r_{o4}$ er småsignalmotstanden mellom drain og source i $Q_2$ og $Q_4$.`,
     short: String.raw`Motstandene er byttet med et strømspeil: signalet fra begge grener summeres i utgangen, og lasten blir stor for signal uten stort likespenningsfall.`,
     outline: [
       {
@@ -535,47 +540,47 @@ export const transistorTopics: Topic[] = [
     questions: [
       {
         id: 'virtuell-jord',
-        q: String.raw`Hvorfor er source-punktet virtuell jord?`,
+        q: String.raw`Hvorfor er punktet der $Q_1$ og $Q_2$ har felles source en virtuell jord for differensialsignal?`,
         a: String.raw`For et rent differensialsignal øker den ene strømmen like mye som den andre minker. Strømkilden merker ingen endring, og spenningen på source-noden står i ro. Derfor kan vi regne på halvkretsene hver for seg.`,
       },
       {
         id: 'speil-virker',
-        q: String.raw`Hvordan vet $Q_4$ at strømmen i $Q_1$ har økt?`,
+        q: String.raw`I kretsen til høyre: Hvordan «vet» $Q_4$ at strømmen i $Q_1$ har økt?`,
         a: String.raw`$Q_3$ må føre samme strøm som $Q_1$, så $v_{SG3}$ øker litt. Gatene til $Q_3$ og $Q_4$ er koblet sammen, så $Q_4$ får samme $v_{SG}$ og vil føre samme strøm.`,
       },
       {
         id: 'to-fordeler',
-        q: String.raw`Hva er det som gir den ekstra forsterkningen?`,
+        q: String.raw`Hva er det som gir kretsen til høyre større forsterkning enn den til venstre?`,
         a: String.raw`Speilet gir bidrag fra begge grener, så signalstrømmen er $g_mv_d$ og ikke $g_mv_d/2$. Og lasten er stor for signal, $r_{o2}\parallel r_{o4}$, uten at likespenningsfallet er stort.`,
       },
       {
         id: 'hvorfor-ikke-rd',
-        q: String.raw`Hvorfor kan man ikke bare øke $R_D$?`,
+        q: String.raw`Hvorfor kan du ikke bare øke $R_D$ i kretsen til venstre for å få like stor forsterkning?`,
         a: String.raw`Da øker likespenningsfallet over $R_D$, og utgangen nærmer seg nedre grense der $Q_2$ forlater aktivt område. Forsterkningen er $I_DR_D/V_{ov}$, og $I_DR_D$ kan ikke være større enn det forsyningen gir.`,
       },
       {
         id: 'last-pavirkning',
-        q: String.raw`Hva skjer når du kobler en last på 10 kΩ?`,
+        q: String.raw`Kretsen til høyre har forsterkning ca. 100 uten last. Hva skjer når du kobler en last på 10 kΩ til utgangen $v_D^+$?`,
         a: String.raw`Lasten ligger i parallell med $r_{o2}\parallel r_{o4}$, så forsterkningen synker. Lasten kan også trekke likestrøm og flytte arbeidspunktet. I Øving 12 ble åpen sløyfe målt til ca. 3,5 i stedet for ca. 100 med 10 kΩ i tilbakekoblingen. En sourcefølger på utgangen løser det.`,
       },
       {
         id: 'maling',
-        q: String.raw`Hvordan ville du målt forsterkningen?`,
+        q: String.raw`Hvordan ville du målt forsterkningen til kretsen til høyre?`,
         a: String.raw`Jord $v^-$, legg en sinus på noen millivolt på $v^+$, juster $I_0$ så utgangen ligger midt i området, og mål forholdet mellom amplitudene uten annen last enn proben. Er forsterkningen stor, må signalet være svært lite for å unngå klipping.`,
       },
       {
         id: 'ubalanse',
-        q: String.raw`Hva skjer hvis $Q_1$ og $Q_2$ er litt ulike?`,
+        q: String.raw`Hva skjer på utgangen hvis $Q_1$ og $Q_2$ er litt ulike?`,
         a: String.raw`Da er strømmene ulike ved $v_d=0$, og vi får offset på utgangen. Med aktiv last og stor forsterkning kan utgangen gå helt ut mot en av grensene. Derfor justerer man, og derfor velger man like transistorer.`,
       },
       {
         id: 'bjt-aktiv',
-        q: String.raw`Hva om transistorene er bipolare?`,
+        q: String.raw`Hva endrer seg om transistorene i kretsen til høyre er bipolare?`,
         a: String.raw`Prinsippet er likt. $g_m$ er større ved samme strøm, og småsignalmotstanden mellom kollektor og emitter er gjerne større, så forsterkningen blir større. Men inngangene trekker basestrøm.`,
       },
       {
         id: 'fellesmodus',
-        q: String.raw`Hva skjer med signal som er likt på begge innganger?`,
+        q: String.raw`Hva skjer med et signal som er likt på begge innganger?`,
         a: String.raw`Source-noden følger med, og begge strømmene endrer seg like lite. Med ideell strømkilde er utslaget null. Med en reell strømkilde er det lite, men ikke null, fordi strømmen øker litt når spenningen over kilden øker.`,
       },
     ],
@@ -588,6 +593,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Forklar hvordan kretsen virker, og hva $Q_5$ og $R_S$ er til.`,
     figureText: String.raw`Differensialpar $Q_1$, $Q_2$ (NMOS) med strømkilde $I_0$ til $V^-$, og speil $Q_3$ (diodekoblet, over $Q_1$), $Q_4$ (PMOS) fra $V^+$. $v^+$ er på gaten til $Q_1$ og $v^-$ på $Q_2$. Noden mellom $Q_4$ og $Q_2$ går til gaten på NMOS $Q_5$. Drain på $Q_5$ er $V^+$, source går til $R_S$ ned til $V^-$. Utgangen $v_o$ tas fra source på $Q_5$.`,
+    given: String.raw`Differensialpar $Q_1$, $Q_2$ med strømspeil $Q_3$, $Q_4$ som last, og sourcefølger $Q_5$ med $R_S$ på utgangen. $V_{GS5}$ er gate–source-spenningen til $Q_5$, og $r_{o2}$ og $r_{o4}$ er småsignalmotstanden mellom drain og source i $Q_2$ og $Q_4$. Forsyningen er for eksempel $\pm5$ V.`,
     short: String.raw`Differensialtrinnet gir stor spenningsforsterkning, og sourcefølgeren $Q_5$ med $R_S$ er en buffer som isolerer den fra lasten og gir lav utgangsmotstand.`,
     outline: [
       {
@@ -643,47 +649,47 @@ export const transistorTopics: Topic[] = [
     questions: [
       {
         id: 'hvorfor-q5',
-        q: String.raw`Hva hadde skjedd om du tok utgangen rett fra noden mellom $Q_4$ og $Q_2$?`,
+        q: String.raw`Hva hadde skjedd om du fjernet $Q_5$ og tok utgangen rett fra noden mellom $Q_4$ og $Q_2$?`,
         a: String.raw`Forsterkningen er stor uten last, men utgangsmotstanden er $r_{o2}\parallel r_{o4}$, så forsterkningen faller mye med en lavohmig last. Tilbakekoblingen i en inverterende kobling er også en last.`,
       },
       {
         id: 'hvorfor-sf',
-        q: String.raw`Hvorfor sourcefølger og ikke fellessource?`,
+        q: String.raw`Hvorfor er $Q_5$ en sourcefølger og ikke en fellessource?`,
         a: String.raw`Vi trenger strøm og lav utgangsmotstand, ikke mer spenningsforsterkning. En fellessource ville hatt høy utgangsmotstand. Følgeren har nesten uendelig inngangsmotstand og isolerer trinnet foran.`,
       },
       {
         id: 'rs-verdi',
-        q: String.raw`Hvordan velger du $R_S$?`,
+        q: String.raw`Hvordan velger du $R_S$, og hva er ulempen med å gjøre den liten?`,
         a: String.raw`Etter hvor mye strøm lasten trenger. Mindre $R_S$ gir mer arbeidsstrøm, større $g_m$ og bedre utsving nedover, men mer effekttap. I Øving 12 ble 1 kΩ brukt, som med 5 V gir ca. 5 mA.`,
       },
       {
         id: 'apen-sloyfe',
-        q: String.raw`Endrer bufferen forsterkningen i åpen sløyfe?`,
+        q: String.raw`Hva gjør bufferen $Q_5$, $R_S$ med forsterkningen i åpen sløyfe, uten last og med last?`,
         a: String.raw`Uten last er den litt lavere, for følgeren har forsterkning litt under 1. Med last er den mye større enn uten buffer, for trinnet foran blir ikke belastet.`,
       },
       {
         id: 'klipp',
-        q: String.raw`Hvorfor klipper de negative halvperiodene tidligst med tung last?`,
+        q: String.raw`Med tung last $R_L$ klipper de negative halvperiodene først. Hvorfor?`,
         a: String.raw`Nedover kan ikke $Q_5$ trekke strøm. Lasten må gi strømmen gjennom $R_S$, og når $Q_5$ sperrer er $v_o=V^-R_L/(R_L+R_S)$. Oppover leverer $Q_5$ det den må, så der er grensen høyere.`,
       },
       {
         id: 'arbeidspunkt-vo',
-        q: String.raw`Hvordan ville du fått $v_o=0$?`,
+        q: String.raw`Hvordan ville du stilt inn kretsen så $v_o=0$ når inngangene er like?`,
         a: String.raw`Juster $I_0$ med potensiometeret til noden ved $Q_4$ er $V_{GS5}$ over null. Uten last gir speilet omtrent $V^+-V_{SG3}$ på noden. Det stemmer omtrent med $V_{GS5}$ når forsyningen er $\pm5$ V.`,
       },
       {
         id: 'tilbakekobling',
-        q: String.raw`Hvor i kretsen ville du koblet tilbakekoblingen?`,
+        q: String.raw`Kretsen skal brukes som opamp i en inverterende kobling. Hvor i kretsen tar du ut tilbakekoblingen, og til hvilken inngang går den?`,
         a: String.raw`Fra $v_o$, ikke fra noden mellom $Q_4$ og $Q_2$. Da er også følgerens avvik innenfor sløyfa og dempes. $v_o$ går til $v^-$ gjennom $R_2$, for utgangen er ikke-inverterende fra $v^+$.`,
       },
       {
         id: 'bedre-utgang',
-        q: String.raw`Hvordan ville du forbedret utgangstrinnet?`,
+        q: String.raw`Hvordan ville du forbedret utgangstrinnet $Q_5$, $R_S$?`,
         a: String.raw`Bytt $R_S$ med en strømkilde, eller bruk et trinn med én transistor som leverer og én som trekker strøm. Mindre $R_S$ hjelper også, men gir større tomgangsstrøm.`,
       },
       {
         id: 'maal-ro',
-        q: String.raw`Hvordan måler du utgangsmotstanden?`,
+        q: String.raw`Hvordan måler du utgangsmotstanden til kretsen?`,
         a: String.raw`Mål $V_o$ uten last, så $V_L$ med kjent last, for liten amplitude så det ikke klipper. $r_o=R_L(V_o-V_L)/V_L$. Den er liten, så $R_L$ må også være liten for å gi en målbar forskjell.`,
       },
     ],
@@ -696,6 +702,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Forklar hvordan krets A virker. Hvordan vil du måle inngangs- og utgangsmotstand? Drøft om krets A kan brukes som opamp i en krets med negativ tilbakekobling, krets B.`,
     figureText: String.raw`Krets A: to NPN-transistorer med sammenkoblede emittere til strømkilde $I_0$ ned til $V^-$. Basen på den venstre er $v^+$, basen på den høyre er $v^-$. To PNP-transistorer fra $V^+$ danner strømspeil: basene er koblet sammen, og på venstre side er basen koblet til kollektoren. Utgangen $v_C^+$ tas fra kollektorene på høyre side. Krets B: inverterende opampkobling med $R_1$ fra $v_1$ til $v^-$, $R_2$ fra utgang til $v^-$, $v^+$ i jord og utgang $v_2$.`,
+    given: String.raw`Krets A er en differensialforsterker med NPN-par, strømkilde $I_0$ og PNP-strømspeil som last. I krets B er krets A brukt som opamp i en inverterende kobling. $A$ er forsterkningen i åpen sløyfe, og $r_i$ og $r_o$ er inngangs- og utgangsmotstanden til krets A. $r_\pi$ er småsignalmotstanden fra base til emitter.`,
     short: String.raw`BJT-paret har stor $g_m$ og høy forsterkning uten last, men inngangsmotstanden er endelig og utgangsmotstanden er høy, så tilbakekoblingen demper feil bare når lasten er høy nok.`,
     outline: [
       {
@@ -758,22 +765,22 @@ export const transistorTopics: Topic[] = [
     questions: [
       {
         id: 'hvorfor-bjt',
-        q: String.raw`Hvorfor kan den bipolare forsterkeren gi større forsterkning enn MOSFET-utgaven?`,
+        q: String.raw`Hvorfor kan krets A gi større forsterkning enn samme krets med MOSFET-er?`,
         a: String.raw`Ved samme strøm er $g_m=I_C/V_T$ større enn $2I_D/V_{ov}$. Og småsignalmotstanden mellom kollektor og emitter er enda høyere enn mellom drain og source. Det siste er hovedgrunnen med aktiv last. Med motstandslast er det $g_m$ som avgjør: ca. 86 mot 17 i Øving 11.`,
       },
       {
         id: 'ri-endelig',
-        q: String.raw`Hvorfor er inngangsmotstanden endelig her, men ikke med MOSFET?`,
+        q: String.raw`Hvorfor er inngangsmotstanden i krets A endelig, når den er nesten uendelig med MOSFET-er?`,
         a: String.raw`Basen trenger strøm for å drive kollektorstrømmen, og hver inngang ser $r_\pi$. Differensielt er det $2r_\pi$. En gate er isolert og trekker ikke likestrøm.`,
       },
       {
         id: 'maal-ri',
-        q: String.raw`Hvordan måler du inngangsmotstanden?`,
+        q: String.raw`Hvordan måler du inngangsmotstanden til krets A?`,
         a: String.raw`Sett en kjent motstand $R'$ i serie, mål amplitudene før og etter, og bruk spenningsdeling. Velg $R'$ av samme størrelse som forventet $r_i$, signaljord den andre inngangen, og hold amplituden liten. Basestrømmen i $R'$ gir offset, så balanser med like stor likestrømsmotstand på den andre inngangen.`,
       },
       {
         id: 'maal-ro',
-        q: String.raw`Hvordan måler du utgangsmotstanden, og hva må du passe på?`,
+        q: String.raw`Hvordan måler du utgangsmotstanden til krets A, og hva må du passe på?`,
         a: String.raw`Mål uten last og med kjent last, og bruk $r_o=R_L(V_o-V_L)/V_L$. Lasten bør være like stor som forventet $r_o$ og kobles gjennom en kondensator, så arbeidspunktet ikke endres. Proben belaster også.`,
       },
       {
@@ -783,17 +790,17 @@ export const transistorTopics: Topic[] = [
       },
       {
         id: 'hvorfor-belaster',
-        q: String.raw`Hvorfor belaster $R_2$ utgangen?`,
+        q: String.raw`Hvorfor belaster $R_2$ i krets B utgangen på krets A?`,
         a: String.raw`Utgangen ser $R_2$ i serie med $R_1\parallel r_i$. Er $r_o$ stor, blir dette en spenningsdeler med $r_o$. $A$ blir redusert, og arbeidspunktet kan flytte seg.`,
       },
       {
         id: 'offset-sloyfe',
-        q: String.raw`Hva gjør tilbakekoblingen med offset og forvrengning?`,
+        q: String.raw`Hva gjør tilbakekoblingen i krets B med offset og forvrengning?`,
         a: String.raw`Feil som lages inne i forsterkeren, dempes med omtrent $1+T$, der $T=AR_1/(R_1+R_2)$. Feil som kommer inn på inngangen, for eksempel basestrøm i motstandene, dempes ikke på samme måte.`,
       },
       {
         id: 'utsving',
-        q: String.raw`Hvor langt ned kan utgangen gå?`,
+        q: String.raw`Hvor langt ned kan utgangen på krets A gå når inngangene ligger på 0 V?`,
         a: String.raw`Ikke lenger enn at den nedre transistoren holder seg i aktivt område. Med inngangene på 0 V er emitteren på ca. $-0{,}7$ V, og kollektoren kan gå til ca. $-0{,}5$ V. Oppover er grensen $V^+-V_{CE,sat}$.`,
       },
       {
@@ -803,7 +810,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         id: 'generell-ri-ro',
-        q: String.raw`Hvordan finner du inngangs- og utgangsmotstand ved regning, generelt?`,
+        q: String.raw`Hvordan finner du inngangs- og utgangsmotstanden til en forsterker ved regning?`,
         a: String.raw`Tegn småsignalskjemaet. $r_i$: testspenning $v_x$ på inngangen, finn $i_x$, ta forholdet. $r_o$: nullstill signalkilden, fjern lasten, sett $v_x$ på utgangen. De styrte kildene blir stående i begge tilfellene.`,
       },
     ],
@@ -816,6 +823,7 @@ export const transistorTopics: Topic[] = [
     area: 'transistor',
     prompt: String.raw`Hva er dette en modell av? Forklar hva hvert element gjør og hva det betyr for bruken.`,
     figureText: String.raw`Et totport. Til venstre er inngangen med spenningen $v_1$ over motstanden $R_i$. Til høyre er en spenningsstyrt spenningskilde $f(v_1)$ i serie med $R_o$ til utgangen $v_2$. Inngang og utgang er ellers skilt, uten kobling i modellen.`,
+    given: String.raw`Modell av en spenningsforsterker. En kilde $v_s$ med indre motstand $R_s$ kobles til inngangen, og en last $R_L$ til utgangen. I lineært område er $f(v_1)=Av_1$.`,
     short: String.raw`En modell av en spenningsforsterker: $R_i$ er inngangsmotstanden, $f(v_1)$ er den styrte kilden og $R_o$ er utgangsmotstanden. Sammen forteller de hvor mye av signalet som går tapt mot kilde og last.`,
     outline: [
       {
@@ -871,17 +879,17 @@ export const transistorTopics: Topic[] = [
     questions: [
       {
         id: 'ideell',
-        q: String.raw`Hva er en ideell spenningsforsterker?`,
+        q: String.raw`Hva er $R_i$ og $R_o$ i en ideell spenningsforsterker, og hvorfor?`,
         a: String.raw`$R_i=\infty$ og $R_o=0$. Da ser kilden ingen last, og lasten får hele spenningen. Forsterkeren oppfører seg likt uansett $R_s$ og $R_L$.`,
       },
       {
         id: 'ri-lav',
-        q: String.raw`Hva skjer om $R_i$ er lav?`,
+        q: String.raw`Hva skjer med signalet fra kilde til utgang om $R_i$ er lav i forhold til $R_s$?`,
         a: String.raw`Da går en del av kildespenningen tapt over $R_s$, og $v_1$ blir mindre enn $v_s$. Forsterkningen fra kilde til utgang blir mindre, selv om $A$ er den samme. Løsningen er høyere $R_i$, for eksempel med en emitterfølger foran.`,
       },
       {
         id: 'ro-hoy',
-        q: String.raw`Hva skjer om $R_o$ er høy og lasten er lav?`,
+        q: String.raw`Hva skjer med utgangsspenningen om $R_o$ er høy og lasten $R_L$ er lav?`,
         a: String.raw`Da deles spenningen mellom $R_o$ og $R_L$, og mindre kommer ut. Er $R_L=R_o$, er utgangen halvert. En buffer med lav $R_o$ på utgangen løser det.`,
       },
       {
@@ -891,12 +899,18 @@ export const transistorTopics: Topic[] = [
       },
       {
         id: 'maal-modellen',
-        q: String.raw`Hvordan ville du funnet de tre elementene ved måling?`,
-        a: String.raw`$A$: liten sinus, uten last. $R_i$: seriemotstand $R'$ på inngangen og spenningsdeling. $R_o$: utgang uten og med last. Målingene gjøres på et lineært område og med kjent kildemotstand.`,
+        q: String.raw`Hvordan ville du funnet $A$, $R_i$ og $R_o$ ved måling?`,
+        a: String.raw`$A$: legg på en liten sinus og mål ut og inn uten last, $A=V_2/V_1$.
+
+$R_i$: sett en kjent motstand $R'$ i serie med inngangen. Mål $V_s$ før og $V_i$ etter den, $R_i=R'\,V_i/(V_s-V_i)$.
+
+$R_o$: mål utgangen uten last, $V_o$, og med kjent last $R_L$, $V_L$. Da er $R_o=R_L(V_o-V_L)/V_L$.
+
+Hold signalet så lite at forsterkeren er lineær.`,
       },
       {
         id: 'kaskade',
-        q: String.raw`Hva skjer når du kobler to slike forsterkere etter hverandre?`,
+        q: String.raw`Hva blir den samlede forsterkningen når du kobler to slike forsterkere etter hverandre?`,
         a: String.raw`$R_i$ i trinn 2 er last for trinn 1. Derfor er den samlede forsterkningen $A_1A_2\frac{R_{i2}}{R_{o1}+R_{i2}}$ og mindre enn $A_1A_2$. En buffer mellom gjør tapet lite.`,
       },
       {
@@ -911,12 +925,12 @@ export const transistorTopics: Topic[] = [
       },
       {
         id: 'effekt',
-        q: String.raw`Er største effekt i lasten det samme som størst spenning?`,
+        q: String.raw`Får lasten størst effekt når den får størst spenning?`,
         a: String.raw`Nei. Størst spenning fås når $R_L\gg R_o$. Størst effekt med fast kilde fås når $R_L=R_o$, men da er halve spenningen borte. I forsterkere vil man vanligvis ha spenningstilpasning.`,
       },
       {
         id: 'enveis',
-        q: String.raw`Når stemmer ikke modellen?`,
+        q: String.raw`Modellen har ingen kobling fra utgangen tilbake til inngangen. Når stemmer ikke det?`,
         a: String.raw`Når utgangen virker tilbake på inngangen, for eksempel via kapasitans eller ved emitterfølgeren, der $r_i$ avhenger av lasten. Da må man ta med lasten når man finner $R_i$, og kilden når man finner $R_o$.`,
       },
     ],

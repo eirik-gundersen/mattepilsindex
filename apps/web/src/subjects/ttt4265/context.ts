@@ -46,6 +46,7 @@ function topicMd(t: Topic, link: Link) {
     section('Formler', formulasMd(t.formulas.filter((f) => !f.extra))),
     section('Formler som ikke trengs utenat', formulasMd(t.formulas.filter((f) => f.extra))),
     section('Fallgruver', bullets(t.pitfalls)),
+    section('Forutsetninger for spørsmålene', t.given),
     section('Oppfølgingsspørsmål', t.questions.map((q, i) => `### ${i + 1}. ${q.q}\n\n${q.a}`).join('\n\n')),
     section(
       'Pensum',

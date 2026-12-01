@@ -30,6 +30,15 @@ export const figures: Record<string, ComponentType> = {
   '21': Figure21,
 }
 
+/** Spørsmålene til tema 16 handler om kretsen inni opampen. Figuren på temaarket er bare symbolet. */
+const questionFigures: Record<string, string> = { '16': '18' }
+export const hasOwnQuestionFigure = (id: string) => id in questionFigures
+
+/** Figuren spørsmålene til et tema bygger på. */
+export function QuestionFigure({ id, label }: { id: string; label: string }) {
+  return <TopicFigure id={questionFigures[id] ?? id} label={label} />
+}
+
 export function TopicFigure({ id, label }: { id: string; label: string }) {
   const F = figures[id]
   return F ? (

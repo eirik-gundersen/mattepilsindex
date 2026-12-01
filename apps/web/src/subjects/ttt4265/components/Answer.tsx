@@ -6,9 +6,11 @@ import type { Topic } from '../data/types'
 import { setQuestionLevel, useQuestionLevels } from '../lib/levels'
 import { useReveal } from '../lib/reveal'
 import { questionKey } from '../lib/store'
+import { hasOwnQuestionFigure } from './figures'
 import { Icon } from './Icon'
 import { LevelIcon, LevelPicker } from './Level'
 import { Md } from './Md'
+import { QuestionContext } from './QuestionContext'
 
 export function Answer({ topic }: { topic: Topic }) {
   return (
@@ -104,6 +106,7 @@ export function Questions({ topic }: { topic: Topic }) {
           <Icon name="practice" />
         </Link>
       </div>
+      <QuestionContext topic={topic} figure={hasOwnQuestionFigure(topic.id)} />
       <ol className="questions">
         {topic.questions.map((q) => {
           const key = questionKey(topic.id, q.id)
