@@ -1,8 +1,46 @@
-/* Notatsidene: liste over sider til venstre og en editor (BlockNote) som ligner resten av faget. */
-.nbk { max-width: 76rem; display: grid; gap: 1.5rem; }
+/* Notatsidene: sidene til venstre, editoren (BlockNote) i midten og samlingen av alle andre notater til høyre.
+   Smalere: samlingen under. Mobil: bare på oversikten. */
+.wrap.nbk { max-width: 96rem; display: grid; gap: 1.5rem; }
 @media (min-width: 56rem) {
-  .nbk { grid-template-columns: 14rem minmax(0, 1fr); gap: 2.5rem; }
+  .nbk { grid-template-columns: 14rem minmax(0, 1fr); column-gap: 2.5rem; }
+  .nbr { grid-column: 2; }
 }
+@media (min-width: 84rem) {
+  .nbk { grid-template-columns: 13rem minmax(0, 1fr) 21rem; column-gap: 2.25rem; }
+  .nbr { grid-column: 3; grid-row: 1; position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 0 0.25rem 1rem 0; }
+}
+@media (max-width: 55.99rem) {
+  .nbk[data-open="side"] .nbr { display: none; }
+}
+
+/* Samlingen */
+.nbr { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; font-size: 0.9375rem; }
+.nbr-search .input { min-height: 2.5rem; }
+.nbr-kinds { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.nbr-kinds button { min-height: 2rem; padding: 0.125rem 0.625rem; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font-size: 0.8125rem; font-weight: 500; }
+.nbr-kinds button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.nbr-kinds button[aria-pressed="true"] .muted { color: inherit; opacity: 0.7; }
+.nbr-group { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.75rem; border-top: 1.5px solid var(--soft); }
+.nbr-group-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.5rem; align-items: baseline; }
+.nbr-kind { grid-column: 1 / -1; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.nbr-group-title { min-width: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.nbr-group-head .sn-text { min-height: 1.75rem; font-size: 0.8125rem; }
+.nbr-group ul { display: flex; flex-direction: column; gap: 0.5rem; }
+.nbr-item { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.625rem 0.75rem; border: 1.5px solid var(--line); background: var(--paper); transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background-color 0.3s; }
+.nbr-item[draggable="true"] { cursor: grab; }
+.nbr-item[draggable="true"]:hover { transform: translate(-1px, -1px); box-shadow: var(--sh); }
+.nbr-item[draggable="true"]:active { cursor: grabbing; }
+.nbr-item.is-in { background: var(--mark); }
+.nbr-body { min-width: 0; overflow-wrap: anywhere; }
+.nbr-body > * + * { margin-top: 0.375rem; }
+.nbr-body .sn-noted { cursor: inherit; }
+.nbr-body .katex-display { overflow-x: auto; overflow-y: hidden; }
+.nbr-stamp { display: inline-block; padding: 0 0.375rem; margin-right: 0.125rem; background: var(--soft); font-variant-numeric: tabular-nums; font-size: 0.8125rem; font-weight: 600; }
+.nbr-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; }
+.nbr-actions { display: inline-flex; gap: 0.75rem; }
+.nbr-foot .sn-text { min-height: 1.75rem; }
+/* Mens et notat dras: vis hvor det kan slippes. */
+html.nbr-dragging .nb .bn-editor { outline: 2px dashed var(--line); outline-offset: 0.5rem; }
 .nbk-main { min-width: 0; }
 .nbk-h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
 .nbk-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
@@ -37,16 +75,6 @@
 .nbk-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
 .nbk-card-title { font-weight: 600; }
 .nbk-card-text { flex: 1; color: var(--muted); font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.nbk-group { display: flex; flex-direction: column; gap: 0.75rem; }
-.nbk-group-title { font-weight: 600; }
-.nbk-group-title a { color: var(--ink); }
-.nbk-notes { display: flex; flex-direction: column; }
-.nbk-note { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.75rem 0; border-top: 1.5px solid var(--soft); }
-.nbk-note:first-child { border-top: 0; padding-top: 0; }
-.nbk-note.is-done { opacity: 0.65; }
-.nbk-note .sn-noted { cursor: auto; }
-.nbk-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-.nbk-note-foot .sn-text { min-height: 2rem; }
 
 /* Én side */
 .nbk-bar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; font-size: 0.9375rem; }
@@ -69,7 +97,6 @@
   .nb .bn-editor { padding-inline: 0.25rem; }
   .nb-title { font-size: 1.75rem; }
 }
-.nb-foot { display: flex; justify-content: flex-end; padding: 1.5rem var(--nb-indent) 0; }
 
 .nb .bn-container.bn-container[data-color-scheme] {
   --bn-font-family: inherit;

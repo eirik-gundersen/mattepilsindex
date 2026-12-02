@@ -197,10 +197,10 @@ export const context = defineContext({
       summary: 'Studentens egne notatsider og alle sidenotatene. Innholdet ligger bare i nettleseren.',
       render: (_, { link }) =>
         join(
-          'Studentens egne notater. De lagres bare i nettleseren, så innholdet finnes ikke her. Be studenten lime inn notatene: knappen «Kopier som markdown til en chat» på en notatside, eller «Kopier til chatbot» i sidenotatpanelet.',
+          'Studentens egne notater. De lagres bare i nettleseren, så innholdet finnes ikke her. Be studenten lime inn notatene: kopier teksten fra en notatside, eller bruk «Kopier til chatbot» i sidenotatpanelet.',
           bullets([
             'Sider: egne sider som i Notion, med overskrifter, lister, avkrysning, tabeller, bilder og formler ($…$ i teksten, eller blokken «Formel»).',
-            'Sidenotater: notater festet til tekst på temasidene og i pensum. De kan samles på en side.',
+            'Samlet: alle andre notater på ett sted, ved siden av sidene. Sidenotater (festet til tekst på temasidene og i pensum), notater under videoene (med tidspunkt, lenket som /video/<id>?t=<sekunder>) og notater fra øvingen. De kan dras inn i en side, settes inn med en knapp eller samles på en ny side.',
             `Notatene hører til samtaletemaene: ${link('alle temaene', '/')}.`,
           ]),
         ),
@@ -213,7 +213,7 @@ export const context = defineContext({
       list: () => [],
       render: (_, { link }) =>
         join(
-          'En notatside studenten har skrevet selv. Innholdet lagres bare i nettleseren og finnes ikke her. Be studenten trykke «Kopier som markdown til en chat» nederst på siden og lime det inn.',
+          'En notatside studenten har skrevet selv. Innholdet lagres bare i nettleseren og finnes ikke her. Be studenten kopiere teksten fra siden og lime den inn.',
           `Formler i notatet står som $…$. Lenker som ${link('/tema/4', '/tema/4')} går til samtaletemaene.`,
         ),
     },

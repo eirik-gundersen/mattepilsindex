@@ -133,6 +133,11 @@ export const FormulaBlock = createReactBlockSpec(
       )
     },
     toExternalHTML: ({ block }) => <p>{`$$${block.props.tex}$$`}</p>,
+    // Notater som dras inn fra samlingen (lib/pages.ts, blocksToHtml).
+    parse: (el) => {
+      const t = el.getAttribute('data-tex')
+      return el.classList.contains('nb-formula') && t != null ? { tex: t } : undefined
+    },
   },
 )
 

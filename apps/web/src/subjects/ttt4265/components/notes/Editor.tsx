@@ -5,11 +5,11 @@ import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blockno
 import { no as nb } from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
 import { SuggestionMenuController, getDefaultReactSlashMenuItems, useCreateBlockNote, type DefaultReactSuggestionItem } from '@blocknote/react'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
 import { chapters } from '../../data/pensum'
 import { topics } from '../../data/topics'
 import { splitMath } from '../../lib/noteFormat'
-import { savePage, type NotePage } from '../../lib/pages'
+import { BLOCKS_MIME, onInsert, savePage, type NotePage } from '../../lib/pages'
 import { files } from '../../lib/store'
 import { schema, type NotesEditor } from './schema'
 
@@ -51,13 +51,50 @@ export default function Editor({ page }: { page: NotePage }) {
 
   const links = useMemo(() => topicLinks(editor), [editor])
 
+  // Notater fra samlingen settes inn som hele blokker. Et tomt avsnitt byttes ut.
+  const lastBlock = useRef<string | null>(null)
+  function place(input: unknown, near?: string | null, where: 'before' | 'after' = 'after') {
+    const blocks = input as NotesEditor['document']
+    const doc = editor.document
+    const at = (near && editor.getBlock(near)) || doc[doc.length - 1]
+    if (!at || !blocks.length) return
+    const empty = at.type === 'paragraph' && Array.isArray(at.content) && at.content.length === 0
+    const inserted = empty ? editor.replaceBlocks([at], blocks).insertedBlocks : editor.insertBlocks(blocks, at, where)
+    const last = inserted[inserted.length - 1]
+    if (!last) return
+    lastBlock.current = last.id
+    try {
+      editor.setTextCursorPosition(last, 'end')
+    } catch {}
+    editor.focus()
+  }
+  // «Sett inn»: etter blokken man sist var i, eller nederst.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => onInsert((blocks) => place(blocks, lastBlock.current)), [editor])
+  // Dra og slipp: før eller etter blokken notatet slippes på, etter hvilken halvdel av den.
+  function drop(e: DragEvent) {
+    const raw = e.dataTransfer.getData(BLOCKS_MIME)
+    if (!raw) return
+    e.preventDefault()
+    e.stopPropagation()
+    document.documentElement.classList.remove('nbr-dragging')
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-node-type="blockContainer"]')
+    const box = el?.getBoundingClientRect()
+    try {
+      place(JSON.parse(raw), el?.getAttribute('data-id'), box && e.clientY < box.top + box.height / 2 ? 'before' : 'after')
+    } catch {}
+  }
+
   return (
-    <div className="nb">
+    <div className="nb" onDropCapture={drop}>
       <Title page={page} onEnter={() => editor.focus()} />
       <BlockNoteView
         editor={editor}
         theme={dark ? 'dark' : 'light'}
         slashMenu={false}
+        onSelectionChange={() => {
+          lastBlock.current = editor.getTextCursorPosition().block.id
+        }}
         onChange={() => {
           pending.current = true
           clearTimeout(timer.current)
@@ -67,7 +104,6 @@ export default function Editor({ page }: { page: NotePage }) {
         <SuggestionMenuController triggerCharacter="/" getItems={async (q) => filterSuggestionItems(slashItems(editor), q)} />
         <SuggestionMenuController triggerCharacter="@" getItems={async (q) => filterSuggestionItems(links, q).slice(0, 30)} />
       </BlockNoteView>
-      <CopyMarkdown editor={editor} title={page.title} />
     </div>
   )
 }
@@ -202,40 +238,6 @@ function fixItems(items: Item[], texs: string[]): Item[] {
     if (last < c.text.length) out.push({ ...c, text: c.text.slice(last) })
     return out
   })
-}
-
-// ── Kopiere til en chat ──
-function withoutImages(blocks: Loose[]): Loose[] {
-  return blocks.map((b) => {
-    const props = (b.props ?? {}) as { url?: string; name?: string; caption?: string }
-    if (typeof props.url === 'string' && props.url.startsWith('fil:')) {
-      const name = props.caption || props.name
-      return { type: 'paragraph', content: `[bilde${name ? `: ${name}` : ''}]`, children: withoutImages(b.children) }
-    }
-    return { ...b, children: withoutImages(b.children) }
-  })
-}
-
-function CopyMarkdown({ editor, title }: { editor: NotesEditor; title: string }) {
-  const [done, setDone] = useState(false)
-  async function copy() {
-    // Bilder i nettleseren kan ikke deles. De blir en linje med navnet, og lastes ikke under konverteringen.
-    const md = editor.blocksToMarkdownLossy(withoutImages(editor.document as unknown as Loose[]) as unknown as NotesEditor['document'])
-    const origin = location.origin
-    const text = `# ${title || 'Notater'}\n\n${md.replace(/\]\((\/[^)]*)\)/g, `](${origin}$1)`)}`
-    try {
-      await navigator.clipboard.writeText(text)
-      setDone(true)
-      setTimeout(() => setDone(false), 2000)
-    } catch {}
-  }
-  return (
-    <div className="nb-foot">
-      <button type="button" className="btn btn-sm" onClick={copy}>
-        {done ? 'Kopiert' : 'Kopier som markdown til en chat'}
-      </button>
-    </div>
-  )
 }
 
 function useDark() {

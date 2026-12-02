@@ -2,6 +2,7 @@
 import { Link, Outlet, createFileRoute, useNavigate, useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
+import { NotesRail } from '#/subjects/ttt4265/components/notes/NotesRail'
 import { createPage, deletePage, emptyOldTrash, restorePage, TRASH_DAYS, UNTITLED, usePages } from '#/subjects/ttt4265/lib/pages'
 
 export const Route = createFileRoute('/ttt4265/notater')({
@@ -78,6 +79,7 @@ function Notebook() {
       <div className="nbk-main">
         <Outlet />
       </div>
+      <NotesRail onPage={!!current} />
     </main>
   )
 }
