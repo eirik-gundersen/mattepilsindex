@@ -44,7 +44,7 @@ export const taskTypes: TaskType[] = [
     ],
     traps: [
       'Behold ledende nuller. Oppgi binær der det kreves. Sjekk om oppgaven vil ha hele konstanten eller de to delene hver for seg.',
-      'Standard RV32I bruker funct7 = 0100000 for sub. Instruksjonstabellene i k25 og k26 oppgir 0110000 for sub. Bruk den oppgitte tabellen i disse oppgavene.',
+      'Standard RV32I bruker funct7 = 0100000 for sub, men tabellene i d25 og k25 og fasiten i k26 bruker 0110000. Står det en tabell i oppgaven, bruk den.',
     ],
     occ: [
       'k26:1.1', 'd25:1.1', 'd25:1.2', 'd25:1.3',

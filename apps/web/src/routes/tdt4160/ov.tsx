@@ -276,6 +276,11 @@ function Drill({ type }: { type: DrillId }) {
             <div className="sunken">
               <Md>{task.prompt}</Md>
             </div>
+            {type === 'koding' && (
+              <p className="muted" style={{ fontSize: '0.8125rem' }}>
+                Drillen følger standard RISC-V: funct7 = 0100000 for sub og sra. Tabellene på d25, k25 og k26 har gitt 0110000 for sub, så bruk tabellen hvis eksamen har en.
+              </p>
+            )}
             <div className="fields">
               {task.inputs.map((inp) => {
                 const st = result ? (result.perInput[inp.id] ? 'ok' : 'bad') : ''

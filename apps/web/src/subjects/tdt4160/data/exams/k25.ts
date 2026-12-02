@@ -27,10 +27,10 @@ const exam: Exam = {
 | sw | 0100011 | 010 | — |
 | slt | 0110011 | 010 | 0000000 |
 | sra | 0110011 | 101 | 0100000 |
-| sub | 0110011 | 000 | 0100000 |
+| sub | 0110011 | 000 | 0110000 |
 | addi | 0010011 | 000 | — |
 
-Funct7 for sub er korrigert fra 0110000 i oppgavetabellen til 0100000 i RISC-V Reference Card. Her er de relevante instruksjonsformatene fra kortet.
+Tabellen oppgir funct7 = 0110000 for sub. Standard RISC-V (Reference Card) bruker 0100000. Bruk tabellen i oppgaven. Her er de relevante instruksjonsformatene fra kortet.
 
 | Format | [31:25] | [24:20] | [19:15] | [14:12] | [11:7] | [6:0] |
 |---|---|---|---|---|---|---|
