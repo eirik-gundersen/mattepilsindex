@@ -358,6 +358,14 @@ a.chip:visited { color: var(--ink); }
 .qa-q { display: flex; gap: 8px; align-items: flex-start; }
 .qa-q .md { flex: 1; font-weight: 600; }
 
+/* ── Flashkort ──────────────────────────────────────────── */
+.flashcard { min-height: 16rem; display: flex; flex-direction: column; gap: 14px; cursor: pointer; }
+.flashcard:focus-visible { outline: 2px dotted var(--ink); outline-offset: 2px; }
+.flash-front { font-size: 1.0625rem; font-weight: 600; }
+.flash-front .md { font-weight: inherit; }
+.flash-hint { margin-top: auto; }
+.flash-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.8125rem; }
+
 /* ── Sidefot: webring og besøksteller ───────────────────── */
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; color: #fff; font-size: 0.8125rem; text-align: center; }
 .foot a, .foot a:visited { color: #fff; }

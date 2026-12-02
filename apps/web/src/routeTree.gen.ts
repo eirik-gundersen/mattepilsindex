@@ -15,6 +15,7 @@ import { Route as TilbakemeldingerRouteImport } from './routes/tilbakemeldinger'
 import { Route as Ttk4115RouteRouteImport } from './routes/ttk4115/route'
 import { Route as Ttt4265RouteRouteImport } from './routes/ttt4265/route'
 import { Route as Tdt4160IndexRouteImport } from './routes/tdt4160/index'
+import { Route as Tdt4160FlashkortRouteImport } from './routes/tdt4160/flashkort'
 import { Route as Tdt4160FormelarkRouteImport } from './routes/tdt4160/formelark'
 import { Route as Tdt4160NotaterRouteImport } from './routes/tdt4160/notater'
 import { Route as Tdt4160OvRouteImport } from './routes/tdt4160/ov'
@@ -70,6 +71,11 @@ const Ttt4265RouteRoute = Ttt4265RouteRouteImport.update({
 const Tdt4160IndexRoute = Tdt4160IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
+const Tdt4160FlashkortRoute = Tdt4160FlashkortRouteImport.update({
+  id: '/flashkort',
+  path: '/flashkort',
   getParentRoute: () => Tdt4160RouteRoute,
 } as any)
 const Tdt4160FormelarkRoute = Tdt4160FormelarkRouteImport.update({
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/ttk4115': typeof Ttk4115RouteRouteWithChildren
   '/ttt4265': typeof Ttt4265RouteRouteWithChildren
   '/tilbakemeldinger': typeof TilbakemeldingerRoute
+  '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
@@ -240,6 +247,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/tilbakemeldinger': typeof TilbakemeldingerRoute
+  '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/ov': typeof Tdt4160OvRoute
   '/ttk4115/eksamener': typeof Ttk4115EksamenerRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/ttk4115': typeof Ttk4115RouteRouteWithChildren
   '/ttt4265': typeof Ttt4265RouteRouteWithChildren
   '/tilbakemeldinger': typeof TilbakemeldingerRoute
+  '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
   '/tdt4160/ov': typeof Tdt4160OvRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/ttk4115'
     | '/ttt4265'
     | '/tilbakemeldinger'
+    | '/tdt4160/flashkort'
     | '/tdt4160/formelark'
     | '/tdt4160/notater'
     | '/tdt4160/ov'
@@ -340,6 +350,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/tilbakemeldinger'
+    | '/tdt4160/flashkort'
     | '/tdt4160/formelark'
     | '/tdt4160/ov'
     | '/ttk4115/eksamener'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/ttk4115'
     | '/ttt4265'
     | '/tilbakemeldinger'
+    | '/tdt4160/flashkort'
     | '/tdt4160/formelark'
     | '/tdt4160/notater'
     | '/tdt4160/ov'
@@ -451,6 +463,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/tdt4160/'
       preLoaderRoute: typeof Tdt4160IndexRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
+    '/tdt4160/flashkort': {
+      id: '/tdt4160/flashkort'
+      path: '/flashkort'
+      fullPath: '/tdt4160/flashkort'
+      preLoaderRoute: typeof Tdt4160FlashkortRouteImport
       parentRoute: typeof Tdt4160RouteRoute
     }
     '/tdt4160/formelark': {
@@ -653,6 +672,7 @@ const Tdt4160NotaterRouteWithChildren = Tdt4160NotaterRoute._addFileChildren(
 )
 
 interface Tdt4160RouteRouteChildren {
+  Tdt4160FlashkortRoute: typeof Tdt4160FlashkortRoute
   Tdt4160FormelarkRoute: typeof Tdt4160FormelarkRoute
   Tdt4160NotaterRoute: typeof Tdt4160NotaterRouteWithChildren
   Tdt4160OvRoute: typeof Tdt4160OvRoute
@@ -664,6 +684,7 @@ interface Tdt4160RouteRouteChildren {
 }
 
 const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
+  Tdt4160FlashkortRoute: Tdt4160FlashkortRoute,
   Tdt4160FormelarkRoute: Tdt4160FormelarkRoute,
   Tdt4160NotaterRoute: Tdt4160NotaterRouteWithChildren,
   Tdt4160OvRoute: Tdt4160OvRoute,

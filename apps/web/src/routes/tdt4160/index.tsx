@@ -149,6 +149,12 @@ function Prioritert() {
                 </Link>
               </li>
               <li>
+                <Link to="/tdt4160/flashkort" className="icon-tile">
+                  <Icon name="cards" large />
+                  <span className="icon-name">Flashkort</span>
+                </Link>
+              </li>
+              <li>
                 <Link to="/tdt4160/eksamen" className="icon-tile">
                   <Icon name="floppy" large />
                   <span className="icon-name">Alle eksamener</span>

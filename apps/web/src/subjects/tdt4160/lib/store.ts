@@ -4,10 +4,11 @@
 //  ──────────────────────────────────────────────────────────────────────────
 //  problems/<eks>:<oppg>   ProblemState   egenvurdering av en eksamensoppgave, f.eks. problems/d25:1.1
 //  questions/<tema>.<id>   QuestionState  egenvurdering av et kontrollspørsmål
+//  cards/<id>              CardState      egenvurdering av et flashkort (formler, fallgruver, oppgavetyper)
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
 //  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
-//  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'choice', 'tasktype' og 'drill'
+//  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'card', 'choice', 'tasktype' og 'drill'
 //  visits                  number         antall besøk (teller én gang per sidelasting)
 //  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
@@ -25,11 +26,13 @@ export const levelSlug = (l: Level | undefined) => (l === undefined ? 'ny' : (['
 
 export type ProblemState = { level?: Level }
 export type QuestionState = { level?: Level }
+export type CardState = { level?: Level }
 export type TaskTypeState = { done?: boolean }
 
 /** Hendelsene. `ref` er nøkkelen til raden det gjelder. */
 export type ProblemEvent = { ref: string; level: Level | null }
 export type QuestionEvent = { ref: string; level: Level | null }
+export type CardEvent = { ref: string; level: Level | null }
 export type ChoiceEvent = { ref: string; ok: boolean }
 export type TaskTypeEvent = { ref: string; done: boolean }
 export type DrillEvent = { drill: string; ok: boolean }
@@ -46,8 +49,13 @@ export function setQuestionLevel(key: string, level: Level | undefined) {
   store.log<QuestionEvent>('question', { ref: key, level: level ?? null })
 }
 
+export function setCardLevel(id: string, level: Level | undefined) {
+  store.put<CardState>('cards', id, { level })
+  store.log<CardEvent>('card', { ref: id, level: level ?? null })
+}
+
 /** Egenvurderingene som oppslag: nøkkel → nivå. */
-export function useLevels(collection: 'problems' | 'questions'): Record<string, Level | undefined> {
+export function useLevels(collection: 'problems' | 'questions' | 'cards'): Record<string, Level | undefined> {
   const rows = store.useRows<ProblemState>(collection)
   const out: Record<string, Level | undefined> = {}
   for (const r of rows) out[r.id] = r.level

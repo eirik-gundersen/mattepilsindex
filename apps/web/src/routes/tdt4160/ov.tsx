@@ -14,6 +14,7 @@ import { topicIds, topicNames, topics } from '#/subjects/tdt4160/data/topics'
 import type { DrillId, TopicId } from '#/subjects/tdt4160/data/types'
 import { drills, seeded, type DrillTask } from '#/subjects/tdt4160/lib/drill'
 import { occurrences } from '#/subjects/tdt4160/lib/exams'
+import { pickWeighted } from '#/subjects/tdt4160/lib/pick'
 import { questionKey, store, useLevels, type DrillEvent, type Level } from '#/subjects/tdt4160/lib/store'
 
 type Modus = 'oppgaver' | 'sporsmal' | 'drill'
@@ -69,16 +70,6 @@ function Practice() {
       </div>
     </div>
   )
-}
-
-/** Plukker tilfeldig, men oftest det du ikke kan ennå. */
-function pickWeighted<T>(list: T[], level: (t: T) => Level | undefined, avoid?: T): T | undefined {
-  const pool = list.length > 1 && avoid ? list.filter((t) => t !== avoid) : list
-  const weight = (t: T) => ({ 0: 6, 1: 4, 2: 1 } as const)[level(t) ?? 0] + (level(t) === undefined ? 2 : 0)
-  const sum = pool.reduce((n, t) => n + weight(t), 0)
-  let r = Math.random() * sum
-  for (const t of pool) if ((r -= weight(t)) < 0) return t
-  return pool[0]
 }
 
 function usePracticeDeck<T extends { key: string }>(pool: T[], levels: Record<string, Level | undefined>, review = false) {

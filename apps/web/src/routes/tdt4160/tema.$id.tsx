@@ -77,9 +77,14 @@ function TopicPage({ topic }: { topic: Topic }) {
                 <QuestionItem key={q.id} topic={topic.id} q={q} n={n + 1} />
               ))}
             </div>
-            <Link to="/tdt4160/ov" search={{ modus: 'sporsmal', tema: topic.id }} className="btn">
-              Øv med kort
-            </Link>
+            <div className="row">
+              <Link to="/tdt4160/ov" search={{ modus: 'sporsmal', tema: topic.id }} className="btn">
+                Øv med kort
+              </Link>
+              <Link to="/tdt4160/flashkort" search={{ tema: topic.id }} className="btn">
+                Flashkort for temaet
+              </Link>
+            </div>
           </Win>
         </div>
 

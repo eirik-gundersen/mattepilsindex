@@ -2,6 +2,7 @@
 // src/routes/tdt4160/, med samme sti. Se src/shared/context/context.ts og AGENTS.md.
 import { defineContext, type ContextTools } from '#/shared/context/context'
 import { examPoints, exams, getExam } from './data/exams'
+import { deckCount, decks } from './data/flashcards'
 import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
 import { getTopic, topics } from './data/topics'
@@ -183,6 +184,18 @@ export const context = defineContext({
               .join('; ')}.`,
           ]),
           'Hvis studenten limer inn en drill-oppgave: regn den selv steg for steg, og sjekk svaret deres.',
+        ),
+    },
+    {
+      path: '/flashkort',
+      title: 'Flashkort',
+      summary: 'Ett kort om gangen fra kontrollspørsmålene, formlene, fallgruvene og oppgavetypene.',
+      render: (_, { link }) =>
+        join(
+          'Siden lager kort av innholdet som allerede står på de andre sidene. Foran står et spørsmål eller en oppgave, bak står svaret. Vurderingen styrer hvilke kort som kommer oftest: «kan ikke» og «usikker» trekkes oftere enn «kan».',
+          bullets(decks.map((d) => `${d.name} (${deckCount(d.id)} kort): ${d.about}`)),
+          `Kildene er ${link('temaene', '/tema')} (spørsmål, formler og fallgruver), ${link('formelarket', '/formelark')} (formlene) og ${link('forsiden', '/')} (oppgavetypene).`,
+          'Vurderingen av kontrollspørsmål deles med temasidene. Formler, fallgruver og oppgavetyper lagres på egne kort.',
         ),
     },
     {
