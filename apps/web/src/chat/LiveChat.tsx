@@ -8,6 +8,7 @@ import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { BOT_NAME } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
+import { readSharedSeed, writeSharedSeed } from './identity'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
 
 type Status = 'kobler' | 'tilkoblet' | 'frakoblet'
@@ -95,9 +96,16 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const viewingRef = useRef(viewing)
   viewingRef.current = viewing
 
-  // Hvem du er: en tilfeldig id som huskes. Navnet regnes ut fra den på serveren.
+  // Hvem du er: en tilfeldig id som huskes. Navnet regnes ut fra den på serveren. Id-en deles mellom fagene
+  // gjennom en cookie (identity.ts), så man heter det samme overalt.
   useEffect(() => {
-    if (hydrated && !seed) setSeed(newSeed())
+    if (!hydrated) return
+    const shared = readSharedSeed()
+    if (shared && shared !== seed) return setSeed(shared)
+    const mine = seed || newSeed()
+    if (!seed) setSeed(mine)
+    // Skrives hver gang, så cookien ikke går ut så lenge man er innom.
+    writeSharedSeed(mine)
   }, [hydrated, seed, setSeed])
 
   useEffect(() => {
