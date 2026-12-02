@@ -37,14 +37,27 @@
 .lc-dot.tilkoblet { background: #2fb344; box-shadow: 0 0 0 2px color-mix(in srgb, #2fb344 30%, transparent); }
 .lc-dot.kobler { background: #e0a800; }
 
-.lc-log { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0.5rem 0.75rem; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; overscroll-behavior: contain; }
+.lc-log { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0.25rem 0.75rem 0.75rem; list-style: none; display: flex; flex-direction: column; gap: 0; overscroll-behavior: contain; }
 .lc-empty { color: var(--muted); text-align: center; margin: auto 0; }
-.lc-msg { display: flex; flex-direction: column; gap: 0.0625rem; overflow-wrap: anywhere; }
-.lc-meta { display: flex; align-items: baseline; gap: 0.5rem; }
+.lc-msg { display: flex; flex: none; flex-direction: column; gap: 0.125rem; overflow-wrap: anywhere; padding-left: 0.5rem; border-left: 3px solid transparent; }
+/* En ny avsender får luft over seg; flere meldinger fra samme person ligger tett under ett navn. */
+.lc-first { margin-top: 0.75rem; }
+.lc-cont { padding-top: 0.25rem; }
+.lc-me { border-left-color: color-mix(in srgb, var(--primary, #4a90d9) 70%, var(--line, #888)); }
+/* Navnet kuttes heller enn at tid og fag brekker over flere linjer. */
+.lc-meta { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+.lc-meta .lc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-meta .lc-time, .lc-meta .lc-from, .lc-you { flex: none; white-space: nowrap; }
+.lc-you { margin-left: -0.25rem; color: var(--muted); font-size: 0.75rem; }
+.lc .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Dato når dagen skifter. */
+.lc-day { display: flex; flex: none; align-items: center; gap: 0.5rem; margin: 1rem 0 0.125rem; color: var(--muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.lc-day::before, .lc-day::after { content: ''; flex: 1; border-top: 1px solid var(--line, currentColor); opacity: 0.4; }
+.lc-day:first-child { margin-top: 0.5rem; }
+.lc-hint { color: var(--muted); font-weight: 400; }
 .lc-name, .lc-who b { color: hsl(var(--lc-hue, 200) 70% 36%); font-weight: 700; }
 .lc-time { color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
 .lc-from { margin-left: auto; padding: 0 0.3125rem; border: 1px solid var(--line); color: var(--muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; }
-.lc-me .lc-name::after { content: ' (deg)'; color: var(--muted); font-weight: 400; }
 .lc-text { white-space: pre-wrap; line-height: 1.4; }
 /* Pilsbot (pilsbot.ts). */
 .lc-bot { padding: 0.375rem 0.5rem; border-left: 3px solid #d4a017; background: color-mix(in srgb, #d4a017 10%, transparent); }
@@ -52,7 +65,7 @@
 .lc-bot .lc-name::before { content: '🍺 '; }
 
 .lc-form { padding: 0.5rem 0.75rem 0.625rem; border-top: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 0.375rem; }
-.lc-who { color: var(--muted); font-size: 0.75rem; }
+.lc-who { margin: 0; color: var(--muted); font-size: 0.75rem; }
 .lc-row { display: flex; gap: 0.375rem; }
 .lc-input { flex: 1; min-width: 0; min-height: 2.25rem; padding: 0.25rem 0.5rem; border: 1.5px solid var(--line); border-radius: 0; background: var(--bg, var(--paper)); color: var(--ink); font: inherit; font-size: 1rem; }
 .lc-send { min-height: 2.25rem; padding: 0.25rem 0.75rem; border: 1.5px solid var(--line); background: var(--primary); color: var(--on, var(--ink)); font: inherit; font-weight: 700; cursor: pointer; }

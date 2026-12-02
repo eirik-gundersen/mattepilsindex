@@ -1,11 +1,12 @@
 // Live chat til venstre på siden: alle som er inne på et fag (ett rom for alle fag), med tilfeldige navn som «Søvnig Kapybara».
-// Hver melding viser faget den ble sendt fra.
+// Meldinger fra andre fag merkes med fagkode.
 // Kan minimeres til en fane nederst til venstre. På brede skjermer flytter den innholdet til siden (chat.css).
 // Fagene tar den med i layouten sin og gir den lageret sitt: `chat-id` (hvem du er) og `ui:chat` (åpen eller lukket).
 import { useNavigate } from '@tanstack/react-router'
-import { Component, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Component, Fragment, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
+import { layoutRows } from './layout'
 import { BOT_NAME } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
 import { readSharedSeed, writeSharedSeed } from './identity'
@@ -88,6 +89,8 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const openRef = useRef(open)
   openRef.current = open
   const tab = useRef<HTMLButtonElement>(null)
+  const minimize = useRef<HTMLButtonElement>(null)
+  const moveFocus = useRef(false)
   const log = useRef<HTMLOListElement>(null)
   const panel = useRef<HTMLElement>(null)
   const stick = useRef(true)
@@ -241,7 +244,14 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   useEffect(() => {
     const el = log.current
     if (el && stick.current) el.scrollTop = el.scrollHeight
-  }, [messages, open])
+  }, [messages, open, notice])
+
+  useEffect(() => {
+    if (!moveFocus.current) return
+    moveFocus.current = false
+    const button = open ? minimize.current : tab.current
+    button?.focus()
+  }, [open])
 
   useEffect(() => {
     if (!notice) return
@@ -251,6 +261,12 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
 
   const me = seed ? nameFromSeed(seed) : ''
   const unread = open || seen === null ? 0 : messages.filter((m) => m.id > seen && m.name !== me).length
+  const connection = status === 'tilkoblet' ? `${online} på nett` : status === 'kobler' ? 'Kobler til …' : 'Frakoblet'
+
+  const toggleChat = () => {
+    moveFocus.current = true
+    setOpen(!open)
+  }
 
   const send = () => {
     const text = draft.trim()
@@ -262,9 +278,10 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
 
   if (!hydrated) return null
 
+  const unreadLabel = unread === 1 ? ', 1 ny melding' : unread > 1 ? `, ${unread} nye meldinger` : ''
   if (!open)
     return (
-      <button type="button" ref={tab} className={`lc-tab ${unread ? 'lc-unread' : ''}`} onClick={() => setOpen(true)} aria-label={`Åpne ${title.toLowerCase()}${unread ? `, ${unread} nye meldinger` : ''}`}>
+      <button type="button" ref={tab} className={`lc-tab ${unread ? 'lc-unread' : ''}`} onClick={toggleChat} aria-label={`Åpne ${title.toLowerCase()}, ${connection}${unreadLabel}`}>
         <span className={`lc-dot ${status}`} aria-hidden="true" />
         {title}
         {online > 0 && <span className="lc-online">{online} på nett</span>}
@@ -277,8 +294,8 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
       <div className="lc-head">
         <span className={`lc-dot ${status}`} aria-hidden="true" />
         <h2 className="lc-title">{title}</h2>
-        <span className="lc-online">{status === 'tilkoblet' ? `${online} på nett` : status === 'kobler' ? 'Kobler til …' : 'Frakoblet'}</span>
-        <button type="button" className="lc-min" onClick={() => setOpen(false)} aria-label="Minimer chatten" title="Minimer">
+        <span className="lc-online">{connection}</span>
+        <button type="button" ref={minimize} className="lc-min" onClick={toggleChat} aria-label="Minimer chatten" title="Minimer">
           _
         </button>
       </div>
@@ -292,34 +309,51 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
         }}
       >
-        {!messages.length && <li className="lc-empty">Ingen meldinger ennå. Si hei, eller spør @pilsbot.</li>}
-        {messages.map((m) => (
-          <li key={m.id} className={`lc-msg ${m.name === me ? 'lc-me' : ''} ${m.name === BOT_NAME ? 'lc-bot' : ''}`}>
-            <span className="lc-meta">
-              <b className="lc-name" style={{ '--lc-hue': nameHue(m.name) } as CSSProperties}>
-                {m.name}
-              </b>
-              <time className="lc-time" dateTime={new Date(m.at).toISOString()}>
-                {time(m.at)}
-              </time>
-              {m.from && (
-                <span className="lc-from" title={`Sendt fra ${m.from.toUpperCase()}`}>
-                  {m.from.toUpperCase()}
+        {!messages.length && <li className="lc-empty">{status === 'tilkoblet' ? 'Ingen meldinger ennå. Si hei!' : connection}</li>}
+        {layoutRows(messages).map(({ message: m, head, day }) => (
+          <Fragment key={m.id}>
+            {day && (
+              <li className="lc-day" role="separator">
+                <span>{day}</span>
+              </li>
+            )}
+            <li
+              className={`lc-msg ${head ? 'lc-first' : 'lc-cont'}${m.name === me ? ' lc-me' : ''}${m.name === BOT_NAME ? ' lc-bot' : ''}`}
+              title={head ? undefined : time(m.at)}
+            >
+              {head ? (
+                <span className="lc-meta">
+                  <b className="lc-name" title={m.name} style={{ '--lc-hue': nameHue(m.name) } as CSSProperties}>
+                    {m.name}
+                  </b>
+                  {m.name === me && <span className="lc-you">(deg)</span>}
+                  <time className="lc-time" dateTime={new Date(m.at).toISOString()}>
+                    {time(m.at)}
+                  </time>
+                  {m.from && m.from !== store.code && (
+                    <span className="lc-from" title={`Sendt fra ${m.from.toUpperCase()}`}>
+                      {m.from.toUpperCase()}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span className="sr-only">
+                  {m.name}, {time(m.at)}:
                 </span>
               )}
-            </span>
-            {m.snap ? (
-              <button type="button" className="lc-snap" onClick={() => view(m)}>
-                <span className="lc-snap-icon" aria-hidden="true">
-                  📄
-                </span>
-                <span className="lc-snap-title">{m.snap.title}</span>
-                <span className="lc-snap-open">Åpne</span>
-              </button>
-            ) : (
-              <span className="lc-text">{m.text}</span>
-            )}
-          </li>
+              {m.snap ? (
+                <button type="button" className="lc-snap" onClick={() => view(m)}>
+                  <span className="lc-snap-icon" aria-hidden="true">
+                    📄
+                  </span>
+                  <span className="lc-snap-title">{m.snap.title}</span>
+                  <span className="lc-snap-open">Åpne</span>
+                </button>
+              ) : (
+                <span className="lc-text">{m.text}</span>
+              )}
+            </li>
+          </Fragment>
         ))}
       </ol>
       <form
@@ -329,16 +363,19 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           send()
         }}
       >
-        <label className="lc-who" htmlFor="lc-input">
+        <p className="lc-who" id="lc-who">
           Du er <b style={{ '--lc-hue': nameHue(me) } as CSSProperties}>{me}</b>
-        </label>
+          <span className="lc-hint"> · spør @pilsbot</span>
+        </p>
         <div className="lc-row">
           <input
             id="lc-input"
             className="lc-input"
+            aria-label="Melding"
+            aria-describedby="lc-who"
             value={draft}
             maxLength={MAX_LENGTH}
-            placeholder={status === 'tilkoblet' ? 'Skriv en melding, @pilsbot svarer …' : 'Venter på tilkobling …'}
+            placeholder={status === 'tilkoblet' ? 'Skriv en melding …' : 'Venter på tilkobling …'}
             autoComplete="off"
             onChange={(e) => setDraft(e.target.value)}
           />
