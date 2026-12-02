@@ -7,7 +7,8 @@
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'choice', 'tasktype' og 'drill'
 //  visits                  number         antall besøk (teller én gang per sidelasting)
-//  ui:*                    visningsvalg, synkes ikke
+//  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
+//  ui:*                    visningsvalg, synkes ikke (ui:chat: chatten åpen eller minimert)
 import { createStore } from '#/shared/state/store'
 
 export const store = createStore('tdt4160')

@@ -6,11 +6,13 @@
 //  2. mattepils.no/ttk4115/… → 301 til ttk4115.mattepils.no/…
 //  3. Filer på rot av et fag (ttk4115.mattepils.no/llms.txt) hentes fra public/ttk4115/.
 //  4. Chatboter får markdown for siden de ber om (src/shared/context). Det samme får alle som legger .md bak adressen.
+//  5. /chat på et fag er live chat (WebSocket) til fagets rom (src/chat).
 //
 // Hver tekst- og markdownhenting i 3 og 4 telles i PostHog som `markdown_fetch`.
 import { env, waitUntil } from 'cloudflare:workers'
 import { createServerEntry, createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
 import { LEGACY_HOSTS, parseHost, subjectOfPath } from './hosts'
+import { appSubjects } from './subjects'
 import { makeTools, renderFull, renderIndex, renderPage } from './shared/context/context'
 import { contexts } from './shared/context/registry'
 import { handoffPage } from './shared/handoff'
@@ -18,6 +20,7 @@ import { INGEST_PATH, POSTHOG_HOST, POSTHOG_KEY } from './shared/posthog'
 
 // Durable Objects må eksporteres fra serverinngangen.
 export { Feedback } from './feedback/store'
+export { ChatRoom } from './chat/room'
 
 const start = createStartHandler(defaultStreamHandler)
 
@@ -112,6 +115,12 @@ export default createServerEntry({
 
     // På fagets subdomene, eller /<fag> på ukjente verter (workers.dev).
     const subject = host.subject ?? (host.base ? null : pathSubject)
+
+    // 5. Live chat
+    if (subject && appSubjects.includes(subject) && request.headers.get('upgrade') === 'websocket') {
+      const path = host.subject ? url.pathname : url.pathname.slice(subject.length + 1)
+      if (path === '/chat') return env.CHAT.getByName(subject).fetch(request)
+    }
     if (subject && isRead) {
       // Stien inne i faget og adressen faget har utad.
       const path = host.subject ? url.pathname : url.pathname.slice(subject.length + 1) || '/'

@@ -1,6 +1,7 @@
 // Layout for TDT4160: skrivebordet, oppgavelinja nederst og sidefoten med webring og besøksteller.
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import { LiveChat } from '#/chat/LiveChat'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
@@ -71,6 +72,7 @@ function Layout() {
           <FeedbackButton from="TDT4160" />
         </footer>
       </div>
+      <LiveChat store={store} />
       <div className="taskbar">
         <Link to="/tdt4160" className="btn start" activeOptions={{ exact: true }} aria-label="TDT4160, til forsiden">
           <Icon name="computer" />

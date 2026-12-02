@@ -10,7 +10,8 @@
 //  pages/<id>             Page           egen notatside med blokker fra editoren (lib/pages.ts)
 //  (IndexedDB) files      bilder i notatsidene, referert som «fil:<id>» (src/shared/state/files.ts)
 //  events/<id>            hendelseslogg  (store.log): 'attempt' og 'question'
-//  ui:*                   visningsvalg og utkast, synkes ikke
+//  chat-id                string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
+//  ui:*                   visningsvalg og utkast, synkes ikke (ui:chat: chatten åpen eller minimert)
 import type { WatchProgress } from './videoWatch'
 import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'

@@ -1,0 +1,77 @@
+// Reglene for live chat: navn, grenser og meldingene mellom nettleser og server.
+// Ren kode uten Cloudflare-API-er, så nettleser, server og tester kan bruke den.
+
+export const MAX_LENGTH = 300
+/** Så mange meldinger rommet husker. Nye brukere får de siste HISTORY. */
+export const MAX_ROWS = 200
+export const HISTORY = 80
+/** Per tilkobling: maks BURST meldinger per BURST_WINDOW_MS. */
+export const BURST = 5
+export const BURST_WINDOW_MS = 15_000
+/** Per IP (i minnet): romslig, fordi mange på eduroam deler IP. */
+export const IP_LIMIT = 40
+export const IP_WINDOW_MS = 60_000
+
+export type ChatMessage = { id: number; name: string; text: string; at: number }
+
+/** Fra server til nettleser. */
+export type ServerEvent =
+  | { type: 'hello'; name: string; messages: ChatMessage[]; online: number }
+  | { type: 'msg'; message: ChatMessage }
+  | { type: 'online'; online: number }
+  | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' }
+
+/** Fra nettleser til server. */
+export type ClientEvent = { type: 'send'; text: string }
+
+const adjectives = [
+  'Søvnig', 'Forvirret', 'Sulten', 'Klønete', 'Hissig', 'Sjenert', 'Kaotisk', 'Lat', 'Gretten', 'Smørblid',
+  'Bortkommen', 'Svett', 'Overmodig', 'Panisk', 'Glemsk', 'Rastløs', 'Dramatisk', 'Sær', 'Kosete', 'Tørst',
+  'Desperat', 'Optimistisk', 'Pessimistisk', 'Stresset', 'Ustoppelig', 'Skjelvende', 'Hoppende', 'Sint', 'Lykkelig', 'Mystisk',
+  'Hemmelig', 'Koffeinfri', 'Overarbeidet', 'Nyvasket', 'Forsinket', 'Ubesluttsom', 'Høylytt', 'Tullete', 'Bustete', 'Nervøs',
+  'Selvsikker', 'Utbrent', 'Fnisete', 'Pertentlig', 'Sprø', 'Ivrig', 'Distré', 'Uthvilt', 'Ensom', 'Episk',
+] as const
+
+const animals = [
+  'Enhjørning', 'Kapybara', 'Lama', 'Pingvin', 'Elg', 'Lemen', 'Måke', 'Grevling', 'Sjiraff', 'Blekksprut',
+  'Narhval', 'Panda', 'Pinnsvin', 'Oter', 'Vaskebjørn', 'Flodhest', 'Alpakka', 'Dovendyr', 'Hamster', 'Papegøye',
+  'Krokodille', 'Skilpadde', 'Ugle', 'Rev', 'Ekorn', 'Hummer', 'Torsk', 'Laks', 'Reinsdyr', 'Isbjørn',
+  'Sel', 'Hval', 'Struts', 'Flamingo', 'Kenguru', 'Koala', 'Gorilla', 'Frosk', 'Snegle', 'Mus',
+  'Ørn', 'Bever', 'Sjøstjerne', 'Manet', 'Kamel', 'Tukan', 'Gaupe', 'Hare', 'Krabbe', 'Pelikan',
+] as const
+
+/** En tilfeldig id som nettleseren husker. Navnet regnes ut fra den, så ingen kan velge sitt eget navn. */
+export const SEED_PATTERN = /^[a-z0-9]{12,32}$/
+
+export function newSeed() {
+  const bytes = new Uint8Array(12)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => (b % 36).toString(36)).join('')
+}
+
+function hash(s: string) {
+  // FNV-1a, 32 bit.
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193)
+  return h >>> 0
+}
+
+export function nameFromSeed(seed: string) {
+  const h = hash(seed)
+  return `${adjectives[h % adjectives.length]} ${animals[Math.floor(h / adjectives.length) % animals.length]}`
+}
+
+/** Fargetone til navnet, så folk er lette å skille. */
+export const nameHue = (name: string) => hash(name) % 360
+
+/** Teksten slik den lagres, eller null hvis den ikke kan sendes. Én linje, uten kontrolltegn. */
+export function cleanText(input: unknown): string | null {
+  if (typeof input !== 'string') return null
+  // eslint-disable-next-line no-control-regex
+  const text = input.replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]+/g, ' ').replace(/\s+/g, ' ').trim()
+  if (!text || text.length > MAX_LENGTH) return null
+  return text
+}
+
+/** Tidspunktene som fortsatt teller mot en grense. */
+export const within = (times: number[], now: number, window: number) => times.filter((t) => now - t < window)

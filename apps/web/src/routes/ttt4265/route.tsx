@@ -1,5 +1,6 @@
 // Layout for TTT4265: tittel, CSS og ramme rundt alle sidene i faget.
 import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
+import { LiveChat } from '#/chat/LiveChat'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
@@ -84,6 +85,7 @@ function Layout() {
         </div>
       </footer>
       {!notebook && <SideNotes />}
+      <LiveChat store={store} />
     </>
   )
 }

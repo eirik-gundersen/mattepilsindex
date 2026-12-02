@@ -1,3 +1,5 @@
+@import "../../chat/chat.css";
+
 /* TDT4160 · retro web: vinduer fra 90-tallet, pikselfont, monospace og et skrivebord bak.
    Fargene er tokens på :root, med mørk modus («nattskift») under. Ingen Tailwind her. */
 
@@ -403,3 +405,29 @@ a.anat:visited { color: var(--ink); }
 .md td code, .md th code { white-space: nowrap; }
 .tier-badge { line-height: 1; padding-top: 1px; }
 .chip { max-width: 100%; white-space: normal; }
+
+/* ── Live chat (src/chat) som et Win98-vindu ────────────── */
+:root { --lc-bottom: 56px; --lc-bottom-mobile: 44px; --lc-w: 20rem; }
+.lc { background: var(--win); border: 0; padding: 3px; gap: 2px; font-size: 0.8125rem;
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win); }
+.lc-head { background: linear-gradient(90deg, var(--title-a), var(--title-b)); color: var(--title-fg); border: 0; padding: 2px 3px 2px 6px; min-height: 26px; }
+.lc-title { font-family: var(--pixel); font-size: 1.25rem; font-weight: 400; line-height: 1; }
+.lc-head .lc-online { color: var(--title-fg); opacity: 0.85; font-size: 0.75rem; }
+.lc-min { width: 18px; height: 16px; border: 0; background: var(--win); color: var(--ink); font: 700 10px/1 var(--font);
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo); }
+.lc-min:active { box-shadow: inset 1px 1px var(--dk), inset -1px -1px var(--hi); }
+.lc-log { background: var(--paper); margin: 2px 0; box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--lo), inset -2px -2px var(--win), inset 2px 2px var(--dk); }
+.lc-name { font-family: var(--font); }
+.lc-form { border: 0; padding: 4px 2px 2px; }
+.lc-input { border: 0; background: var(--paper); font-size: 0.875rem; min-height: 28px;
+  box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--lo), inset -2px -2px var(--win), inset 2px 2px var(--dk); }
+.lc-send { border: 0; background: var(--win); color: var(--ink); font-weight: 700; min-height: 28px; outline: 1px solid var(--dk); outline-offset: -1px;
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win); }
+.lc-send:active:not(:disabled) { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--win), inset 2px 2px var(--lo); }
+.lc-send:disabled { opacity: 1; color: var(--lo); text-shadow: 1px 1px var(--hi); }
+.lc-tab { border: 0; background: var(--win); color: var(--ink); min-height: 32px; font-weight: 700;
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win); }
+.lc-tab:hover { background: var(--win); }
+.lc-tab:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--win), inset 2px 2px var(--lo); }
+.lc-badge { border-radius: 0; background: var(--hot); font-family: var(--pixel); font-size: 1rem; line-height: 1.25rem; }
+.lc-dot { border-radius: 0; }
