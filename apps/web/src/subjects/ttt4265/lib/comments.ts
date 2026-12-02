@@ -2,6 +2,7 @@
 // uten at komponentene endres. Nå: lokalt, i samlingen «comments».
 import { useMemo } from 'react'
 import { useHydrated } from '#/shared/state/store'
+import { trackVideoNoteAdded } from './analytics'
 import { store, type Comment } from './store'
 
 export type VideoComment = Comment & { id: string }
@@ -32,6 +33,7 @@ export function useCommentCounts(): Record<string, number> {
 export function addComment(video: string, input: CommentInput) {
   const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
   store.put<Comment>('comments', id, { video, ...input, createdAt: Date.now() })
+  trackVideoNoteAdded(video, input.text, input.at !== undefined)
 }
 
 export function editComment(id: string, input: CommentInput) {

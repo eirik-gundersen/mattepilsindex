@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { useHydrated, type Row } from '#/shared/state/store'
 import { markdownPath } from '#/shared/context/context'
+import { trackNoteAdded } from './analytics'
 import type { Quote } from './quote'
 import { store, type Note, type TopicState } from './store'
 
@@ -52,6 +53,7 @@ export function addNote(draft: Draft, page: string): string | undefined {
     before: draft.before,
     createdAt: Date.now(),
   })
+  trackNoteAdded(draft.page ?? page, text, !!draft.quote)
   return id
 }
 

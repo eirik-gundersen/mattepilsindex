@@ -2,7 +2,7 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
-import { blocksText, createPage, UNTITLED, usePages, type NotePage } from '#/subjects/ttt4265/lib/pages'
+import { blocksText, newPage, UNTITLED, usePages, type NotePage } from '#/subjects/ttt4265/lib/pages'
 
 export const Route = createFileRoute('/ttt4265/notater/')({
   component: AllPages,
@@ -24,7 +24,7 @@ function AllPages() {
     <div className="stack">
       <div className="nbk-top">
         <h1 className="nbk-h1">Notater</h1>
-        <button type="button" className="btn btn-primary" onClick={() => navigate({ to: '/ttt4265/notater/$id', params: { id: createPage() } })}>
+        <button type="button" className="btn btn-primary" onClick={() => navigate({ to: '/ttt4265/notater/$id', params: { id: newPage() } })}>
           <Icon name="plus" /> Ny side
         </button>
       </div>

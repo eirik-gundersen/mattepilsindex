@@ -9,7 +9,14 @@
 //  sporsmal_vurdert  egenvurdering av et spørsmål                tema, sporsmal, niva (0–2, null = fjernet),
 //                                                                kilde ('flashcards' | 'liste')
 //  muntlig_fullfort  en muntlig runde blir lagret                tema, bredde, dybde, kommunikasjon (1–3),
-//                                                                forberedelse_s, presentasjon_s, vektet, nytt_trekk
+//                                                                forberedelse_s, presentasjon_s, vektet, nytt_trekk,
+//                                                                notat (om runden fikk et notat)
+//  notat_lagt_til    et sidenotat blir lagt til                  side ('/tema/4' osv.), type ('markering' | 'notat'),
+//                                                                sitat (om det er notert til en tekst), tegn
+//  videonotat_lagt_til  et notat til en video blir lagt til      video, modul, tidspunkt (om det har et), tegn
+//  notatside_laget   en ny notatside                             kilde ('tom' | 'samling'),
+//                                                                samling ('side' | 'video' | 'ov', null = tom)
+//  notatside_skrevet første endring i en notatside per visning   (ingen)
 import { track } from '#/shared/analytics'
 import { getVideo } from '../data/videos'
 import type { Round, Score } from './oral'
@@ -41,5 +48,22 @@ export function trackOralDone(round: Round, scores: Record<'bredde' | 'dybde' | 
     presentasjon_s: Math.round(round.talk.acc / 1000),
     vektet: round.weighted,
     nytt_trekk: round.first !== undefined,
+    notat: round.note.trim() !== '',
   })
+}
+
+export function trackNoteAdded(side: string, tekst: string, sitat: boolean) {
+  track('notat_lagt_til', { side, type: tekst ? 'notat' : 'markering', sitat, tegn: tekst.length })
+}
+
+export function trackVideoNoteAdded(video: string, tekst: string, tidspunkt: boolean) {
+  track('videonotat_lagt_til', { video, modul: moduleOf(video), tidspunkt, tegn: tekst.trim().length })
+}
+
+export function trackPageCreated(samling: 'side' | 'video' | 'ov' | null) {
+  track('notatside_laget', { kilde: samling ? 'samling' : 'tom', samling })
+}
+
+export function trackPageWritten() {
+  track('notatside_skrevet', {})
 }

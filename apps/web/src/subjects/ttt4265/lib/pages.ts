@@ -4,6 +4,7 @@
 import { useMemo } from 'react'
 import { useHydrated, type Row } from '#/shared/state/store'
 import { fileId } from '#/shared/state/files'
+import { trackPageCreated } from './analytics'
 import { splitMath } from './noteFormat'
 import type { SideNote } from './notes'
 import { files, store, type Page } from './store'
@@ -34,6 +35,12 @@ export function createPage(init: Partial<Page> = {}): string {
   const id = newId()
   store.put<Page>('pages', id, { title: '', blocks: [], ...init, createdAt: Date.now() })
   return id
+}
+
+/** En tom side, laget av brukeren. */
+export function newPage(): string {
+  trackPageCreated(null)
+  return createPage()
 }
 
 export const savePage = (id: string, patch: Partial<Page>) => store.put<Page>('pages', id, patch)

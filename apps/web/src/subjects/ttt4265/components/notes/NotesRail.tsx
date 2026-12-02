@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState, type DragEvent } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { getTopic } from '../../data/topics'
+import { trackPageCreated } from '../../lib/analytics'
 import { getVideo } from '../../data/videos'
 import { noteToHtml, quoteToHtml } from '../../lib/noteFormat'
 import { noteLabel } from '../../lib/noteLabel'
@@ -153,6 +154,7 @@ export function NotesRail({ onPage }: { onPage: boolean }) {
   const total = all.reduce((n, g) => n + g.items.length, 0)
 
   function makePage(g: Group) {
+    trackPageCreated(g.kind)
     const id = createPage({ title: g.title, blocks: section(g.title, g.href.replace('/ttt4265', '') || '/', g.items.flatMap((i) => i.inGroup)) })
     navigate({ to: '/ttt4265/notater/$id', params: { id } })
   }

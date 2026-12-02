@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEv
 import { chapters } from '../../data/pensum'
 import { topics } from '../../data/topics'
 import { splitMath } from '../../lib/noteFormat'
+import { trackPageWritten } from '../../lib/analytics'
 import { BLOCKS_MIME, onInsert, savePage, type NotePage } from '../../lib/pages'
 import { files } from '../../lib/store'
 import { schema, type NotesEditor } from './schema'
@@ -34,6 +35,7 @@ export default function Editor({ page }: { page: NotePage }) {
   // Lagre litt etter siste endring, og med en gang når man forlater siden.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const pending = useRef(false)
+  const written = useRef(false)
   const flush = () => {
     clearTimeout(timer.current)
     if (!pending.current) return
@@ -96,6 +98,10 @@ export default function Editor({ page }: { page: NotePage }) {
           lastBlock.current = editor.getTextCursorPosition().block.id
         }}
         onChange={() => {
+          if (!written.current) {
+            written.current = true
+            trackPageWritten()
+          }
           pending.current = true
           clearTimeout(timer.current)
           timer.current = setTimeout(flush, SAVE_MS)
