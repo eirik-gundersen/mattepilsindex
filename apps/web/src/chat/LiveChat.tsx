@@ -1,10 +1,13 @@
-// Live chat til venstre på siden: alle som er inne på faget, med tilfeldige navn som «Søvnig Kapybara».
+// Live chat til venstre på siden: alle som er inne på et fag (ett rom for alle fag), med tilfeldige navn som «Søvnig Kapybara».
+// Hver melding viser faget den ble sendt fra.
 // Kan minimeres til en fane nederst til venstre. På brede skjermer flytter den innholdet til siden (chat.css).
 // Fagene tar den med i layouten sin og gir den lageret sitt: `chat-id` (hvem du er) og `ui:chat` (åpen eller lukket).
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
+import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
 
 type Status = 'kobler' | 'tilkoblet' | 'frakoblet'
 
@@ -15,11 +18,15 @@ const errors: Record<Extract<ServerEvent, { type: 'error' }>['reason'], string> 
   limit: 'Rolig nå, vent litt før du sender mer.',
   invalid: 'Meldingen kunne ikke sendes.',
   duplicate: 'Du sendte akkurat det samme.',
+  'too-big': 'Notatsiden er for stor til å deles. Prøv med færre bilder.',
 }
 
 const time = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })
 
-export function LiveChat({ store, title = 'Live chat' }: { store: Store; title?: string }) {
+/** En delt notatside som er åpnet. `page` er undefined mens den hentes, og null hvis den ikke finnes lenger. */
+type Viewing = { id: number; title: string; name: string; page?: SnapshotPage | null }
+
+export function LiveChat({ store, title = 'Live chat', snapshots }: { store: Store; title?: string; snapshots?: SnapshotTools }) {
   const hydrated = useHydrated()
   const [seed, setSeed] = store.useStored<string>('chat-id', '')
   const [stored, setOpen] = store.useStored<boolean | null>('ui:chat', null)
@@ -37,6 +44,10 @@ export function LiveChat({ store, title = 'Live chat' }: { store: Store; title?:
   openRef.current = open
   const log = useRef<HTMLOListElement>(null)
   const stick = useRef(true)
+  const [viewing, setViewing] = useState<Viewing | null>(null)
+  const pages = useRef(new Map<number, SnapshotPage | null>())
+  const viewingRef = useRef(viewing)
+  viewingRef.current = viewing
 
   // Hvem du er: en tilfeldig id som huskes. Navnet regnes ut fra den på serveren.
   useEffect(() => {
@@ -98,7 +109,10 @@ export function LiveChat({ store, title = 'Live chat' }: { store: Store; title?:
           setMessages((m) => [...m.slice(-199), ev.message])
           if (!openRef.current) setUnread((n) => n + 1)
         } else if (ev.type === 'online') setOnline(ev.online)
-        else if (ev.type === 'error') setNotice(errors[ev.reason])
+        else if (ev.type === 'snapshot') {
+          pages.current.set(ev.id, ev.page)
+          if (viewingRef.current?.id === ev.id) setViewing({ ...viewingRef.current, page: ev.page })
+        } else if (ev.type === 'error') setNotice(errors[ev.reason])
       }
       socket.onclose = () => {
         clearInterval(ping)
@@ -119,6 +133,26 @@ export function LiveChat({ store, title = 'Live chat' }: { store: Store; title?:
   useEffect(() => {
     if (open) setUnread(0)
   }, [open])
+
+  // «Del i chatten» på en notatside.
+  useEffect(
+    () =>
+      onShareToChat((page) => {
+        setOpen(true)
+        if (ws.current?.readyState !== WebSocket.OPEN) return setNotice('Chatten er ikke tilkoblet. Prøv igjen om litt.')
+        ws.current.send(JSON.stringify({ type: 'snapshot', page }))
+        stick.current = true
+      }),
+    [setOpen],
+  )
+
+  const view = (m: ChatMessage) => {
+    if (!m.snap) return
+    const { id, title } = m.snap
+    const cached = pages.current.get(id)
+    setViewing({ id, title, name: m.name, page: cached })
+    if (cached === undefined) ws.current?.send(JSON.stringify({ type: 'get-snapshot', id }))
+  }
 
   // Hold lista nederst, med mindre brukeren har scrollet opp for å lese.
   useEffect(() => {
@@ -184,8 +218,23 @@ export function LiveChat({ store, title = 'Live chat' }: { store: Store; title?:
               <time className="lc-time" dateTime={new Date(m.at).toISOString()}>
                 {time(m.at)}
               </time>
+              {m.from && (
+                <span className="lc-from" title={`Sendt fra ${m.from.toUpperCase()}`}>
+                  {m.from.toUpperCase()}
+                </span>
+              )}
             </span>
-            <span className="lc-text">{m.text}</span>
+            {m.snap ? (
+              <button type="button" className="lc-snap" onClick={() => view(m)}>
+                <span className="lc-snap-icon" aria-hidden="true">
+                  📄
+                </span>
+                <span className="lc-snap-title">{m.snap.title}</span>
+                <span className="lc-snap-open">Åpne</span>
+              </button>
+            ) : (
+              <span className="lc-text">{m.text}</span>
+            )}
           </li>
         ))}
       </ol>
@@ -217,6 +266,66 @@ export function LiveChat({ store, title = 'Live chat' }: { store: Store; title?:
           {notice}
         </p>
       </form>
+      {viewing && <SnapshotDialog viewing={viewing} tools={snapshots} onClose={() => setViewing(null)} />}
     </aside>
+  )
+}
+
+/** Den delte notatsiden, skrivebeskyttet, med mulighet til å kopiere den inn i egne notater. */
+function SnapshotDialog({ viewing, tools, onClose }: { viewing: Viewing; tools?: SnapshotTools; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const navigate = useNavigate()
+  const [copying, setCopying] = useState(false)
+  useEffect(() => {
+    const d = ref.current
+    if (d && !d.open) d.showModal()
+  }, [])
+  const { page } = viewing
+  return (
+    <dialog ref={ref} className="lc-dialog" aria-labelledby="lc-dialog-title" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current?.close()}>
+      <div className="lc-dialog-head">
+        <h2 id="lc-dialog-title" className="lc-dialog-title">
+          {page?.title ?? viewing.title}
+        </h2>
+        <span className="lc-dialog-by">delt av {viewing.name}</span>
+        <button type="button" className="lc-min" onClick={() => ref.current?.close()} aria-label="Lukk">
+          ×
+        </button>
+      </div>
+      <div className="lc-dialog-body">
+        {page === undefined ? (
+          <p className="lc-empty">Henter notatsiden …</p>
+        ) : page === null ? (
+          <p className="lc-empty">Notatsiden er ikke lagret lenger. Chatten husker bare de siste delte sidene.</p>
+        ) : tools ? (
+          <Suspense fallback={<p className="lc-empty">Laster …</p>}>
+            <tools.Viewer page={page} />
+          </Suspense>
+        ) : (
+          <p className="lc-empty">Dette faget kan ikke vise notatsider.</p>
+        )}
+      </div>
+      {page && tools && (
+        <div className="lc-dialog-foot">
+          <button
+            type="button"
+            className="lc-send"
+            disabled={copying}
+            onClick={async () => {
+              setCopying(true)
+              try {
+                const to = await tools.copy(page)
+                ref.current?.close()
+                void navigate({ to: to as never })
+              } catch {
+                setCopying(false)
+              }
+            }}
+          >
+            {copying ? 'Kopierer …' : 'Kopier til mine notater'}
+          </button>
+        </div>
+      )}
+    </dialog>
   )
 }

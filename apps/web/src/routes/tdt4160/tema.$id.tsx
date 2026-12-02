@@ -44,6 +44,12 @@ function TopicPage({ topic }: { topic: Topic }) {
       <Win title={`T${topic.id} ${topic.title}`} icon="folder" as="h1">
         <p className="lede">{topic.short}</p>
         <Progress done={known} total={topic.questions.length} label="Kontrollspørsmål du kan" />
+        <nav className="chips" aria-label="Hopp til">
+          <a href="#notater" className="chip">Notater</a>
+          <a href="#sporsmal" className="chip">Spørsmål</a>
+          {topic.formulas.length > 0 && <a href="#formler" className="chip">Formler</a>}
+          <a href="#eksamensoppgaver" className="chip">Eksamensoppgaver</a>
+        </nav>
         {types.length > 0 && (
           <div className="chips" aria-label="Oppgavetyper i temaet">
             {types.map((t) => (
@@ -60,26 +66,26 @@ function TopicPage({ topic }: { topic: Topic }) {
 
       <div className="cols">
         <div className="stack">
-          <Win title="notater.txt" icon="notepad">
+          <Win title="Notater" icon="notepad" id="notater" className="ux-anchor">
             <div className="sunken">
               <Md>{topic.notes}</Md>
             </div>
           </Win>
-          <Win title={`Kontrollspørsmål (${topic.questions.length})`} icon="question">
+          <Win title={`Kontrollspørsmål (${topic.questions.length})`} icon="question" id="sporsmal" className="ux-anchor">
             <div className="sunken">
               {topic.questions.map((q, n) => (
                 <QuestionItem key={q.id} topic={topic.id} q={q} n={n + 1} />
               ))}
             </div>
             <Link to="/tdt4160/ov" search={{ modus: 'sporsmal', tema: topic.id }} className="btn">
-              Øv på spørsmålene som kort
+              Øv med kort
             </Link>
           </Win>
         </div>
 
         <div className="stack">
           {topic.formulas.length > 0 && (
-            <Win title="Formler" icon="notepad">
+            <Win title="Formler" icon="notepad" id="formler" className="ux-anchor">
               <div className="sunken stack" style={{ gap: 8 }}>
                 {topic.formulas.map((f) => (
                   <div key={f.name} className="formula">
@@ -90,7 +96,7 @@ function TopicPage({ topic }: { topic: Topic }) {
               </div>
             </Win>
           )}
-          <Win title="Eksamensoppgaver" icon="floppy">
+          <Win title="Eksamensoppgaver" icon="floppy" id="eksamensoppgaver" className="ux-anchor">
             {!refs.length && <p className="muted">Ingen ennå.</p>}
             {([1, 2, 3] as const).map((r) => {
               const list = refs.filter((p) => p.exam.relevance === r)

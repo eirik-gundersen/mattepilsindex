@@ -24,7 +24,7 @@ Hvert fag i appen bruker fagkoden (små bokstaver, f.eks. `ttk4115`) og har nøy
 
 **Tilbakemeldinger.** Knappen på forsiden og i TTT4265 sender til et Durable Object (`src/feedback/`), og lista ligger på `/tilbakemeldinger`. Den er ikke lenket og ikke beskyttet, så den skal aldri vise noe om avsenderen.
 
-**Live chat.** `src/chat/` er en chat til venstre på siden for alle som er inne på et fag. Hvert fag har sitt eget rom: et Durable Object (`ChatRoom`) som `src/server.ts` sender WebSocket-forespørsler på `/chat` til. Navnene («Søvnig Kapybara») regnes ut på serveren fra en tilfeldig id i fagets lager (`chat-id`), så ingen kan velge navn selv. Rommet husker de siste 200 meldingene og bremser spam per tilkobling og per IP. IP-en skrives aldri til lageret. Et fag tar den med ved å legge `<LiveChat store={store} />` i `route.tsx` og `@import "../../chat/chat.css"` i `styles.css`, og kan style klassene `lc-*`.
+**Live chat.** `src/chat/` er en chat til venstre på siden for alle som er inne på et fag. Alle fag deler ett rom: et Durable Object (`ChatRoom`, navnet `alle`) som `src/server.ts` sender WebSocket-forespørsler på `/chat` til, med faget meldingen kommer fra. Hver melding viser fagkoden. Navnene («Søvnig Kapybara») regnes ut på serveren fra en tilfeldig id i fagets lager (`chat-id`), så ingen kan velge navn selv. Rommet husker de siste 200 meldingene og bremser spam per tilkobling og per IP. IP-en skrives aldri til lageret. Et fag tar den med ved å legge `<LiveChat store={store} />` i `route.tsx` og `@import "../../chat/chat.css"` i `styles.css`, og kan style klassene `lc-*`.
 
 **Felles kode** ligger i `src/shared/`. Lag en felles komponent først når et fag nummer to trenger den, og flytt den da fra faget der den oppsto.
 

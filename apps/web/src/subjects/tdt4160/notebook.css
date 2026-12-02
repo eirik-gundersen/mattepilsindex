@@ -1,0 +1,73 @@
+@import "../../shared/notebook/notebook.css";
+
+.win-body.nt-layout { display: grid; grid-template-columns: minmax(13rem, 15rem) minmax(0, 1fr); align-items: start; }
+.nt-sidebar { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.nt-list, .nt-trash ul, .nt-previews { list-style: none; margin: 0; }
+.nt-list { width: 100%; max-height: 40vh; overflow: auto; padding: 4px; }
+.nt-list:empty { display: none; }
+.nt-list a {
+  display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+  color: var(--ink); text-decoration: none;
+}
+.nt-list a:hover { background: color-mix(in srgb, var(--sel) 12%, var(--paper)); }
+.nt-list a[aria-current='page'] { background: var(--sel); color: var(--sel-fg); }
+.nt-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-trash { width: 100%; font-size: 0.875rem; overflow-wrap: anywhere; }
+.nt-trash ul, .nt-previews { padding: 0; }
+.nt-trash li, .nt-previews li { padding: 8px 0; border-top: 1px solid var(--lo); }
+.nt-trash li .row { margin-top: 4px; }
+.nt-main { min-width: 0; overflow-wrap: anywhere; }
+.nt-overview h2 { margin: 0 0 8px; font-size: 1.125rem; }
+.nt-overview input { margin-bottom: 8px; max-width: 100%; color: var(--ink); background: var(--paper); font: inherit; }
+.nt-previews p { margin: 4px 0 0; color: var(--muted); font-size: 0.875rem; }
+.nt-page { background: var(--paper); color: var(--ink); border: 1px solid var(--lo); }
+.nt-actions { padding: 8px; border-bottom: 1px solid var(--lo); background: var(--win); }
+
+.nb {
+  --nb-border: var(--lo);
+  --nb-hover: color-mix(in srgb, var(--ink) 8%, var(--paper));
+  --nb-input-bg: var(--paper);
+  --nb-shadow: 1px 1px 0 var(--dk);
+}
+.nb .bn-container.bn-container[data-color-scheme] {
+  --bn-font-family: var(--font);
+  --bn-border-radius: 0;
+  --bn-colors-editor-background: transparent;
+  --bn-colors-editor-text: var(--ink);
+  --bn-colors-menu-background: var(--paper);
+  --bn-colors-menu-text: var(--ink);
+  --bn-colors-tooltip-background: var(--ink);
+  --bn-colors-tooltip-text: var(--paper);
+  --bn-colors-hovered-background: var(--nb-hover);
+  --bn-colors-hovered-text: var(--ink);
+  --bn-colors-selected-background: var(--sel);
+  --bn-colors-selected-text: var(--sel-fg);
+  --bn-colors-disabled-background: var(--win);
+  --bn-colors-disabled-text: var(--muted);
+  --bn-colors-border: var(--lo);
+  --bn-colors-side-menu: var(--muted);
+}
+.nb .bn-editor a { color: var(--link); }
+.nb .bn-visual-media { max-width: 100%; height: auto; }
+.nt-page .nb-share { padding: 8px; }
+.nt-page .bn-editor { min-height: 45vh; padding-bottom: 4rem; }
+.nt-page .nb-title {
+  display: block; width: 100%; padding: 4px 54px 12px;
+  background: transparent; border: 0; color: var(--ink);
+  font: inherit; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700;
+  resize: none; field-sizing: content; overflow: hidden;
+}
+.nt-page .nb-title::placeholder { color: var(--muted); }
+html[data-skin='macos'] .nb { --nb-shadow: var(--shadow); }
+html[data-skin='macos'] .nb .bn-container.bn-container[data-color-scheme] { --bn-border-radius: 6px; }
+html[data-skin='macos'] .nt-page { border-radius: 8px; }
+html[data-skin='macos'] .nt-actions { border-radius: 7px 7px 0 0; }
+@media (max-width: 50rem) {
+  .win-body.nt-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 34rem) {
+  .nt-page .nb-title, .nt-page .bn-editor { padding-inline: 12px; }
+}
+@media (max-width: 24rem) {
+  html:root[data-skin='macos'] .taskbar .task { min-width: 0; padding-inline: 3px; }
+}

@@ -7,7 +7,7 @@
 //  videos/<id>            VideoState     sett (manuelt/auto), sist åpnet, avspilte deler (maks 200)
 //  comments/<id>          Comment        kommentar til en video, med valgfritt tidspunkt
 //  notes/<id>             Note           sidenotat, med valgfritt sitat (lib/notes.ts)
-//  pages/<id>             Page           egen notatside med blokker fra editoren (lib/pages.ts)
+//  pages/<id>             Page           egen notatside med blokker fra editoren (src/shared/notebook/pages.ts)
 //  (IndexedDB) files      bilder i notatsidene, referert som «fil:<id>» (src/shared/state/files.ts)
 //  events/<id>            hendelseslogg  (store.log): 'attempt' og 'question'
 //  chat-id                string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
@@ -55,16 +55,6 @@ export type Note = {
   before?: string
   done?: boolean
   createdAt: number
-}
-
-/** En notatside. `blocks` er dokumentet fra editoren (BlockNote), som JSON. */
-export type Page = {
-  title: string
-  icon?: string
-  blocks: unknown[]
-  createdAt: number
-  /** Lagt i papirkurven (ms). */
-  trashedAt?: number
 }
 
 /** Et gjennomført øvingsforsøk, logget med store.log('attempt', …). Skalaene er vurderingskriteriene til eksamen. */

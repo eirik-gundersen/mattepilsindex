@@ -1,13 +1,20 @@
 // Én notatside. Editoren lastes først i nettleseren, siden lagringen bare finnes der.
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { NotebookEditor } from '#/shared/notebook/client'
+import type { EditorLink } from '#/shared/notebook/Editor'
 import { useHydrated } from '#/shared/state/store'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
-import { trashPage } from '#/subjects/ttt4265/lib/pages'
-import { store, type Page } from '#/subjects/ttt4265/lib/store'
+import { chapters } from '#/subjects/ttt4265/data/pensum'
+import { topics } from '#/subjects/ttt4265/data/topics'
+import { trackPageWritten } from '#/subjects/ttt4265/lib/analytics'
+import { notebook } from '#/subjects/ttt4265/lib/pages'
 
-// Bare i nettleseren: editoren er stor, og skal ikke inn i Workeren.
-const Editor = import.meta.env.SSR ? () => null : lazy(() => import('#/subjects/ttt4265/components/notes/Editor'))
+// «@» gir lenker til temaer og pensumkapitler.
+const links: EditorLink[] = [
+  ...topics.map((t) => ({ title: `${t.id}. ${t.title}`, aliases: [t.id], group: 'Temaer', href: `/tema/${t.id}` })),
+  ...chapters.map((c) => ({ title: c.title, group: 'Pensum', href: `/pensum/${c.id}` })),
+]
 
 export const Route = createFileRoute('/ttt4265/notater/$id')({
   head: () => ({ meta: [{ title: 'Notatside · TTT4265' }] }),
@@ -17,7 +24,7 @@ export const Route = createFileRoute('/ttt4265/notater/$id')({
 function NotePageView() {
   const { id } = Route.useParams()
   const hydrated = useHydrated()
-  const page = store.useRow<Page>('pages', id)
+  const page = notebook.usePage(id)
   const navigate = useNavigate()
 
   if (!hydrated) return <p className="muted">Laster …</p>
@@ -40,7 +47,7 @@ function NotePageView() {
           type="button"
           className="sn-text"
           onClick={() => {
-            trashPage(id)
+            notebook.trashPage(id)
             navigate({ to: '/ttt4265/notater' })
           }}
         >
@@ -48,7 +55,15 @@ function NotePageView() {
         </button>
       </div>
       <Suspense fallback={<p className="muted">Laster editoren …</p>}>
-        <Editor key={id} page={page} />
+        <NotebookEditor
+          key={id}
+          page={page}
+          notebook={notebook}
+          links={links}
+          onFirstWrite={trackPageWritten}
+          onInsertDrop={() => document.documentElement.classList.remove('nbr-dragging')}
+          shareClassName="btn btn-sm"
+        />
       </Suspense>
     </article>
   )

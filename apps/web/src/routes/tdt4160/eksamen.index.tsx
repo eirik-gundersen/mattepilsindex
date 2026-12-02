@@ -19,8 +19,7 @@ function Exams() {
   const groups = ([1, 2, 3] as Relevance[]).map((r) => ({ r, list: exams.filter((e) => e.relevance === r) })).filter((g) => g.list.length)
 
   return (
-    <Win title="C:\EKSAMEN" icon="floppy" as="h1" status={[`${exams.length} eksamener`, `${exams.reduce((n, e) => n + e.sections.reduce((m, s) => m + s.problems.length, 0), 0)} oppgaver`]}>
-      {!exams.length && <p className="empty">Eksamenene lastes inn …</p>}
+    <Win title="Eksamener" icon="floppy" as="h1" status={[`${exams.length} eksamener`, `${exams.reduce((n, e) => n + e.sections.reduce((m, s) => m + s.problems.length, 0), 0)} oppgaver`]}>
       {groups.map(({ r, list }) => (
         <div key={r} className="stack" style={{ gap: 6 }}>
           <div>

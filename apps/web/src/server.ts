@@ -6,7 +6,7 @@
 //  2. mattepils.no/ttk4115/… → 301 til ttk4115.mattepils.no/…
 //  3. Filer på rot av et fag (ttk4115.mattepils.no/llms.txt) hentes fra public/ttk4115/.
 //  4. Chatboter får markdown for siden de ber om (src/shared/context). Det samme får alle som legger .md bak adressen.
-//  5. /chat på et fag er live chat (WebSocket) til fagets rom (src/chat).
+//  5. /chat på et fag er live chat (WebSocket). Alle fag deler ett rom; serveren sier hvilket fag meldingene kommer fra (src/chat).
 //
 // Hver tekst- og markdownhenting i 3 og 4 telles i PostHog som `markdown_fetch`.
 import { env, waitUntil } from 'cloudflare:workers'
@@ -119,7 +119,12 @@ export default createServerEntry({
     // 5. Live chat
     if (subject && appSubjects.includes(subject) && request.headers.get('upgrade') === 'websocket') {
       const path = host.subject ? url.pathname : url.pathname.slice(subject.length + 1)
-      if (path === '/chat') return env.CHAT.getByName(subject).fetch(request)
+      if (path === '/chat') {
+        // Faget settes her, ikke av nettleseren, så ingen kan skrive «fra» et annet fag.
+        const to = new URL(request.url)
+        to.searchParams.set('fra', subject)
+        return env.CHAT.getByName('alle').fetch(new Request(to, request))
+      }
     }
     if (subject && isRead) {
       // Stien inne i faget og adressen faget har utad.

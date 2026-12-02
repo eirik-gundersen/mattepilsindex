@@ -1,4 +1,7 @@
 @import "../../chat/chat.css";
+@import "./ux.css";
+@import "./macos.css";
+@import "./notebook.css";
 
 /* TDT4160 · retro web: vinduer fra 90-tallet, pikselfont, monospace og et skrivebord bak.
    Fargene er tokens på :root, med mørk modus («nattskift») under. Ingen Tailwind her. */
@@ -431,3 +434,30 @@ a.anat:visited { color: var(--ink); }
 .lc-tab:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--win), inset 2px 2px var(--lo); }
 .lc-badge { border-radius: 0; background: var(--hot); font-family: var(--pixel); font-size: 1rem; line-height: 1.25rem; }
 .lc-dot { border-radius: 0; }
+
+/* ── Utseende-velger og menylinje ───────────────────────── */
+.menubar { display: none; }
+.skin-select { min-height: 24px; padding: 1px 4px; font-size: 0.75rem; }
+/* Mobil: små etiketter under ikonene i oppgavelinja, så man ser hva knappene er. */
+@media (max-width: 43.99rem) {
+  .taskbar { height: 52px; }
+  .taskbar .task { flex-direction: column; gap: 1px; height: 44px; padding: 2px 6px; min-width: 3.25rem; }
+  .taskbar .task .task-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 0.625rem; line-height: 1; }
+  .taskbar .task:active, .taskbar .task[aria-current='page'] { padding: 3px 5px 1px 7px; }
+  .taskbar .start { height: 44px; }
+  .desk { padding-bottom: 96px; }
+  :root { --lc-bottom: 64px; --lc-bottom-mobile: 52px; }
+  .skin-select { max-width: 5.5rem; }
+}
+.select { max-width: 100%; }
+/* Delt notatside i chatten (Windows 98). */
+.lc-snap { border: 0; background: var(--win); box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win); }
+.lc-snap:hover { background: var(--win); }
+.lc-snap:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--win), inset 2px 2px var(--lo); }
+.lc-dialog { border: 0; padding: 3px; background: var(--win); box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win), 4px 4px 0 rgb(0 0 0 / 0.35); }
+.lc-dialog-head { border: 0; padding: 2px 3px 2px 6px; background: linear-gradient(90deg, var(--title-a), var(--title-b)); color: var(--title-fg); }
+.lc-dialog-title { font-family: var(--pixel); font-size: 1.25rem; font-weight: 400; }
+.lc-dialog-by { color: var(--title-fg); opacity: 0.85; }
+.lc-dialog-body { margin: 3px 0; background: var(--paper); box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--lo), inset -2px -2px var(--win), inset 2px 2px var(--dk); }
+.lc-dialog-foot { border: 0; padding: 4px 2px 2px; }
+.lc-from { border-color: var(--lo); background: var(--paper); }

@@ -5,13 +5,18 @@
 //  problems/<eks>:<oppg>   ProblemState   egenvurdering av en eksamensoppgave, f.eks. problems/d25:1.1
 //  questions/<tema>.<id>   QuestionState  egenvurdering av et kontrollspørsmål
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
+//  pages/<id>             Page           egne notatsider med BlockNote-blokker
+//  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
 //  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'choice', 'tasktype' og 'drill'
 //  visits                  number         antall besøk (teller én gang per sidelasting)
 //  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: chatten åpen eller minimert)
+//  ui:eksamen-filter       'alle' | 'nei' | 'usikker' | 'ny' for eksamenssiden
+import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
 
 export const store = createStore('tdt4160')
+export const files = createFileStore('tdt4160')
 
 /** 0 = kan ikke, 1 = usikker, 2 = kan. Mangler = ikke vurdert. */
 export type Level = 0 | 1 | 2

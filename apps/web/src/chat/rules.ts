@@ -1,5 +1,6 @@
 // Reglene for live chat: navn, grenser og meldingene mellom nettleser og server.
 // Ren kode uten Cloudflare-API-er, så nettleser, server og tester kan bruke den.
+import { MAX_SNAPSHOT_BYTES, type SnapshotPage } from './snapshot'
 
 export const MAX_LENGTH = 300
 /** Så mange meldinger rommet husker. Nye brukere får de siste HISTORY. */
@@ -11,18 +12,58 @@ export const BURST_WINDOW_MS = 15_000
 /** Per IP (i minnet): romslig, fordi mange på eduroam deler IP. */
 export const IP_LIMIT = 40
 export const IP_WINDOW_MS = 60_000
+/** Snapshots av notatsider: færre, fordi de er store. Rommet husker de siste MAX_SNAPSHOTS. */
+export const SNAP_LIMIT = 3
+export const SNAP_WINDOW_MS = 10 * 60_000
+export const MAX_SNAPSHOTS = 50
+export const MAX_TITLE = 120
 
-export type ChatMessage = { id: number; name: string; text: string; at: number }
+/**
+ * En melding. `from` er fagkoden meldingen ble sendt fra (alle fag deler ett rom). `snap` betyr at meldingen er en delt
+ * notatside; selve siden hentes med get-snapshot.
+ */
+export type ChatMessage = { id: number; name: string; text: string; at: number; from?: string; snap?: { id: number; title: string } }
+
+/** Fagkoder, som i src/subjects.ts. */
+export const SUBJECT_PATTERN = /^[a-z]{2,4}\d{4}$/
 
 /** Fra server til nettleser. */
 export type ServerEvent =
   | { type: 'hello'; name: string; messages: ChatMessage[]; online: number }
   | { type: 'msg'; message: ChatMessage }
   | { type: 'online'; online: number }
-  | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' }
+  | { type: 'snapshot'; id: number; page: SnapshotPage | null }
+  | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' | 'too-big' }
 
 /** Fra nettleser til server. */
-export type ClientEvent = { type: 'send'; text: string }
+export type ClientEvent = { type: 'send'; text: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number }
+
+/** Største WebSocket-melding serveren tar imot. */
+export const MAX_FRAME = MAX_SNAPSHOT_BYTES + 2_000
+
+const SAFE_URL = /^(https?:|mailto:|data:image\/(png|jpeg|webp|gif);base64,)/i
+
+/**
+ * Sjekker og vasker en snapshot før den lagres eller vises: tittel som ren tekst, blokker som en liste, og bare trygge
+ * adresser i href/url (ingen javascript: eller fil:). null hvis den er ugyldig eller for stor.
+ */
+export function cleanSnapshot(input: unknown): SnapshotPage | null {
+  if (!input || typeof input !== 'object') return null
+  const { title, icon, blocks } = input as Record<string, unknown>
+  if (!Array.isArray(blocks) || !blocks.length) return null
+  const clean = (v: unknown, key?: string): unknown => {
+    if (typeof v === 'string') return (key === 'href' || key === 'url') && v && !SAFE_URL.test(v) ? '' : v
+    if (Array.isArray(v)) return v.map((x) => clean(x))
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x, k)]))
+    return v
+  }
+  const page: SnapshotPage = {
+    title: (cleanText(title) ?? 'Uten tittel').slice(0, MAX_TITLE),
+    ...(typeof icon === 'string' && icon.length <= 16 && { icon }),
+    blocks: clean(blocks) as unknown[],
+  }
+  return JSON.stringify(page).length <= MAX_SNAPSHOT_BYTES ? page : null
+}
 
 const adjectives = [
   'Søvnig', 'Forvirret', 'Sulten', 'Klønete', 'Hissig', 'Sjenert', 'Kaotisk', 'Lat', 'Gretten', 'Smørblid',

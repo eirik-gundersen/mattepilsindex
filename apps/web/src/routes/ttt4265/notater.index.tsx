@@ -2,7 +2,8 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
-import { blocksText, newPage, UNTITLED, usePages, type NotePage } from '#/subjects/ttt4265/lib/pages'
+import { blocksText, UNTITLED, type Block, type NotePage } from '#/shared/notebook/pages'
+import { notebook } from '#/subjects/ttt4265/lib/pages'
 
 export const Route = createFileRoute('/ttt4265/notater/')({
   component: AllPages,
@@ -12,11 +13,11 @@ const when = (ms: number) => new Date(ms).toLocaleDateString('nb-NO', { day: 'nu
 const norm = (s: string) => s.toLocaleLowerCase('nb')
 
 function AllPages() {
-  const { pages } = usePages()
+  const { pages } = notebook.usePages()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
 
-  const texts = useMemo(() => new Map(pages.map((p) => [p.id, blocksText(p.blocks as never)])), [pages])
+  const texts = useMemo(() => new Map(pages.map((p) => [p.id, blocksText(p.blocks as Block[])])), [pages])
   const words = norm(q).split(/\s+/).filter(Boolean)
   const shown = pages.filter((p) => words.every((w) => norm(`${p.title}\n${texts.get(p.id)}`).includes(w)))
 
@@ -24,7 +25,7 @@ function AllPages() {
     <div className="stack">
       <div className="nbk-top">
         <h1 className="nbk-h1">Notater</h1>
-        <button type="button" className="btn btn-primary" onClick={() => navigate({ to: '/ttt4265/notater/$id', params: { id: newPage() } })}>
+        <button type="button" className="btn btn-primary" onClick={() => navigate({ to: '/ttt4265/notater/$id', params: { id: notebook.newPage() } })}>
           <Icon name="plus" /> Ny side
         </button>
       </div>

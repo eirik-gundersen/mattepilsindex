@@ -1,7 +1,9 @@
-// Layout for TDT4160: skrivebordet, oppgavelinja nederst og sidefoten med webring og besøksteller.
+// Layout for TDT4160: skrivebordet, oppgavelinja nederst (docken i macOS), menylinja øverst (bare macOS)
+// og sidefoten med webring og besøksteller.
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { LiveChat } from '#/chat/LiveChat'
+import { notebookSnapshots } from '#/shared/notebook/client'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
@@ -10,9 +12,13 @@ import { SwitchSubject } from '#/shared/components/SwitchSubject'
 import { useHydrated } from '#/shared/state/store'
 import { Icon, type IconName } from '#/subjects/tdt4160/components/Icon'
 import { Counter, Win } from '#/subjects/tdt4160/components/ui'
+import { skinBootScript, skins, useSkin, type Skin } from '#/subjects/tdt4160/lib/skin'
 import { countVisit, store } from '#/subjects/tdt4160/lib/store'
+import { notebook as notes } from '#/subjects/tdt4160/lib/pages'
 import appCss from '#/subjects/tdt4160/styles.css?url'
 import katexCss from 'katex/dist/katex.min.css?url'
+
+const snapshots = notebookSnapshots(notes, '/tdt4160/notater')
 
 export const Route = createFileRoute('/tdt4160')({
   head: () => ({
@@ -29,22 +35,25 @@ export const Route = createFileRoute('/tdt4160')({
       { rel: 'stylesheet', href: katexCss },
       { rel: 'stylesheet', href: appCss },
     ],
+    scripts: [{ children: skinBootScript }],
   }),
   component: Layout,
   notFoundComponent: NotFound,
 })
 
-const tasks: { to: '/tdt4160' | '/tdt4160/tema' | '/tdt4160/eksamen' | '/tdt4160/ov' | '/tdt4160/formelark'; label: string; icon: IconName; exact?: boolean }[] = [
+const tasks: { to: '/tdt4160' | '/tdt4160/tema' | '/tdt4160/eksamen' | '/tdt4160/ov' | '/tdt4160/formelark' | '/tdt4160/notater'; label: string; icon: IconName; exact?: boolean }[] = [
   { to: '/tdt4160', label: 'Prioritert', icon: 'star', exact: true },
   { to: '/tdt4160/eksamen', label: 'Eksamener', icon: 'floppy' },
   { to: '/tdt4160/tema', label: 'Temaer', icon: 'folder' },
   { to: '/tdt4160/ov', label: 'Øv', icon: 'joystick' },
   { to: '/tdt4160/formelark', label: 'Formelark', icon: 'notepad' },
+  { to: '/tdt4160/notater', label: 'Notater', icon: 'pencil' },
 ]
 
 function Layout() {
   const hydrated = useHydrated()
   const [visits] = store.useStored<number>('visits', 0)
+  const [skin, setSkin] = useSkin()
   useEffect(countVisit, [])
 
   return (
@@ -54,6 +63,17 @@ function Layout() {
         Til innholdet
       </a>
       <StorageWarning store={store} />
+      <header className="menubar">
+        <Link to="/tdt4160" className="mb-app">
+          TDT4160
+        </Link>
+        <span className="mb-sub">Datamaskiner</span>
+        <span className="mb-right">
+          <SkinSelect skin={skin} onChange={setSkin} />
+          <AskChatbot className="mb-btn" />
+          <Clock />
+        </span>
+      </header>
       <div id="innhold" className="desk">
         <Outlet />
         <footer className="foot">
@@ -72,7 +92,7 @@ function Layout() {
           <FeedbackButton from="TDT4160" />
         </footer>
       </div>
-      <LiveChat store={store} />
+      <LiveChat store={store} snapshots={snapshots} />
       <div className="taskbar">
         <Link to="/tdt4160" className="btn start" activeOptions={{ exact: true }} aria-label="TDT4160, til forsiden">
           <Icon name="computer" />
@@ -87,11 +107,26 @@ function Layout() {
           ))}
         </nav>
         <div className="tray">
+          <SkinSelect skin={skin} onChange={setSkin} />
           <AskChatbot className="btn btn-sm" />
           <Clock />
         </div>
       </div>
     </>
+  )
+}
+
+/** Bytter utseende. Ligger i oppgavelinja (Windows 98) og i menylinja (macOS). */
+function SkinSelect({ skin, onChange }: { skin: Skin; onChange: (s: Skin) => void }) {
+  const hydrated = useHydrated()
+  return (
+    <select className="select skin-select" aria-label="Utseende" value={hydrated ? skin : 'win98'} onChange={(e) => onChange(e.target.value as Skin)}>
+      {skins.map((s) => (
+        <option key={s.id} value={s.id}>
+          {s.name}
+        </option>
+      ))}
+    </select>
   )
 }
 

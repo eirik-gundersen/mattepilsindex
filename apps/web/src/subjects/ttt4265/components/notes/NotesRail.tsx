@@ -10,19 +10,8 @@ import { noteToHtml, quoteToHtml } from '../../lib/noteFormat'
 import { noteLabel } from '../../lib/noteLabel'
 import { pathOf, showNoteOnPage, useNotes } from '../../lib/notes'
 import { criteria, criterionKeys } from '../../lib/oral'
-import {
-  attemptBlocks,
-  BLOCKS_MIME,
-  blocksText,
-  blocksToHtml,
-  commentBlocks,
-  createPage,
-  insertIntoPage,
-  section,
-  sideNoteBlocks,
-  videoHref,
-  type Block,
-} from '../../lib/pages'
+import { blocksText, blocksToHtml, type Block } from '#/shared/notebook/pages'
+import { attemptBlocks, commentBlocks, notebook, section, sideNoteBlocks, videoHref } from '../../lib/pages'
 import { store, type Attempt, type Comment } from '../../lib/store'
 import { formatTime } from '../../lib/time'
 import { Icon } from '../Icon'
@@ -155,17 +144,17 @@ export function NotesRail({ onPage }: { onPage: boolean }) {
 
   function makePage(g: Group) {
     trackPageCreated(g.kind)
-    const id = createPage({ title: g.title, blocks: section(g.title, g.href.replace('/ttt4265', '') || '/', g.items.flatMap((i) => i.inGroup)) })
+    const id = notebook.createPage({ title: g.title, blocks: section(g.title, g.href.replace('/ttt4265', '') || '/', g.items.flatMap((i) => i.inGroup)) })
     navigate({ to: '/ttt4265/notater/$id', params: { id } })
   }
   function insert(i: Item) {
-    insertIntoPage(i.blocks)
+    notebook.insertIntoPage(i.blocks)
     setDropped(i.id)
     setTimeout(() => setDropped((d) => (d === i.id ? null : d)), 1500)
   }
   function drag(e: DragEvent, i: Item) {
     // Editoren leser blokkene og setter dem inn der notatet slippes. HTML og tekst er for andre steder.
-    e.dataTransfer.setData(BLOCKS_MIME, JSON.stringify(i.blocks))
+    e.dataTransfer.setData(notebook.BLOCKS_MIME, JSON.stringify(i.blocks))
     e.dataTransfer.setData('text/html', blocksToHtml(i.blocks))
     e.dataTransfer.setData('text/plain', blocksText(i.blocks))
     e.dataTransfer.effectAllowed = 'copy'

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
-import { noteToHtml, quoteToHtml, splitMath } from './noteFormat'
+import { splitMath } from '#/shared/notebook/splitMath'
+import { noteToHtml, quoteToHtml } from './noteFormat'
 import { addNote, migrateTopicNotes, notesToPrompt, pageOf, pathOf, removeNote, type SideNote } from './notes'
 import { matchQuote } from './quote'
 import { store, type Note, type TopicState } from './store'

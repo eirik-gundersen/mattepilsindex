@@ -18,8 +18,7 @@ function Topics() {
   const pLevels = useLevels('problems')
 
   return (
-    <Win title="C:\TEMAER" icon="folder" as="h1" status={[`${topics.length} mapper`, 'Etter læringsutbyttet i emnet']}>
-      {!topics.length && <p className="empty">Temaene lastes inn …</p>}
+    <Win title="Temaer" icon="folder" as="h1">
       <ul className="files sunken" style={{ padding: 0 }}>
         {topics.map((t) => {
           const qs = t.questions.map((q) => questionKey(t.id, q.id))
@@ -44,7 +43,7 @@ function Topics() {
         })}
       </ul>
       <p className="muted" style={{ fontSize: '0.8125rem' }}>
-        Øverste linje: kontrollspørsmål du kan. Nederste: oppgaver du kan fra eksamenene med samme pensum som nå.
+        Øverst: kontrollspørsmål du kan. Nederst: eksamensoppgaver du kan fra dagens pensum.
       </p>
     </Win>
   )

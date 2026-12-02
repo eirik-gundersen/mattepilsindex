@@ -1,8 +1,9 @@
-// Ett chatterom per fag: et Durable Object med SQLite og WebSockets (hibernation, så tilkoblinger som venter koster
-// ingenting). Opprettes av migreringen i wrangler.jsonc ved deploy.
+// Ett chatterom for alle fag (navnet 'alle'). Hver melding husker faget den ble sendt fra, som src/server.ts setter.
+// Rommet er et Durable Object med SQLite og WebSockets (hibernation, så tilkoblinger som venter koster ingenting).
+// Opprettes av migreringen i wrangler.jsonc ved deploy.
 //
-// Lagrer navn, tekst og tidspunkt for de siste MAX_ROWS meldingene. IP-en brukes bare til å bremse spam: den ligger som en
-// hash i minnet og på tilkoblingen, og skrives aldri til lageret.
+// Lagrer navn, fag, tekst og tidspunkt for de siste MAX_ROWS meldingene, og de siste MAX_SNAPSHOTS delte notatsidene.
+// IP-en brukes bare til å bremse spam: den ligger som en hash i minnet og på tilkoblingen, og skrives aldri til lageret.
 import { DurableObject } from 'cloudflare:workers'
 import {
   BURST,
@@ -10,8 +11,14 @@ import {
   HISTORY,
   IP_LIMIT,
   IP_WINDOW_MS,
+  MAX_FRAME,
   MAX_ROWS,
+  MAX_SNAPSHOTS,
   SEED_PATTERN,
+  SUBJECT_PATTERN,
+  SNAP_LIMIT,
+  SNAP_WINDOW_MS,
+  cleanSnapshot,
   cleanText,
   nameFromSeed,
   within,
@@ -20,7 +27,8 @@ import {
   type ServerEvent,
 } from './rules'
 
-type Attachment = { name: string; ip: string; sent: number[]; last?: string }
+type Attachment = { name: string; ip: string; from?: string; sent: number[]; snaps?: number[]; last?: string }
+type Row = { id: number; name: string; text: string; at: number; src: string | null; snap_id: number | null; snap_title: string | null }
 
 const ipKey = (ip: string) => {
   let h = 0x811c9dc5
@@ -33,35 +41,46 @@ export class ChatRoom extends DurableObject {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
-    ctx.storage.sql.exec(
-      'CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)',
-    )
+    const { sql } = ctx.storage
+    sql.exec('CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL)')
+    // Delte notatsider (snapshots). Kolonnene kom etter at tabellen fantes, så de legges til hvis de mangler.
+    const cols = sql.exec<{ name: string }>('PRAGMA table_info(messages)').toArray().map((c) => c.name)
+    if (!cols.includes('snap_id')) sql.exec('ALTER TABLE messages ADD COLUMN snap_id INTEGER')
+    if (!cols.includes('snap_title')) sql.exec('ALTER TABLE messages ADD COLUMN snap_title TEXT')
+    if (!cols.includes('src')) sql.exec('ALTER TABLE messages ADD COLUMN src TEXT')
+    sql.exec('CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL, at INTEGER NOT NULL)')
     // Svarer på ping uten å vekke objektet.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
   }
 
   async fetch(request: Request) {
     if (request.headers.get('upgrade') !== 'websocket') return new Response('Forventet WebSocket', { status: 426 })
-    const seed = new URL(request.url).searchParams.get('id') ?? ''
+    const params = new URL(request.url).searchParams
+    const seed = params.get('id') ?? ''
+    const fra = params.get('fra') ?? ''
     if (!SEED_PATTERN.test(seed)) return new Response('Ugyldig id', { status: 400 })
 
     const { 0: client, 1: server } = new WebSocketPair()
     this.ctx.acceptWebSocket(server)
     const name = nameFromSeed(seed)
-    server.serializeAttachment({ name, ip: ipKey(request.headers.get('cf-connecting-ip') ?? 'ukjent'), sent: [] } satisfies Attachment)
+    const from = SUBJECT_PATTERN.test(fra) ? fra : undefined
+    server.serializeAttachment({ name, ip: ipKey(request.headers.get('cf-connecting-ip') ?? 'ukjent'), from, sent: [] } satisfies Attachment)
     this.send(server, { type: 'hello', name, messages: this.history(), online: this.online() })
     this.broadcast({ type: 'online', online: this.online() })
     return new Response(null, { status: 101, webSocket: client })
   }
 
   async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer) {
-    if (typeof data !== 'string' || data.length > 4000) return this.send(ws, { type: 'error', reason: 'invalid' })
+    if (typeof data !== 'string') return this.send(ws, { type: 'error', reason: 'invalid' })
+    if (data.length > MAX_FRAME) return this.send(ws, { type: 'error', reason: 'too-big' })
     let event: ClientEvent
     try {
       event = JSON.parse(data)
     } catch {
       return this.send(ws, { type: 'error', reason: 'invalid' })
     }
+    if (event?.type === 'get-snapshot') return this.getSnapshot(ws, event.id)
+    if (event?.type === 'snapshot') return this.addSnapshot(ws, event.page)
     if (event?.type !== 'send') return
     const text = cleanText(event.text)
     if (!text) return this.send(ws, { type: 'error', reason: 'invalid' })
@@ -74,11 +93,11 @@ export class ChatRoom extends DurableObject {
     if (a.last === text) return this.send(ws, { type: 'error', reason: 'duplicate' })
 
     const { sql } = this.ctx.storage
-    const id = sql.exec<{ id: number }>('INSERT INTO messages (name, text, at) VALUES (?, ?, ?) RETURNING id', a.name, text, now).one().id
+    const id = sql.exec<{ id: number }>('INSERT INTO messages (name, text, at, src) VALUES (?, ?, ?, ?) RETURNING id', a.name, text, now, a.from ?? null).one().id
     sql.exec('DELETE FROM messages WHERE id <= ?', id - MAX_ROWS)
     ws.serializeAttachment({ ...a, sent: [...sent, now], last: text } satisfies Attachment)
     this.byIp.set(a.ip, [...ip, now])
-    this.broadcast({ type: 'msg', message: { id, name: a.name, text, at: now } })
+    this.broadcast({ type: 'msg', message: { id, name: a.name, text, at: now, ...(a.from && { from: a.from }) } })
   }
 
   async webSocketClose(ws: WebSocket) {
@@ -89,12 +108,41 @@ export class ChatRoom extends DurableObject {
     this.broadcast({ type: 'online', online: this.online(ws) }, ws)
   }
 
+  private addSnapshot(ws: WebSocket, input: unknown) {
+    const page = cleanSnapshot(input)
+    if (!page) return this.send(ws, { type: 'error', reason: JSON.stringify(input ?? '').length > MAX_FRAME - 2_000 ? 'too-big' : 'invalid' })
+    const a = ws.deserializeAttachment() as Attachment
+    const now = Date.now()
+    const snaps = within(a.snaps ?? [], now, SNAP_WINDOW_MS)
+    const ip = within(this.byIp.get(a.ip) ?? [], now, IP_WINDOW_MS)
+    if (snaps.length >= SNAP_LIMIT || ip.length >= IP_LIMIT) return this.send(ws, { type: 'error', reason: 'limit' })
+
+    const { sql } = this.ctx.storage
+    const snapId = sql.exec<{ id: number }>('INSERT INTO snapshots (json, at) VALUES (?, ?) RETURNING id', JSON.stringify(page), now).one().id
+    sql.exec('DELETE FROM snapshots WHERE id <= ?', snapId - MAX_SNAPSHOTS)
+    const text = 'delte en notatside'
+    const id = sql
+      .exec<{ id: number }>('INSERT INTO messages (name, text, at, src, snap_id, snap_title) VALUES (?, ?, ?, ?, ?, ?) RETURNING id', a.name, text, now, a.from ?? null, snapId, page.title)
+      .one().id
+    sql.exec('DELETE FROM messages WHERE id <= ?', id - MAX_ROWS)
+    ws.serializeAttachment({ ...a, snaps: [...snaps, now] } satisfies Attachment)
+    this.byIp.set(a.ip, [...ip, now])
+    this.broadcast({ type: 'msg', message: { id, name: a.name, text, at: now, ...(a.from && { from: a.from }), snap: { id: snapId, title: page.title } } })
+  }
+
+  private getSnapshot(ws: WebSocket, id: unknown) {
+    if (typeof id !== 'number' || !Number.isInteger(id)) return this.send(ws, { type: 'error', reason: 'invalid' })
+    const row = this.ctx.storage.sql.exec<{ json: string }>('SELECT json FROM snapshots WHERE id = ?', id).toArray()[0]
+    this.send(ws, { type: 'snapshot', id, page: row ? JSON.parse(row.json) : null })
+  }
+
   /** De siste meldingene, eldste først. */
   private history(): ChatMessage[] {
     return this.ctx.storage.sql
-      .exec<ChatMessage>('SELECT id, name, text, at FROM messages ORDER BY id DESC LIMIT ?', HISTORY)
+      .exec<Row>('SELECT id, name, text, at, src, snap_id, snap_title FROM messages ORDER BY id DESC LIMIT ?', HISTORY)
       .toArray()
       .reverse()
+      .map((r) => ({ id: r.id, name: r.name, text: r.text, at: r.at, ...(r.src && { from: r.src }), ...(r.snap_id != null && { snap: { id: r.snap_id, title: r.snap_title ?? 'Uten tittel' } }) }))
   }
 
   /** Antall forskjellige navn som er koblet til (samme person i to faner teller én gang). */

@@ -196,5 +196,20 @@ export const context = defineContext({
           ...topics.map((t) => section(`T${t.id} ${t.title}`, t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n'))),
         ),
     },
+    {
+      path: '/notater',
+      title: 'Notater',
+      summary: 'Studentens egne notatsider med tekst, bilder og formler.',
+      render: () =>
+        'Notatsidene lagres i nettleseren. Be studenten kopiere teksten fra en side og lime den inn. Sidene kan inneholde overskrifter, lister, tabeller, bilder og formler ($…$ i teksten eller blokken «Formel»).',
+    },
+    {
+      path: '/notater/$id',
+      title: 'Notatside',
+      summary: 'Én av studentens egne notatsider. Innholdet ligger i nettleseren.',
+      list: () => [],
+      render: () =>
+        'En side studenten har skrevet selv. Be studenten kopiere teksten fra siden og lime den inn. Formler i teksten står som $…$.',
+    },
   ],
 })

@@ -6,19 +6,42 @@ import { useHydrated } from '#/shared/state/store'
 import { problemAnchor, type ProblemRef } from '../data/exams'
 import { topicNames } from '../data/topics'
 import type { Problem, Section } from '../data/types'
-import { setProblemLevel, store, type ChoiceEvent, type ProblemState } from '../lib/store'
+import { usePracticeShortcuts } from '../lib/practice-shortcuts'
+import { setProblemLevel, store, type ChoiceEvent, type Level, type ProblemState } from '../lib/store'
 import { LevelPicker } from './ui'
 
 const kindName = { svar: 'svar', forklar: 'forklar', flervalg: 'flervalg' } as const
 
-export function ProblemCard({ p, withSource, onRated }: { p: ProblemRef; withSource?: boolean; onRated?: () => void }) {
+export function ProblemCard({
+  p,
+  withSource,
+  hidden,
+  answer,
+  onNext,
+  onRated,
+}: {
+  p: ProblemRef
+  withSource?: boolean
+  hidden?: boolean
+  answer?: { open: boolean; setOpen: (open: boolean) => void }
+  onNext?: () => void
+  onRated?: () => void
+}) {
   const hydrated = useHydrated()
   const row = store.useRow<ProblemState>('problems', p.key)
-  const [open, setOpen] = useState(false)
+  const [localOpen, setLocalOpen] = useState(false)
+  const open = answer?.open ?? localOpen
+  const setOpen = answer?.setOpen ?? setLocalOpen
+  const toggleAnswer = () => setOpen(!open)
+  const rate = (level: Level | undefined) => {
+    if (level !== row?.level) setProblemLevel(p.key, level)
+    if (level !== undefined) onRated?.()
+  }
+  usePracticeShortcuts(hydrated ? onNext : undefined, toggleAnswer, rate)
   const { problem, exam } = p
 
   return (
-    <article className="sunken prob stack" id={problemAnchor(problem.id)} style={{ gap: 10 }} aria-labelledby={`h-${problemAnchor(problem.id)}`}>
+    <article className={`sunken prob stack${hidden ? ' ux-hidden' : ''}`} id={problemAnchor(problem.id)} style={{ gap: 10 }} aria-labelledby={`h-${problemAnchor(problem.id)}`}>
       <div className="prob-head">
         <h3 className="prob-num" id={`h-${problemAnchor(problem.id)}`}>
           {withSource ? `${exam.id.toUpperCase()} ${problem.id}` : problem.id}
@@ -35,7 +58,7 @@ export function ProblemCard({ p, withSource, onRated }: { p: ProblemRef; withSou
       {problem.kind === 'flervalg' && problem.choices && <Choices refKey={p.key} problem={problem} onCheck={() => setOpen(true)} />}
 
       <div className="row">
-        <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className="btn" aria-expanded={open} onClick={toggleAnswer}>
           {open ? 'Skjul fasit' : 'Vis fasit'}
         </button>
         <span style={{ flex: 1 }} />
@@ -43,10 +66,7 @@ export function ProblemCard({ p, withSource, onRated }: { p: ProblemRef; withSou
           label={`Hvor godt kan du oppgave ${problem.id}?`}
           level={hydrated ? row?.level : undefined}
           disabled={!hydrated}
-          onChange={(l) => {
-            setProblemLevel(p.key, l)
-            if (l !== undefined) onRated?.()
-          }}
+          onChange={rate}
         />
       </div>
 

@@ -1,13 +1,14 @@
 // Øv: tilfeldige eksamensoppgaver, kontrollspørsmål som kort, og drill som lager nye oppgaver.
 // Modus og utvalg ligger i adressen, så de kan lenkes til. Markdown-versjonen står i src/subjects/tdt4160/context.ts ('/ov').
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Md } from '#/shared/components/Md'
 import { useHydrated } from '#/shared/state/store'
+import { PracticeKeys } from '#/subjects/tdt4160/components/PracticeKeys'
 import { ProblemCard, SectionContext } from '#/subjects/tdt4160/components/Problem'
 import { QuestionItem } from '#/subjects/tdt4160/components/Question'
 import { Win } from '#/subjects/tdt4160/components/ui'
-import { problems, type ProblemRef } from '#/subjects/tdt4160/data/exams'
+import { problemAnchor, problems, type ProblemRef } from '#/subjects/tdt4160/data/exams'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import { topicIds, topicNames, topics } from '#/subjects/tdt4160/data/topics'
 import type { DrillId, TopicId } from '#/subjects/tdt4160/data/types'
@@ -16,7 +17,7 @@ import { occurrences } from '#/subjects/tdt4160/lib/exams'
 import { questionKey, store, useLevels, type DrillEvent, type Level } from '#/subjects/tdt4160/lib/store'
 
 type Modus = 'oppgaver' | 'sporsmal' | 'drill'
-type Search = { modus?: Modus; type?: string; tema?: TopicId }
+type Search = { modus?: Modus; type?: string; tema?: TopicId; vurdering?: 'repeter' }
 
 const drillIds = Object.keys(drills) as DrillId[]
 const isTopic = (v: unknown): v is TopicId => typeof v === 'string' && (topicIds as string[]).includes(v)
@@ -26,13 +27,15 @@ export const Route = createFileRoute('/tdt4160/ov')({
     ...((s.modus === 'sporsmal' || s.modus === 'drill' || s.modus === 'oppgaver') && { modus: s.modus }),
     ...(typeof s.type === 'string' && s.type && { type: s.type }),
     ...(isTopic(s.tema) && { tema: s.tema }),
+    ...(s.vurdering === 'repeter' && { vurdering: s.vurdering }),
   }),
   head: () => ({ meta: [{ title: 'Øv · TDT4160' }] }),
   component: Practice,
 })
 
 function Practice() {
-  const { modus = 'oppgaver', type, tema } = Route.useSearch()
+  const { modus = 'oppgaver', type, tema, vurdering } = Route.useSearch()
+  const drill = drillIds.find((id) => id === type) ?? 'koding'
   return (
     <div className="stack" style={{ gap: 0 }}>
       <h1 className="sr-only">Øv</h1>
@@ -57,11 +60,11 @@ function Practice() {
       </nav>
       <div className="tab-panel">
         {modus === 'drill' ? (
-          <Drill type={drillIds.includes(type as DrillId) ? (type as DrillId) : 'koding'} />
+          <Drill key={drill} type={drill} />
         ) : modus === 'sporsmal' ? (
           <Cards tema={tema} />
         ) : (
-          <Problems type={type} tema={tema} />
+          <Problems type={type} tema={tema} review={vurdering === 'repeter'} />
         )}
       </div>
     </div>
@@ -78,36 +81,57 @@ function pickWeighted<T>(list: T[], level: (t: T) => Level | undefined, avoid?: 
   return pool[0]
 }
 
-function Problems({ type, tema }: { type?: string; tema?: TopicId }) {
-  const navigate = Route.useNavigate()
+function usePracticeDeck<T extends { key: string }>(pool: T[], levels: Record<string, Level | undefined>, review = false) {
   const hydrated = useHydrated()
+  const [current, setCurrent] = useState<T>()
+  const [round, setRound] = useState(0)
+  const card = useRef<HTMLDivElement>(null)
+  const nextButton = useRef<HTMLButtonElement>(null)
+  const level = (item: T) => levels[item.key]
+  const eligible = review ? pool.filter((item) => level(item) === 0 || level(item) === 1) : pool
+  const next = () => {
+    setCurrent(pickWeighted(eligible, level, current))
+    setRound((r) => r + 1)
+  }
+
+  useEffect(() => {
+    if (hydrated) setCurrent(pickWeighted(eligible, level))
+    // Behold kortet ved egenvurdering. Bruk de nye nivåene ved neste trekk.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pool, hydrated, review])
+
+  useEffect(() => {
+    if (!round || !card.current) return
+    card.current.focus({ preventScroll: true })
+    card.current.scrollIntoView({ block: 'start' })
+  }, [round])
+
+  return { hydrated, current, round, next, card, nextButton, count: eligible.length, focusNext: () => nextButton.current?.focus() }
+}
+
+function Problems({ type, tema, review }: { type?: string; tema?: TopicId; review: boolean }) {
+  const navigate = Route.useNavigate()
   const levels = useLevels('problems')
   const [scope, setScope] = store.useStored<'nye' | 'alle'>('ui:ov-utvalg', 'nye')
   const tt = taskTypes.find((t) => t.id === type)
 
   const pool = useMemo(() => {
-    let list: ProblemRef[] = tt ? occurrences(tt) : problems.filter((p) => !p.problem.outOfScope)
+    let list: ProblemRef[] = tt ? occurrences(tt) : review ? problems : problems.filter((p) => !p.problem.outOfScope)
     if (tema) list = list.filter((p) => p.problem.topic === tema)
-    if (!tt && scope === 'nye') list = list.filter((p) => p.exam.relevance === 1)
+    if (!tt && !review && scope === 'nye') list = list.filter((p) => p.exam.relevance === 1)
     return list
-  }, [tt, tema, scope])
+  }, [tt, tema, scope, review])
+  const { hydrated, current, round, next, card, nextButton, count, focusNext } = usePracticeDeck(pool, levels, review)
 
-  const [current, setCurrent] = useState<ProblemRef | undefined>()
-  const next = () => setCurrent((prev) => pickWeighted(pool, (p) => levels[p.key], prev))
-  // Ny oppgave når utvalget endres (og første gang etter hydrering, så vurderingene teller).
-  useEffect(() => {
-    if (hydrated) setCurrent(pickWeighted(pool, (p) => levels[p.key]))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool, hydrated])
-
-  const set = (s: Search) => navigate({ search: { modus: 'oppgaver', ...s }, replace: true, resetScroll: false })
+  const set = (s: Search) =>
+    navigate({ search: { modus: 'oppgaver', type, tema, vurdering: review ? 'repeter' : undefined, ...s }, replace: true, resetScroll: false })
 
   return (
     <>
       <div className="row">
         <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
           Type
-          <select className="select" value={type ?? ''} onChange={(e) => set({ type: e.target.value || undefined, tema })}>
+          <select className="select" value={type ?? ''} onChange={(e) => set({ type: e.target.value || undefined })}>
             <option value="">Alle</option>
             {taskTypes.map((t) => (
               <option key={t.id} value={t.id}>
@@ -118,7 +142,7 @@ function Problems({ type, tema }: { type?: string; tema?: TopicId }) {
         </label>
         <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
           Tema
-          <select className="select" value={tema ?? ''} onChange={(e) => set({ type, tema: isTopic(e.target.value) ? e.target.value : undefined })}>
+          <select className="select" value={tema ?? ''} onChange={(e) => set({ tema: isTopic(e.target.value) ? e.target.value : undefined })}>
             <option value="">Alle</option>
             {topicIds.map((id) => (
               <option key={id} value={id}>
@@ -127,32 +151,39 @@ function Problems({ type, tema }: { type?: string; tema?: TopicId }) {
             ))}
           </select>
         </label>
-        {!tt && (
+        <label className="row ux-filter">
+          <input type="checkbox" checked={review} onChange={(e) => set({ vurdering: e.target.checked ? 'repeter' : undefined })} />
+          Kan ikke eller usikker
+        </label>
+        {!tt && !review && (
           <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
             <input type="checkbox" checked={!hydrated || scope === 'nye'} onChange={(e) => setScope(e.target.checked ? 'nye' : 'alle')} />
-            Bare samme pensum som nå
+            Bare samme pensum
           </label>
         )}
         <span className="muted" style={{ fontSize: '0.8125rem' }}>
-          {pool.length} oppgaver
+          {count} {count === 1 ? 'oppgave' : 'oppgaver'}
         </span>
       </div>
 
       {!current ? (
         <p className="empty">{hydrated ? 'Ingen oppgaver i utvalget.' : 'Laster …'}</p>
       ) : (
-        <div key={current.key} className="stack" style={{ gap: 10 }}>
-          <div className="row spread">
-            <Link to="/tdt4160/eksamen/$id" params={{ id: current.exam.id }} hash={`s-${current.section.num}`} style={{ fontSize: '0.875rem' }}>
-              {current.exam.title}, oppgave {current.section.num}: {current.section.title}
+        <>
+          <PracticeKeys />
+          <div key={`${current.key}-${round}`} className="stack ux-anchor" style={{ gap: 10 }} ref={card} tabIndex={-1} role="group" aria-label="Eksamensoppgave">
+            <Link to="/tdt4160/eksamen/$id" params={{ id: current.exam.id }} hash={problemAnchor(current.problem.id)} style={{ fontSize: '0.875rem' }}>
+              {current.exam.title}, oppgave {current.problem.id}
             </Link>
-            <button type="button" className="btn btn-primary" onClick={next}>
+            <SectionContext section={current.section} />
+            <ProblemCard p={current} withSource onNext={next} onRated={focusNext} />
+          </div>
+          <div className="row">
+            <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
               Neste oppgave ►
             </button>
           </div>
-          <SectionContext section={current.section} />
-          <ProblemCard p={current} withSource />
-        </div>
+        </>
       )}
     </>
   )
@@ -160,15 +191,9 @@ function Problems({ type, tema }: { type?: string; tema?: TopicId }) {
 
 function Cards({ tema }: { tema?: TopicId }) {
   const navigate = Route.useNavigate()
-  const hydrated = useHydrated()
   const levels = useLevels('questions')
   const pool = useMemo(() => topics.filter((t) => !tema || t.id === tema).flatMap((t) => t.questions.map((q) => ({ t, q, key: questionKey(t.id, q.id) }))), [tema])
-  type Card = (typeof pool)[number]
-  const [current, setCurrent] = useState<Card | undefined>()
-  useEffect(() => {
-    if (hydrated) setCurrent(pickWeighted(pool, (c) => levels[c.key]))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool, hydrated])
+  const { hydrated, current, round, next, card, nextButton, focusNext } = usePracticeDeck(pool, levels)
 
   return (
     <>
@@ -191,20 +216,24 @@ function Cards({ tema }: { tema?: TopicId }) {
         <span className="muted" style={{ fontSize: '0.8125rem' }}>
           {pool.length} spørsmål · {hydrated ? pool.filter((c) => levels[c.key] === 2).length : 0} kan
         </span>
-        <span style={{ flex: 1 }} />
-        <button type="button" className="btn btn-primary" onClick={() => setCurrent((prev) => pickWeighted(pool, (c) => levels[c.key], prev))} disabled={!current}>
-          Neste spørsmål ►
-        </button>
       </div>
       {current ? (
-        <div className="sunken" key={current.key}>
-          <p className="muted" style={{ fontSize: '0.8125rem', marginBottom: 6 }}>
-            <Link to="/tdt4160/tema/$id" params={{ id: current.t.id }}>
-              T{current.t.id} {current.t.title}
-            </Link>
-          </p>
-          <QuestionItem topic={current.t.id} q={current.q} n={current.t.questions.indexOf(current.q) + 1} />
-        </div>
+        <>
+          <PracticeKeys answer="svar" />
+          <div className="sunken ux-anchor" key={`${current.key}-${round}`} ref={card} tabIndex={-1} role="group" aria-label="Kontrollspørsmål">
+            <p className="muted" style={{ fontSize: '0.8125rem', marginBottom: 6 }}>
+              <Link to="/tdt4160/tema/$id" params={{ id: current.t.id }}>
+                T{current.t.id} {current.t.title}
+              </Link>
+            </p>
+            <QuestionItem topic={current.t.id} q={current.q} n={current.t.questions.indexOf(current.q) + 1} onNext={next} onRated={focusNext} />
+          </div>
+          <div className="row">
+            <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
+              Neste spørsmål ►
+            </button>
+          </div>
+        </>
       ) : (
         <p className="empty">{hydrated ? 'Ingen spørsmål i utvalget.' : 'Laster …'}</p>
       )}
@@ -219,14 +248,18 @@ function Drill({ type }: { type: DrillId }) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [result, setResult] = useState<ReturnType<DrillTask['check']> | null>(null)
   const [reveal, setReveal] = useState(false)
-  const [streak, setStreak] = useState(0)
+  const [stats, setStats] = useState({ correct: 0, attempts: 0, streak: 0 })
+  const firstField = useRef<HTMLInputElement>(null)
 
   // Oppgaven lages først i nettleseren, så server og klient ikke viser forskjellige tall.
-  useEffect(() => setSeed(Math.floor(Math.random() * 2 ** 31)), [type])
+  useEffect(() => setSeed(Math.floor(Math.random() * 2 ** 31)), [])
   const task = useMemo(() => (seed === null ? null : drill.make(seeded(seed))), [drill, seed])
+  useEffect(() => {
+    if (task) firstField.current?.focus()
+  }, [task])
 
   const fresh = () => {
-    setSeed(Math.floor(Math.random() * 2 ** 31))
+    setSeed((prev) => (prev ?? 0) + 1)
     setAnswers({})
     setResult(null)
     setReveal(false)
@@ -235,7 +268,11 @@ function Drill({ type }: { type: DrillId }) {
     if (!task) return
     const r = task.check(answers)
     setResult(r)
-    setStreak((s) => (r.ok ? s + 1 : 0))
+    setStats((s) => ({
+      correct: s.correct + Number(r.ok),
+      attempts: s.attempts + 1,
+      streak: r.ok ? s.streak + 1 : 0,
+    }))
     store.log<DrillEvent>('drill', { drill: type, ok: r.ok })
     if (r.ok) setReveal(true)
   }
@@ -249,19 +286,17 @@ function Drill({ type }: { type: DrillId }) {
             type="button"
             className="btn btn-sm"
             aria-pressed={id === type}
-            onClick={() => {
-              setAnswers({})
-              setResult(null)
-              setReveal(false)
-              setStreak(0)
-              navigate({ search: { modus: 'drill', type: id }, replace: true, resetScroll: false })
-            }}
+            onClick={() => navigate({ search: { modus: 'drill', type: id }, replace: true, resetScroll: false })}
           >
             {drills[id].title}
           </button>
         ))}
       </div>
-      <Win title={`${drill.title.toUpperCase()}.EXE`} icon="chip" status={[drill.blurb, `Rekke: ${streak}`]}>
+      <Win title={drill.title} icon="chip">
+        <div className="row ux-filter">
+          <span>Rekke: {stats.streak}</span>
+          <span>Riktig {stats.correct} av {stats.attempts}</span>
+        </div>
         {!task ? (
           <p className="empty">Lager oppgave …</p>
         ) : (
@@ -270,7 +305,8 @@ function Drill({ type }: { type: DrillId }) {
             style={{ gap: 12 }}
             onSubmit={(e) => {
               e.preventDefault()
-              check()
+              if (result?.ok) fresh()
+              else check()
             }}
           >
             <div className="sunken">
@@ -278,22 +314,24 @@ function Drill({ type }: { type: DrillId }) {
             </div>
             {type === 'koding' && (
               <p className="muted" style={{ fontSize: '0.8125rem' }}>
-                Drillen følger standard RISC-V: funct7 = 0100000 for sub og sra. Tabellene på d25, k25 og k26 har gitt 0110000 for sub, så bruk tabellen hvis eksamen har en.
+                Her er funct7 = 0100000 for sub og sra. Bruk eksamenstabellen for sub på d25, k25 og k26.
               </p>
             )}
             <div className="fields">
-              {task.inputs.map((inp) => {
+              {task.inputs.map((inp, i) => {
                 const st = result ? (result.perInput[inp.id] ? 'ok' : 'bad') : ''
                 return (
                   <label key={inp.id} className={`field ${st}`} style={task.inputs.length === 1 ? { gridColumn: '1 / -1' } : undefined}>
                     <span>{inp.label}</span>
                     <input
+                      ref={i === 0 ? firstField : undefined}
                       className={inp.mono ? 'mono' : ''}
                       value={answers[inp.id] ?? ''}
                       placeholder={inp.placeholder}
                       autoComplete="off"
                       autoCapitalize="off"
                       spellCheck={false}
+                      readOnly={result?.ok}
                       onChange={(e) => {
                         setAnswers((a) => ({ ...a, [inp.id]: e.target.value }))
                         setResult(null)
@@ -305,16 +343,18 @@ function Drill({ type }: { type: DrillId }) {
             </div>
             <div className="row">
               <button type="submit" className="btn btn-primary">
-                Sjekk
+                {result?.ok ? 'Ny oppgave' : 'Sjekk'}
               </button>
               <button type="button" className="btn" onClick={() => setReveal(!reveal)} aria-expanded={reveal}>
                 {reveal ? 'Skjul løsning' : 'Vis løsning'}
               </button>
-              <button type="button" className="btn" onClick={fresh}>
-                Ny oppgave
-              </button>
+              {!result?.ok && (
+                <button type="button" className="btn" onClick={fresh}>
+                  Ny oppgave
+                </button>
+              )}
               <span role="status" className={`verdict ${result ? (result.ok ? 'ok' : 'bad') : ''}`}>
-                {result ? (result.ok ? 'RIKTIG!' : 'Ikke helt') : ''}
+                {result ? (result.ok ? 'Riktig!' : 'Ikke helt') : ''}
               </span>
             </div>
             {reveal && (

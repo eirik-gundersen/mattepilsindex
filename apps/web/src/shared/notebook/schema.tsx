@@ -70,18 +70,18 @@ function TexField({ value, display, onDone }: { value: string; display: boolean;
 export const MathInline = createReactInlineContentSpec(
   { type: 'math', propSchema: { tex: { default: '' } }, content: 'none' },
   {
-    render: function Render({ inlineContent, updateInlineContent }) {
+    render: function Render({ inlineContent, updateInlineContent, editor }) {
       const value = inlineContent.props.tex
       const [editing, setEditing] = useState(!value)
       return (
         <span className="nb-math" data-tex={value}>
           <span
             className="nb-math-out"
-            title="Klikk for å endre"
-            onClick={() => setEditing(true)}
+            title={editor.isEditable ? 'Klikk for å endre' : undefined}
+            onClick={() => editor.isEditable && setEditing(true)}
             dangerouslySetInnerHTML={{ __html: value ? tex(value, false) : '<span class="nb-empty">formel</span>' }}
           />
-          {editing && (
+          {editor.isEditable && editing && (
             <TexField
               value={value}
               display={false}
@@ -112,7 +112,7 @@ export const FormulaBlock = createReactBlockSpec(
       const [editing, setEditing] = useState(!value)
       return (
         <div className="nb-formula" data-tex={value}>
-          {editing ? (
+          {editor.isEditable && editing ? (
             <TexField
               value={value}
               display
@@ -124,16 +124,16 @@ export const FormulaBlock = createReactBlockSpec(
           ) : (
             <div
               className="nb-formula-out"
-              title="Klikk for å endre"
+              title={editor.isEditable ? 'Klikk for å endre' : undefined}
               onClick={() => editor.isEditable && setEditing(true)}
-              dangerouslySetInnerHTML={{ __html: value ? tex(value, true) : '<span class="nb-empty">Tom formel. Klikk for å skrive TeX.</span>' }}
+              dangerouslySetInnerHTML={{ __html: value ? tex(value, true) : '<span class="nb-empty">Tom formel</span>' }}
             />
           )}
         </div>
       )
     },
     toExternalHTML: ({ block }) => <p>{`$$${block.props.tex}$$`}</p>,
-    // Notater som dras inn fra samlingen (lib/pages.ts, blocksToHtml).
+    // Notater som dras inn fra samlingen (pages.ts, blocksToHtml).
     parse: (el) => {
       const t = el.getAttribute('data-tex')
       return el.classList.contains('nb-formula') && t != null ? { tex: t } : undefined

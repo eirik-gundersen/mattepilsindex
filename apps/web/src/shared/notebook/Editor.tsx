@@ -5,23 +5,38 @@ import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blockno
 import { no as nb } from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
 import { SuggestionMenuController, getDefaultReactSlashMenuItems, useCreateBlockNote, type DefaultReactSuggestionItem } from '@blocknote/react'
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
-import { chapters } from '../../data/pensum'
-import { topics } from '../../data/topics'
-import { splitMath } from '../../lib/noteFormat'
-import { trackPageWritten } from '../../lib/analytics'
-import { BLOCKS_MIME, onInsert, savePage, type NotePage } from '../../lib/pages'
-import { files } from '../../lib/store'
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { shareToChat } from '#/chat/snapshot'
+import { UNTITLED, type Notebook, type NotePage } from './pages'
 import { schema, type NotesEditor } from './schema'
+import { SnapshotTooLargeError, snapshotOf } from './snapshot'
+import { splitMath } from './splitMath'
+import { useDark } from './useDark'
 
 const SAVE_MS = 400
 
-const dictionary = {
-  ...nb,
-  placeholders: { ...nb.placeholders, default: 'Skriv, eller trykk «/» for blokker og «@» for temaer' },
+export type EditorLink = { title: string; href: string; group: string; aliases?: string[] }
+
+type EditorProps = {
+  page: NotePage
+  notebook: Notebook
+  links?: EditorLink[]
+  onFirstWrite?: () => void
+  onInsertDrop?: () => void
+  shareClassName?: string
 }
 
-export default function Editor({ page }: { page: NotePage }) {
+export default function Editor({ page, notebook, links, onFirstWrite, onInsertDrop, shareClassName }: EditorProps) {
+  const { files, savePage, onInsert, BLOCKS_MIME } = notebook
+  const [sharing, setSharing] = useState(false)
+  const [message, setMessage] = useState('')
+  const dictionary = useMemo(() => ({
+    ...nb,
+    placeholders: {
+      ...nb.placeholders,
+      default: links ? 'Skriv, eller trykk «/» for blokker og «@» for lenker' : 'Skriv, eller trykk «/» for blokker',
+    },
+  }), [links])
   const editor = useCreateBlockNote({
     schema,
     dictionary,
@@ -51,8 +66,6 @@ export default function Editor({ page }: { page: NotePage }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const links = useMemo(() => topicLinks(editor), [editor])
-
   // Notater fra samlingen settes inn som hele blokker. Et tomt avsnitt byttes ut.
   const lastBlock = useRef<string | null>(null)
   function place(input: unknown, near?: string | null, where: 'before' | 'after' = 'after') {
@@ -79,7 +92,7 @@ export default function Editor({ page }: { page: NotePage }) {
     if (!raw) return
     e.preventDefault()
     e.stopPropagation()
-    document.documentElement.classList.remove('nbr-dragging')
+    onInsertDrop?.()
     const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-node-type="blockContainer"]')
     const box = el?.getBoundingClientRect()
     try {
@@ -87,9 +100,34 @@ export default function Editor({ page }: { page: NotePage }) {
     } catch {}
   }
 
+  async function share() {
+    setMessage('')
+    const blocks = editor.document
+    const title = page.title.trim()
+    if (!title && blocks.every((b) => b.type === 'paragraph' && b.content.every((item) => item.type === 'text' && !item.text.trim()) && !b.children.length)) {
+      setMessage('Siden er tom.')
+      return
+    }
+
+    setSharing(true)
+    try {
+      shareToChat(await snapshotOf({ title: title || UNTITLED, icon: page.icon, blocks }, files))
+    } catch (error) {
+      setMessage(error instanceof SnapshotTooLargeError ? 'Siden er for stor til å deles.' : 'Kunne ikke dele siden.')
+    } finally {
+      setSharing(false)
+    }
+  }
+
   return (
     <div className="nb" onDropCapture={drop}>
-      <Title page={page} onEnter={() => editor.focus()} />
+      <div className="nb-share">
+        <span role="status">{message}</span>
+        <button type="button" className={shareClassName} disabled={sharing} onClick={share}>
+          {sharing ? 'Gjør klar …' : 'Del i chatten'}
+        </button>
+      </div>
+      <Title page={page} onChange={(title) => savePage(page.id, { title })} onEnter={() => editor.focus()} />
       <BlockNoteView
         editor={editor}
         theme={dark ? 'dark' : 'light'}
@@ -100,7 +138,7 @@ export default function Editor({ page }: { page: NotePage }) {
         onChange={() => {
           if (!written.current) {
             written.current = true
-            trackPageWritten()
+            onFirstWrite?.()
           }
           pending.current = true
           clearTimeout(timer.current)
@@ -108,13 +146,21 @@ export default function Editor({ page }: { page: NotePage }) {
         }}
       >
         <SuggestionMenuController triggerCharacter="/" getItems={async (q) => filterSuggestionItems(slashItems(editor), q)} />
-        <SuggestionMenuController triggerCharacter="@" getItems={async (q) => filterSuggestionItems(links, q).slice(0, 30)} />
+        {links && (
+          <SuggestionMenuController
+            triggerCharacter="@"
+            getItems={async (q) => filterSuggestionItems(links.map(({ href, ...item }) => ({
+              ...item,
+              onItemClick: () => editor.insertInlineContent([{ type: 'link', href, content: item.title }, ' ']),
+            })), q).slice(0, 30)}
+          />
+        )}
       </BlockNoteView>
     </div>
   )
 }
 
-function Title({ page, onEnter }: { page: NotePage; onEnter: () => void }) {
+function Title({ page, onChange, onEnter }: { page: NotePage; onChange: (title: string) => void; onEnter: () => void }) {
   const [title, setTitle] = useState(page.title)
   const ref = useRef<HTMLTextAreaElement>(null)
   // Ny side: start i tittelen.
@@ -128,13 +174,13 @@ function Title({ page, onEnter }: { page: NotePage; onEnter: () => void }) {
       className="nb-title"
       rows={1}
       value={title}
-      placeholder="Uten tittel"
+      placeholder={UNTITLED}
       aria-label="Tittel"
       maxLength={200}
       onChange={(e) => {
         const t = e.target.value.replace(/\n/g, '')
         setTitle(t)
-        savePage(page.id, { title: t })
+        onChange(t)
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === 'ArrowDown') {
@@ -164,20 +210,6 @@ function slashItems(editor: NotesEditor): DefaultReactSuggestionItem[] {
     onItemClick: () => editor.insertInlineContent([{ type: 'math', props: { tex: '' } }]),
   }
   return [...getDefaultReactSlashMenuItems(editor), formula, inline]
-}
-
-/** «@» gir lenker til temaene og pensumkapitlene. */
-function topicLinks(editor: NotesEditor): DefaultReactSuggestionItem[] {
-  const link = (title: string, href: string) => () => editor.insertInlineContent([{ type: 'link', href, content: title }, ' '])
-  return [
-    ...topics.map((t) => ({
-      title: `${t.id}. ${t.title}`,
-      aliases: [t.id],
-      group: 'Temaer',
-      onItemClick: link(`${t.id}. ${t.title}`, `/tema/${t.id}`),
-    })),
-    ...chapters.map((c) => ({ title: c.title, group: 'Pensum', onItemClick: link(c.title, `/pensum/${c.id}`) })),
-  ]
 }
 
 // ── Lime inn tekst med formler ──
@@ -244,16 +276,4 @@ function fixItems(items: Item[], texs: string[]): Item[] {
     if (last < c.text.length) out.push({ ...c, text: c.text.slice(last) })
     return out
   })
-}
-
-function useDark() {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = matchMedia('(prefers-color-scheme: dark)')
-      m.addEventListener('change', cb)
-      return () => m.removeEventListener('change', cb)
-    },
-    () => matchMedia('(prefers-color-scheme: dark)').matches,
-    () => false,
-  )
 }

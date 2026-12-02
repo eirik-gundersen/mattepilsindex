@@ -1,6 +1,7 @@
 // Layout for TTT4265: tittel, CSS og ramme rundt alle sidene i faget.
 import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { LiveChat } from '#/chat/LiveChat'
+import { notebookSnapshots } from '#/shared/notebook/client'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
@@ -10,8 +11,11 @@ import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { Missing } from '#/subjects/ttt4265/components/Missing'
 import { SideNotes } from '#/subjects/ttt4265/components/SideNotes'
 import { store } from '#/subjects/ttt4265/lib/store'
+import { notebook as notes } from '#/subjects/ttt4265/lib/pages'
 import appCss from '#/subjects/ttt4265/styles.css?url'
 import katexCss from 'katex/dist/katex.min.css?url'
+
+const snapshots = notebookSnapshots(notes, '/ttt4265/notater')
 
 export const Route = createFileRoute('/ttt4265')({
   head: () => ({
@@ -85,7 +89,7 @@ function Layout() {
         </div>
       </footer>
       {!notebook && <SideNotes />}
-      <LiveChat store={store} />
+      <LiveChat store={store} snapshots={snapshots} />
     </>
   )
 }

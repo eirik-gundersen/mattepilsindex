@@ -1,0 +1,36 @@
+/* Brukervennlighet (filtre, snarveier, fortsett-kort). Bruker de felles klassene og tokenene i styles.css,
+   så det virker i begge utseendene (Windows 98 og macOS). */
+
+:root[data-skin='macos'] { --ux-sticky-top: 28px; }
+
+.ux-anchor { scroll-margin-top: calc(var(--ux-sticky-top, 0px) + 12px); }
+.ux-exam .ux-anchor,
+.ux-exam .prob {
+  scroll-margin-top: calc(var(--ux-sticky-top, 0px) + var(--ux-toolbar-height, 52px) + 12px);
+}
+
+.ux-exam .ux-hidden { display: none; }
+.ux-exam-toolbar {
+  position: sticky;
+  top: var(--ux-sticky-top, 0px);
+  z-index: 10;
+  padding: 8px;
+  background: var(--win);
+  color: var(--ink);
+  border: 1px solid var(--lo);
+}
+.ux-exam-jump { max-width: min(100%, 21rem); }
+.ux-filter { font-size: 0.875rem; }
+
+.ux-keys { display: none; }
+@media (hover: hover) {
+  .ux-keys { display: block; font-size: 0.8125rem; }
+  .ux-keys kbd {
+    padding: 0 3px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--lo);
+    font: inherit;
+    white-space: nowrap;
+  }
+}

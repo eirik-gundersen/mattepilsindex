@@ -3,7 +3,8 @@ import { Link, Outlet, createFileRoute, useNavigate, useParams } from '@tanstack
 import { useEffect, useState } from 'react'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { NotesRail } from '#/subjects/ttt4265/components/notes/NotesRail'
-import { deletePage, emptyOldTrash, newPage, restorePage, TRASH_DAYS, UNTITLED, usePages } from '#/subjects/ttt4265/lib/pages'
+import { TRASH_DAYS, UNTITLED } from '#/shared/notebook/pages'
+import { notebook } from '#/subjects/ttt4265/lib/pages'
 
 export const Route = createFileRoute('/ttt4265/notater')({
   head: () => ({ meta: [{ title: 'Notater · TTT4265' }] }),
@@ -11,6 +12,7 @@ export const Route = createFileRoute('/ttt4265/notater')({
 })
 
 function Notebook() {
+  const { usePages, newPage, emptyOldTrash, restorePage, deletePage } = notebook
   const { pages, trash } = usePages()
   const current = useParams({ strict: false, select: (p) => (p as { id?: string }).id })
   const navigate = useNavigate()

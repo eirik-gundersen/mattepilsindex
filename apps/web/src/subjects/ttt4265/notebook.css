@@ -1,3 +1,5 @@
+@import "../../shared/notebook/notebook.css";
+
 /* Notatsidene: sidene til venstre, editoren (BlockNote) i midten og samlingen av alle andre notater til høyre.
    Smalere: samlingen under. Mobil: bare på oversikten. */
 .wrap.nbk { max-width: 96rem; display: grid; gap: 1.5rem; }
@@ -129,17 +131,4 @@ html.nbr-dragging .nb .bn-editor { outline: 2px dashed var(--line); outline-offs
 .nb .bn-container .bn-panel,
 .nb .bn-container .bn-link-toolbar { border: 1.5px solid var(--line); box-shadow: var(--sh); border-radius: 0; }
 
-/* Formler */
-.nb-icon { display: inline-grid; place-items: center; width: 1.125rem; font-size: 1rem; font-weight: 600; }
-.nb-math { position: relative; display: inline; }
-.nb-math-out { cursor: pointer; padding: 0 1px; }
-.nb-math-out:hover { background: var(--soft); }
-.nb-empty { color: var(--muted); font-style: italic; font-size: 0.9375rem; }
-.nb-tex { display: flex; flex-direction: column; gap: 0.5rem; z-index: 20; padding: 0.5rem; border: 1.5px solid var(--line); background: var(--paper); box-shadow: var(--sh); }
-.nb-math .nb-tex { position: absolute; left: 0; top: calc(100% + 0.25rem); width: min(24rem, 80vw); }
-.nb-tex-input { width: 100%; padding: 0.375rem 0.5rem; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.875rem; resize: vertical; }
-.nb-tex-preview { overflow-x: auto; }
-.nb-formula { width: 100%; padding: 0.25rem 0; }
-.nb-formula-out { cursor: pointer; overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
-.nb-formula-out:hover { background: var(--soft); }
-.nb-formula-out .nb-empty { display: block; padding: 0.5rem; text-align: center; }
+.nb { --nb-hover: var(--soft); --nb-border: var(--line); --nb-shadow: var(--sh); --nb-input-bg: var(--bg); }

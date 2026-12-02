@@ -14,9 +14,9 @@ export const Route = createFileRoute('/tdt4160/formelark')({
 function Sheet() {
   return (
     <>
-      <Win title="FORMLER.TXT · Formelark" icon="notepad" as="h1">
+      <Win title="Formelark" icon="notepad" as="h1">
         <p className="lede">
-          Oppslag til øving. På eksamen får du RISC-V Reference Card og ordlisten, ikke dette arket: formlene fra temaene må du kunne selv.
+          Kun til øving. På eksamen får du RISC-V Reference Card og ordlisten.
         </p>
       </Win>
       <div className="cols cols-even">

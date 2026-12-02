@@ -43,6 +43,7 @@
 .lc-meta { display: flex; align-items: baseline; gap: 0.5rem; }
 .lc-name, .lc-who b { color: hsl(var(--lc-hue, 200) 70% 36%); font-weight: 700; }
 .lc-time { color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.lc-from { margin-left: auto; padding: 0 0.3125rem; border: 1px solid var(--line); color: var(--muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.3; }
 .lc-me .lc-name::after { content: ' (deg)'; color: var(--muted); font-weight: 400; }
 .lc-text { white-space: pre-wrap; line-height: 1.4; }
 
@@ -70,3 +71,17 @@
   :root:not([data-theme='light']) .lc-name, :root:not([data-theme='light']) .lc-who b { color: hsl(var(--lc-hue, 200) 75% 68%); }
 }
 :root[data-theme='dark'] .lc-name, :root[data-theme='dark'] .lc-who b { color: hsl(var(--lc-hue, 200) 75% 68%); }
+
+/* Delt notatside i lista, og visningen av den. */
+.lc-snap { display: flex; align-items: center; gap: 0.5rem; width: 100%; margin-top: 0.125rem; padding: 0.5rem 0.625rem; border: 1.5px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.lc-snap:hover { background: var(--paper); }
+.lc-snap-title { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-snap-open { color: var(--muted); font-size: 0.75rem; text-decoration: underline; }
+.lc-dialog { width: min(48rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); padding: 0; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); box-shadow: var(--sh); flex-direction: column; }
+.lc-dialog[open] { display: flex; }
+.lc-dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+.lc-dialog-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-bottom: 1.5px solid var(--line); background: var(--soft); }
+.lc-dialog-title { margin: 0; font-size: 1rem; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-dialog-by { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+.lc-dialog-body { flex: 1; min-height: 10rem; overflow-y: auto; padding: 1rem; }
+.lc-dialog-foot { display: flex; justify-content: flex-end; padding: 0.625rem 1rem; border-top: 1.5px solid var(--line); }

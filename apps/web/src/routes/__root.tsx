@@ -19,7 +19,8 @@ export const Route = createRootRoute({
 function RootDocument({ children }: { children: React.ReactNode }) {
   useEffect(startAnalytics, [])
   return (
-    <html lang="nb">
+    // Fag kan sette data-* på <html> før React tar over (utseendet i TDT4160), så attributtene kan avvike ved hydrering.
+    <html lang="nb" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
