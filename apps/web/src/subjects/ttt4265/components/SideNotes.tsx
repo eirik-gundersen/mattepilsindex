@@ -1,7 +1,8 @@
 // Sidenotater: marker tekst og noter til den, eller trykk N hvor som helst. Ligger i layouten, så panelet står åpent
 // mens man bytter side. Selve panelet (NotesPanel) lastes først når det åpnes.
 import { useLocation, useNavigate } from '@tanstack/react-router'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazyFresh } from '#/shared/staleChunks'
 import { useHydrated } from '#/shared/state/store'
 import type { Deck } from '../lib/deck'
 import { addNote, EMPTY_DRAFT, migrateTopicNotes, pageOf, pathOf, useNotes, type Draft, type SideNote } from '../lib/notes'
@@ -13,7 +14,7 @@ import { store } from '../lib/store'
 import { Icon } from './Icon'
 
 const loadPanel = () => import('./NotesPanel')
-const NotesPanel = lazy(loadPanel)
+const NotesPanel = lazyFresh(loadPanel)
 
 const content = () => document.querySelector('#innhold main')
 const isNarrow = () => matchMedia('(max-width: 44rem)').matches

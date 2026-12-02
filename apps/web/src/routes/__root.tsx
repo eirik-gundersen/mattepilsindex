@@ -2,6 +2,7 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { startAnalytics } from '#/shared/analytics'
+import { reloadOnPreloadError } from '#/shared/staleChunks'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -18,6 +19,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   useEffect(startAnalytics, [])
+  useEffect(reloadOnPreloadError, [])
   return (
     // Fag kan sette data-* på <html> før React tar over (utseendet i TDT4160), så attributtene kan avvike ved hydrering.
     <html lang="nb" suppressHydrationWarning>

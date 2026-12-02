@@ -3,7 +3,7 @@
 // Kan minimeres til en fane nederst til venstre. På brede skjermer flytter den innholdet til siden (chat.css).
 // Fagene tar den med i layouten sin og gir den lageret sitt: `chat-id` (hvem du er) og `ui:chat` (åpen eller lukket).
 import { useNavigate } from '@tanstack/react-router'
-import { Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Component, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
@@ -22,6 +22,25 @@ const errors: Record<Extract<ServerEvent, { type: 'error' }>['reason'], string> 
 }
 
 const time = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })
+
+/** Hvis visningen ikke kan lastes (f.eks. rett etter en deploy), feiler bare dialogen, ikke hele siden. */
+class ViewerBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <div className="lc-empty">
+        <p>Kunne ikke vise notatsiden. Siden er trolig oppdatert siden du åpnet den.</p>
+        <button type="button" className="lc-send" onClick={() => location.reload()}>
+          Last inn på nytt
+        </button>
+      </div>
+    )
+  }
+}
 
 /** Fanen hopper én gang (ikke hvis brukeren har slått av animasjoner). */
 function bounce(el: HTMLElement | null) {
@@ -350,9 +369,11 @@ function SnapshotDialog({ viewing, tools, onClose }: { viewing: Viewing; tools?:
         ) : page === null ? (
           <p className="lc-empty">Notatsiden er ikke lagret lenger. Chatten husker bare de siste delte sidene.</p>
         ) : tools ? (
-          <Suspense fallback={<p className="lc-empty">Laster …</p>}>
-            <tools.Viewer page={page} />
-          </Suspense>
+          <ViewerBoundary>
+            <Suspense fallback={<p className="lc-empty">Laster …</p>}>
+              <tools.Viewer page={page} />
+            </Suspense>
+          </ViewerBoundary>
         ) : (
           <p className="lc-empty">Dette faget kan ikke vise notatsider.</p>
         )}
