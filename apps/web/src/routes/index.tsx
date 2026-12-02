@@ -8,9 +8,9 @@ import { createFileRoute } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getCookie, getRequestHost } from '@tanstack/react-start/server'
 import { useEffect, useState } from 'react'
-import { subjectHref } from '#/hosts'
+import { cookieDomain, subjectHref } from '#/hosts'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
-import { getSubject, ROOT_DOMAIN, subjects } from '#/subjects'
+import { getSubject, subjects } from '#/subjects'
 import indexCss from '#/index.css?url'
 
 const COOKIE = 'fag'
@@ -25,11 +25,11 @@ const readChoice = createIsomorphicFn()
 
 /** Lagrer eller sletter valget. Cookien deles med alle subdomener på mattepils.no. */
 function writeChoice(code: string | null) {
-  const domain = location.hostname.endsWith(ROOT_DOMAIN) ? `; Domain=${ROOT_DOMAIN}` : ''
+  const domain = cookieDomain(location.hostname)
   const secure = location.protocol === 'https:' ? '; Secure' : ''
   document.cookie = code
-    ? `${COOKIE}=${code}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`
-    : `${COOKIE}=; Path=/; Max-Age=0${domain}${secure}`
+    ? `${COOKIE}=${code}; Path=/; Max-Age=31536000; SameSite=Lax${domain ? `; Domain=${domain}` : ''}${secure}`
+    : `${COOKIE}=; Path=/; Max-Age=0${domain ? `; Domain=${domain}` : ''}${secure}`
 }
 
 export const Route = createFileRoute('/')({

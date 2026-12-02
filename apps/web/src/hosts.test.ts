@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { hostRewrite, parseHost, subjectHref } from './hosts'
+import { cookieDomain, hostRewrite, parseHost, subjectHref } from './hosts'
 
 const input = (href: string) => {
   const url = new URL(href)
@@ -41,5 +41,13 @@ describe('verter', () => {
     expect(subjectHref('tma4410', 'mattepils.no')).toBe('https://tma4410.vercel.app')
     expect(subjectHref('tfy4115', 'mattepils.no')).toBe('https://tfy4115.mattepils.no')
     expect(subjectHref('evil.com', 'mattepils.no')).toBeNull()
+  })
+
+  test('cookiedomene bare på mattepils.no og dets subdomener', () => {
+    expect(cookieDomain('mattepils.no')).toBe('mattepils.no')
+    expect(cookieDomain('ttk4115.mattepils.no')).toBe('mattepils.no')
+    expect(cookieDomain('ikke-mattepils.no')).toBeNull()
+    expect(cookieDomain('mattepils.no.evil.com')).toBeNull()
+    expect(cookieDomain('ttk4115.localhost')).toBeNull()
   })
 })

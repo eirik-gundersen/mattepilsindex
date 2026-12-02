@@ -32,6 +32,12 @@ export function parseHost(host: string): HostInfo {
   return { base, sub, subject: sub && appSubjects.includes(sub) ? sub : null }
 }
 
+/** Domenet en cookie deles på, eller null når verten ikke hører til mattepils.no. */
+export function cookieDomain(hostname: string) {
+  const h = hostname.toLowerCase()
+  return h === ROOT_DOMAIN || h.endsWith(`.${ROOT_DOMAIN}`) ? ROOT_DOMAIN : null
+}
+
 /** Faget som en intern sti hører til: /ttk4115/flervalg → 'ttk4115'. */
 export function subjectOfPath(pathname: string) {
   const first = pathname.split('/')[1] ?? ''
