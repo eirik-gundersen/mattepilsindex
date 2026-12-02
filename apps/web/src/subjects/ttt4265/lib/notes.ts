@@ -59,6 +59,8 @@ export const editNote = (id: string, text: string) => store.put<Note>('notes', i
 export const setNoteDone = (id: string, done: boolean) => store.put<Note>('notes', id, { done: done || undefined })
 export const removeNote = (id: string) => store.remove('notes', id)
 export const restoreNote = (n: SideNote) => store.put<Note>('notes', n.id, n)
+/** Ber SideNotes vise notatet på siden det hører til, etter at man har gått dit. */
+export const showNoteOnPage = (id: string) => store.set('ui:vis-notat', id)
 
 /**
  * Notatet som før lå i et felt på temasiden, blir et sidenotat. Det gamle blir liggende urørt. Tidsstempelet finnes

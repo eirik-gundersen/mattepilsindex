@@ -1,0 +1,118 @@
+/* Notatsidene: liste over sider til venstre og en editor (BlockNote) som ligner resten av faget. */
+.nbk { max-width: 76rem; display: grid; gap: 1.5rem; }
+@media (min-width: 56rem) {
+  .nbk { grid-template-columns: 14rem minmax(0, 1fr); gap: 2.5rem; }
+}
+.nbk-main { min-width: 0; }
+.nbk-h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+.nbk-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+
+/* Lista over sider */
+.nbk-side { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; display: flex; flex-direction: column; gap: 0.125rem; font-size: 0.9375rem; }
+.nbk-side ul { display: flex; flex-direction: column; gap: 0.125rem; }
+.nbk-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 2.25rem; padding: 0.25rem 0.5rem; color: var(--ink); text-decoration: none; text-align: left; border-left: 3px solid transparent; }
+.nbk-item:hover { background: var(--soft); }
+.nbk-item[aria-current] { background: var(--soft); border-left-color: var(--primary); font-weight: 600; }
+.nbk-item .icon { flex: none; width: 1rem; height: 1rem; color: var(--muted); }
+.nbk-new { color: var(--link); }
+.nbk-label { margin: 1rem 0 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.nbk-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nbk-none { padding: 0 0.5rem; }
+.nbk-trash { margin-top: 1rem; }
+.nbk-trash p { padding: 0 0.5rem; }
+.nbk-trashed { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.5rem; }
+.nbk-trashed .nbk-t { flex: 1; }
+.nbk-trashed .sn-text { min-height: 2rem; font-size: 0.8125rem; }
+/* På mobil er lista over sider på oversikten, så sidefeltet trengs ikke. */
+@media (max-width: 55.99rem) {
+  .nbk-side { display: none; }
+}
+
+/* Oversikten */
+.nbk-search { position: relative; display: block; }
+.nbk-search .icon { position: absolute; left: 0.75rem; top: 50%; translate: 0 -50%; width: 1.125rem; height: 1.125rem; color: var(--muted); pointer-events: none; }
+.nbk-search .input { padding-left: 2.5rem; background: var(--paper); }
+.nbk-cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.nbk-card { display: flex; flex-direction: column; gap: 0.375rem; height: 100%; color: var(--ink); text-decoration: none; transition: transform 0.08s ease-out, box-shadow 0.08s ease-out; }
+.nbk-card:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
+.nbk-card-title { font-weight: 600; }
+.nbk-card-text { flex: 1; color: var(--muted); font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.nbk-group { display: flex; flex-direction: column; gap: 0.75rem; }
+.nbk-group-title { font-weight: 600; }
+.nbk-group-title a { color: var(--ink); }
+.nbk-notes { display: flex; flex-direction: column; }
+.nbk-note { display: flex; flex-direction: column; gap: 0.375rem; padding: 0.75rem 0; border-top: 1.5px solid var(--soft); }
+.nbk-note:first-child { border-top: 0; padding-top: 0; }
+.nbk-note.is-done { opacity: 0.65; }
+.nbk-note .sn-noted { cursor: auto; }
+.nbk-note-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.nbk-note-foot .sn-text { min-height: 2rem; }
+
+/* Én side */
+.nbk-bar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; font-size: 0.9375rem; }
+.nbk-back { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--link); white-space: nowrap; }
+@media (max-width: 44rem) {
+  .nbk-saved { visibility: hidden; }
+}
+.nbk-saved { margin-left: auto; }
+@media (min-width: 56rem) {
+  .nbk-back { display: none; }
+}
+
+/* Editoren. Sidemenyen til BlockNote trenger plass til venstre, så tittelen rykkes inn like mye. */
+.nb { --nb-indent: 54px; }
+.nb-title { display: block; width: 100%; padding: 0 var(--nb-indent) 0.5rem; border: 0; background: none; color: var(--ink); font: inherit; font-size: 2.25rem; font-weight: 700; line-height: 1.2; resize: none; field-sizing: content; overflow: hidden; }
+.nb-title:focus { outline: none; }
+.nb-title::placeholder { color: var(--line); }
+@media (max-width: 44rem) {
+  .nb { --nb-indent: 0px; }
+  .nb .bn-editor { padding-inline: 0.25rem; }
+  .nb-title { font-size: 1.75rem; }
+}
+.nb-foot { display: flex; justify-content: flex-end; padding: 1.5rem var(--nb-indent) 0; }
+
+.nb .bn-container.bn-container[data-color-scheme] {
+  --bn-font-family: inherit;
+  --bn-border-radius: 0;
+  --bn-colors-editor-background: transparent;
+  --bn-colors-editor-text: var(--ink);
+  --bn-colors-menu-background: var(--paper);
+  --bn-colors-menu-text: var(--ink);
+  --bn-colors-tooltip-background: var(--ink);
+  --bn-colors-tooltip-text: var(--paper);
+  --bn-colors-hovered-background: var(--soft);
+  --bn-colors-hovered-text: var(--ink);
+  --bn-colors-selected-background: var(--a-system);
+  --bn-colors-selected-text: var(--on);
+  --bn-colors-disabled-background: var(--soft);
+  --bn-colors-disabled-text: var(--muted);
+  --bn-colors-border: var(--line);
+  --bn-colors-side-menu: var(--line);
+  --bn-colors-shadow: var(--shadow);
+  --bn-colors-highlights-yellow-background: var(--mark);
+}
+.nb .bn-editor { min-height: 50vh; padding-bottom: 6rem; font-size: 1.0625rem; }
+.nb .bn-editor a { color: var(--link); }
+.nb .bn-block-content[data-content-type="quote"] { color: var(--muted); }
+.nb .bn-visual-media { max-width: 100%; height: auto; }
+/* Menyene: firkantet med hard skygge, som resten av faget. */
+.nb .bn-container .mantine-Menu-dropdown,
+.nb .bn-container .bn-suggestion-menu,
+.nb .bn-container .bn-toolbar,
+.nb .bn-container .bn-panel,
+.nb .bn-container .bn-link-toolbar { border: 1.5px solid var(--line); box-shadow: var(--sh); border-radius: 0; }
+
+/* Formler */
+.nb-icon { display: inline-grid; place-items: center; width: 1.125rem; font-size: 1rem; font-weight: 600; }
+.nb-math { position: relative; display: inline; }
+.nb-math-out { cursor: pointer; padding: 0 1px; }
+.nb-math-out:hover { background: var(--soft); }
+.nb-empty { color: var(--muted); font-style: italic; font-size: 0.9375rem; }
+.nb-tex { display: flex; flex-direction: column; gap: 0.5rem; z-index: 20; padding: 0.5rem; border: 1.5px solid var(--line); background: var(--paper); box-shadow: var(--sh); }
+.nb-math .nb-tex { position: absolute; left: 0; top: calc(100% + 0.25rem); width: min(24rem, 80vw); }
+.nb-tex-input { width: 100%; padding: 0.375rem 0.5rem; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.875rem; resize: vertical; }
+.nb-tex-preview { overflow-x: auto; }
+.nb-formula { width: 100%; padding: 0.25rem 0; }
+.nb-formula-out { cursor: pointer; overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.nb-formula-out:hover { background: var(--soft); }
+.nb-formula-out .nb-empty { display: block; padding: 0.5rem; text-align: center; }

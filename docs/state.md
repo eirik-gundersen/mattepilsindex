@@ -45,3 +45,11 @@ Ett notat er én rad i `notes`, og hører til en side (`page`, f.eks. `/tema/4`)
 Innhold fra et tema som vises på en annen side (øving), er merket med `data-note-page`, så notatene havner på temaet. I en muntlig runde er notatene om temaet skjult til fasiten vises.
 
 Utkastet ligger i `ui:notat-utkast`. Notatfeltet som før lå på temasidene (`topics/<tema>.note`), kopieres til raden `notes/tema-<tema>` én gang og blir ellers liggende urørt.
+
+## TTT4265: notatsider
+
+Én rad per side i `pages`, med tittel (`title`), `blocks` som BlockNote-JSON og `trashedAt` for sider i papirkurven. Sider ligger i papirkurven i 30 dager.
+
+Bilder lagres i IndexedDB per fag (`<kode>:filer`). Lageret forsøker å skalere ned rasterbilder til maks 1800 px. Blokkene refererer til bildene med `fil:<id>`, som løses opp til object-URL-er ved visning. Når en side slettes for godt, slettes filer som ingen gjenværende sider bruker.
+
+Bildene ligger utenfor localStorage-eksporten. En sync må laste opp filene separat. Filinnholdet endres aldri, så hver fil trenger bare å lastes opp én gang.

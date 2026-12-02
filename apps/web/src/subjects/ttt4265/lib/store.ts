@@ -7,12 +7,17 @@
 //  videos/<id>            VideoState     sett (manuelt/auto), sist åpnet, avspilte deler (maks 200)
 //  comments/<id>          Comment        kommentar til en video, med valgfritt tidspunkt
 //  notes/<id>             Note           sidenotat, med valgfritt sitat (lib/notes.ts)
+//  pages/<id>             Page           egen notatside med blokker fra editoren (lib/pages.ts)
+//  (IndexedDB) files      bilder i notatsidene, referert som «fil:<id>» (src/shared/state/files.ts)
 //  events/<id>            hendelseslogg  (store.log): 'attempt' og 'question'
 //  ui:*                   visningsvalg og utkast, synkes ikke
 import type { WatchProgress } from './videoWatch'
+import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
 
 export const store = createStore('ttt4265')
+/** Bilder i notatsidene. Ligger i IndexedDB, ikke i localStorage. */
+export const files = createFileStore('ttt4265')
 
 /** 0 = kan ikke, 1 = usikker, 2 = kan. Mangler = ikke vurdert. */
 export type Level = 0 | 1 | 2
@@ -49,6 +54,16 @@ export type Note = {
   before?: string
   done?: boolean
   createdAt: number
+}
+
+/** En notatside. `blocks` er dokumentet fra editoren (BlockNote), som JSON. */
+export type Page = {
+  title: string
+  icon?: string
+  blocks: unknown[]
+  createdAt: number
+  /** Lagt i papirkurven (ms). */
+  trashedAt?: number
 }
 
 /** Et gjennomført øvingsforsøk, logget med store.log('attempt', …). Skalaene er vurderingskriteriene til eksamen. */

@@ -34,6 +34,8 @@ export const Route = createFileRoute('/ttt4265')({
 
 function Layout() {
   const oral = useLocation({ select: (l) => l.pathname.startsWith('/ttt4265/ov') })
+  // Notatsidene har sin egen editor, med egen meny for markert tekst.
+  const notebook = useLocation({ select: (l) => l.pathname.startsWith('/ttt4265/notater') })
   return (
     <>
       <ChatbotHint />
@@ -63,6 +65,10 @@ function Layout() {
               <Icon name="video" />
               Video
             </Link>
+            <Link to="/ttt4265/notater">
+              <Icon name="page" />
+              Notater
+            </Link>
           </nav>
           <AskChatbot className="btn btn-sm" prompt={oral ? 'og vær sensor for meg' : undefined} />
         </div>
@@ -77,7 +83,7 @@ function Layout() {
           <FeedbackButton from="TTT4265" />
         </div>
       </footer>
-      <SideNotes />
+      {!notebook && <SideNotes />}
     </>
   )
 }

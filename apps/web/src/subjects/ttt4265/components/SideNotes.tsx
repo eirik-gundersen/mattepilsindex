@@ -143,6 +143,18 @@ export function SideNotes() {
     return () => clearInterval(id)
   }, [target, place.page, place.route, marks])
 
+  // Fra notatoversikten: vis et notat der det hører til.
+  const [pending, setPending] = store.useStored<string | null>('ui:vis-notat', null)
+  useEffect(() => {
+    if (!pending || !hydrated) return
+    setPending(null)
+    const n = notes.find((x) => x.id === pending)
+    if (!n) return
+    setOpen(true)
+    goTo(n)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending, hydrated])
+
   // Uthevingen av det aktive notatet varer bare en stund.
   useEffect(() => {
     if (!active || target) return

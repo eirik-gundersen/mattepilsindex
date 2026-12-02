@@ -1,4 +1,5 @@
 // Panelet med sidenotatene. Tilstanden (åpen, aktivt notat, utkast) eies av SideNotes.
+import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
 import { Tex } from '#/shared/components/Tex'
 import { quoteToHtml, noteToHtml } from '../lib/noteFormat'
@@ -171,6 +172,9 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
             </>
           )}
         </div>
+        <Link to="/ttt4265/notater" className="sn-text" title="Alle notatene, og egne sider med bilder og formler">
+          <Icon name="page" /> Notatsider
+        </Link>
         {open.length > 0 && (
           <button
             type="button"

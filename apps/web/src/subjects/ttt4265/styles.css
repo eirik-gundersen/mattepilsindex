@@ -3,6 +3,7 @@
 @import "./feedback.css";
 @import "./cinema.css";
 @import "./notes.css";
+@import "./notebook.css";
 
 /* TTT4265: dempet neo-brutalisme. Samme form som forsiden (streker, harde skygger, firkanter), men tynnere
    streker, dempede farger og aldri rent svart mot hvitt. Farge bare der den betyr noe. */
@@ -114,7 +115,7 @@ button:disabled { cursor: not-allowed; }
 /* Mobil: navigasjonen ligger nederst, der tommelen er. */
 @media (max-width: 44rem) {
   body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
-  .nav { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: var(--paper); border-top: 1.5px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .nav { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; background: var(--paper); border-top: 1.5px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .nav a { flex-direction: column; justify-content: center; gap: 0; min-height: 3.75rem; padding: 0.25rem; font-size: 0.8125rem; border-bottom: 0; border-top: 3px solid transparent; }
   .nav a:focus-visible { outline-offset: -4px; }
 }
