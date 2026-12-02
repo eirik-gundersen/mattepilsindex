@@ -1,6 +1,6 @@
-// Lager public/ttk4115/llms.txt (kontekst for en chatbot) og public/llm/<eksamen>.txt.
+// Lager public/ttk4115/llms.txt (kontekst for en chatbot) og public/ttk4115/llm/<eksamen>.txt.
 // Kjør: bun scripts/ttk4115/build-llms.ts [tekst-mappe]
-// Uten tekst-mappe lages bare llms.txt; eksamenstekstene som allerede ligger i public/llm beholdes.
+// Uten tekst-mappe lages bare llms.txt; eksamenstekstene som allerede ligger i public/ttk4115/llm beholdes.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { topics, tierInfo, parseOcc, examLabel, type Tier } from '../../src/subjects/ttk4115/data/topics.ts'

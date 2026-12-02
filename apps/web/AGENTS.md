@@ -16,7 +16,7 @@ Hvert fag i appen bruker fagkoden (små bokstaver, f.eks. `ttk4115`) og har nøy
 
 **Subdomene og sti.** Ruteren skriver om `ttk4115.mattepils.no/flervalg` til den interne stien `/ttk4115/flervalg` (`src/hosts.ts`). I koden lenker du derfor alltid med den interne stien: `<Link to="/ttk4115/flervalg">`. Ruteren lager riktig adresse ut fra den. En lenke til `/` går til forsiden på mattepils.no.
 
-**Statiske filer.** Cloudflare serverer filer fra `public/` før Workeren kjører, og ser bare på stien, ikke på vertsnavnet. Filer for et fag ligger derfor alltid under `public/<kode>/` og lenkes som `/<kode>/sider/1.jpg`. På rot av `public/` ligger bare forsidens egne filer (`favicon.svg`). Filer som skal nås på rot av fagets subdomene (`/llms.txt`, `/llm/…`) legger du i `public/<kode>/`, og `src/server.ts` henter dem derfra.
+**Statiske filer.** Cloudflare serverer filer fra `public/` før Workeren kjører, og ser bare på stien, ikke på vertsnavnet. Filer for et fag ligger derfor alltid under `public/<kode>/` og lenkes som `/<kode>/sider/1.jpg`. På rot av `public/` ligger bare forsidens egne filer (`favicon.svg` og `robots.txt`). Filer som skal nås på rot av fagets subdomene (`/llms.txt`, `/llm/…`) legger du i `public/<kode>/`, og `src/server.ts` henter dem derfra.
 
 **State.** All tilstand i et fag går gjennom `src/subjects/<kode>/lib/store.ts`, som lager fagets lager med `createStore('<kode>')` fra `src/shared/state/store.ts`. Komponentene bruker lageret og aldri `localStorage` direkte. Regler og planen for sync står i `../../docs/state.md`. Les den før du lager nye samlinger.
 
