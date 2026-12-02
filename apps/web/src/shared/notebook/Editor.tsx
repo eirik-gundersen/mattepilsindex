@@ -5,6 +5,7 @@ import { filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blockno
 import { no as nb } from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
 import { SuggestionMenuController, getDefaultReactSlashMenuItems, useCreateBlockNote, type DefaultReactSuggestionItem } from '@blocknote/react'
+import type { Transaction } from 'prosemirror-state'
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { shareToChat } from '#/chat/snapshot'
 import { formatLatex } from '#/shared/latex/LatexButton'
@@ -30,6 +31,7 @@ type EditorProps = {
 export default function Editor({ page, notebook, links, onFirstWrite, onInsertDrop, shareClassName }: EditorProps) {
   const { files, savePage, onInsert, BLOCKS_MIME } = notebook
   const [sharing, setSharing] = useState(false)
+  const [formatting, setFormatting] = useState(false)
   const [message, setMessage] = useState('')
   const dictionary = useMemo(() => ({
     ...nb,
@@ -124,6 +126,20 @@ export default function Editor({ page, notebook, links, onFirstWrite, onInsertDr
     <div className="nb" onDropCapture={drop}>
       <div className="nb-share">
         <span role="status">{message}</span>
+        <button
+          type="button"
+          className={shareClassName}
+          disabled={formatting}
+          title="Gjør matte skrevet som tekst om til formler, i hele siden eller i blokkene du har markert. Ctrl/⌘ + Z angrer."
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={async () => {
+            setFormatting(true)
+            await latexBlocks(editor, setMessage)
+            setFormatting(false)
+          }}
+        >
+          {formatting ? 'Formaterer …' : 'Formater i LaTeX'}
+        </button>
         <button type="button" className={shareClassName} disabled={sharing} onClick={share}>
           {sharing ? 'Gjør klar …' : 'Del i chatten'}
         </button>
@@ -146,10 +162,11 @@ export default function Editor({ page, notebook, links, onFirstWrite, onInsertDr
           timer.current = setTimeout(flush, SAVE_MS)
         }}
       >
-        <SuggestionMenuController triggerCharacter="/" getItems={async (q) => filterSuggestionItems(slashItems(editor, setMessage), q)} />
+        <SuggestionMenuController triggerCharacter="/" shouldOpen={atWordStart} getItems={async (q) => filterSuggestionItems(slashItems(editor, setMessage), q)} />
         {links && (
           <SuggestionMenuController
             triggerCharacter="@"
+            shouldOpen={atWordStart}
             getItems={async (q) => filterSuggestionItems(links.map(({ href, ...item }) => ({
               ...item,
               onItemClick: () => editor.insertInlineContent([{ type: 'link', href, content: item.title }, ' ']),
@@ -191,6 +208,16 @@ function Title({ page, onChange, onEnter }: { page: NotePage; onChange: (title: 
       }}
     />
   )
+}
+
+/**
+ * Menyene («/» og «@») åpnes bare først i en blokk eller etter mellomrom. Ellers åpnet «/» i 1/RC menyen midt i en
+ * formel, og Enter valgte et menypunkt i stedet for å lage ny linje.
+ */
+function atWordStart(tr: Transaction): boolean {
+  const { $from } = tr.selection
+  if ($from.parentOffset === 0) return true
+  return /\s/.test($from.parent.textBetween($from.parentOffset - 1, $from.parentOffset, undefined, '\ufffc'))
 }
 
 function slashItems(editor: NotesEditor, say: (message: string) => void): DefaultReactSuggestionItem[] {
@@ -241,6 +268,68 @@ function inlineToText(items: Inline[]): string {
       return t
     })
     .join('')
+}
+
+type Target = { id: string; type: string; text: string }
+
+/** Ser ut som matte: tegn som = ^ _ / < >, tall og bokstaver sammen (f0, 2x) eller greske bokstaver skrevet som ord. */
+const MATHY = /[=^_/<>]|\d[a-z]|[a-z]\d|\b(pi|omega|alpha|beta|gamma|theta|lambda|tau|phi|sigma|delta|mu|sqrt|integral\w*|sum)\b/i
+
+/** Blokker med tekst, i rekkefølge, også de som ligger under andre blokker. */
+function textBlocks(blocks: readonly AnyBlock[]): Target[] {
+  return blocks.flatMap((b): Target[] => {
+    const own = Array.isArray(b.content) ? [{ id: b.id, type: b.type, text: inlineToText(b.content as Inline[]) }] : []
+    return [...own, ...textBlocks(b.children as AnyBlock[])]
+  })
+}
+
+/** Teksten per kall: godt under grensen på serveren (MAX_LATEX_INPUT). */
+const BATCH_CHARS = 3500
+
+/**
+ * Formaterer de markerte blokkene, eller hele siden. Én linje per blokk, i så få kall som mulig, og bare blokker som
+ * ser ut til å ha matte. Svaret må ha like mange linjer; da byttes innholdet i hver blokk som er endret, i én
+ * endring som Ctrl/⌘ + Z angrer.
+ */
+async function latexBlocks(editor: NotesEditor, say: (message: string) => void) {
+  const selected = editor.getSelection()?.blocks
+  const scope = selected?.length ? selected : editor.document
+  const targets = textBlocks(scope).filter((t) => t.text.trim() && !t.text.includes('\n') && MATHY.test(t.text.replace(/\$[^$]*\$/g, '')))
+  if (!targets.length) return say(selected?.length ? 'Fant ingen matte i det du har markert.' : 'Fant ingen matte på siden.')
+
+  const batches: Target[][] = [[]]
+  for (const t of targets) {
+    const cur = batches[batches.length - 1]
+    if (cur.length && cur.reduce((n, x) => n + x.text.length + 1, 0) + t.text.length > BATCH_CHARS) batches.push([t])
+    else cur.push(t)
+  }
+
+  const changes: { target: Target; text: string }[] = []
+  for (const [i, batch] of batches.entries()) {
+    say(batches.length > 1 ? `Formaterer (${i + 1} av ${batches.length}) …` : 'Formaterer …')
+    const r = await formatLatex(batch.map((t) => t.text).join('\n'))
+    if ('error' in r) return say(r.error)
+    const lines = r.text.split('\n')
+    if (lines.length !== batch.length) return say('AI-en endret linjene, så ingenting er byttet. Marker færre blokker og prøv igjen.')
+    batch.forEach((target, j) => {
+      if (lines[j].trim() && lines[j] !== target.text) changes.push({ target, text: lines[j] })
+    })
+  }
+  if (!changes.length) return say('Fant ingen matte å formatere.')
+
+  let done = 0
+  editor.transact(() => {
+    for (const { target, text } of changes) {
+      if (!editor.getBlock(target.id)) continue
+      const [first] = blocksFromText(editor, text) as unknown as Loose[]
+      if (!first) continue
+      if (first.type === 'formula' && target.type === 'paragraph') editor.updateBlock(target.id, { type: 'formula', props: first.props } as never)
+      else if (Array.isArray(first.content)) editor.updateBlock(target.id, { content: first.content } as never)
+      else continue
+      done++
+    }
+  })
+  say(done ? `Formaterte ${done} ${done === 1 ? 'blokk' : 'blokker'}. Ctrl/⌘ + Z angrer.` : 'Fant ingen matte å formatere.')
 }
 
 async function latexBlock(editor: NotesEditor, say: (message: string) => void) {
