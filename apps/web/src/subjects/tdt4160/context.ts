@@ -1,0 +1,200 @@
+// LLM-kontekst for TDT4160: hva hver side gir en chatbot som markdown. Én oppføring per side i
+// src/routes/tdt4160/, med samme sti. Se src/shared/context/context.ts og AGENTS.md.
+import { defineContext, type ContextTools } from '#/shared/context/context'
+import { examPoints, exams, getExam } from './data/exams'
+import { sheet } from './data/sheet'
+import { taskTypes } from './data/tasktypes'
+import { getTopic, topics } from './data/topics'
+import { tierInfo, type Exam, type Problem, type Tier, type Topic } from './data/types'
+import { drills } from './lib/drill'
+import { occurrences, problemsOfTopic, relevanceInfo } from './lib/exams'
+
+type Link = ContextTools['link']
+
+const bullets = (items: string[]) => items.map((i) => `- ${i.replace(/\n+/g, '\n  ')}`).join('\n')
+const section = (title: string, body: string) => (body ? `## ${title}\n\n${body}` : '')
+const join = (...parts: string[]) => parts.filter(Boolean).join('\n\n')
+
+const examLink = (e: Exam, link: Link) => link(`${e.id.toUpperCase()} ${e.title}`, `/eksamen/${e.id}`)
+const topicLink = (t: Topic, link: Link) => link(`T${t.id} ${t.title}`, `/tema/${t.id}`)
+
+const about = [
+  'Skriftlig eksamen, 100 poeng. RISC-V Reference Card og en engelsk-norsk ordliste ligger ved (fra kontinuasjonseksamen 2025).',
+  'Pensum: Patterson & Hennessy, Computer Organization and Design – RISC-V Edition (2. utg.), kapittel 1–6 og appendiks A, pluss forelesningene og øvingene.',
+  'Eksamenene fra og med høsten 2024 har samme pensum og emneansvarlig som nå. Typisk oppsett: maskinkode, kontrollsignaler i enkeltsykel- og flersykelprosessoren, ALU/multiplikator, flyttall, samlebånd, hurtigbuffer og AMAT, og teori om høyere ytelse og parallelle maskiner.',
+  'Mange oppgaver kommer i par: først svaret, så «Forklar hvordan du kom frem til …», som rettes for seg. Riktig fremgangsmåte gir poeng selv om tallet er feil.',
+]
+
+function problemMd(p: Problem) {
+  return join(
+    `### Oppgave ${p.id}${p.points != null ? ` (${p.points} p)` : ''}`,
+    p.outOfScope ? `*Utenfor dagens pensum: ${p.outOfScope}*` : '',
+    p.q,
+    p.choices ? p.choices.map((c, i) => `${String.fromCharCode(97 + i)}) ${c.text}`).join('\n') : '',
+    `**Fasit:**\n\n${p.answer}`,
+    p.explain ? `**Fremgangsmåte:**\n\n${p.explain}` : '',
+  )
+}
+
+function examMd(e: Exam) {
+  return join(
+    `${relevanceInfo[e.relevance].name}. ${e.about}${examPoints(e) ? ` Totalt ${examPoints(e)} poeng.` : ''}`,
+    `PDF-ene ligger i Canvas (krever innlogging): [oppgaver](${e.links.questions}), [sensorveiledning](${e.links.solution})${e.links.attachment ? `, [vedlegg](${e.links.attachment})` : ''}.`,
+    ...e.sections.map((s) => join(`## Oppgave ${s.num}: ${s.title}`, s.context ?? '', ...s.problems.map(problemMd))),
+  )
+}
+
+function topicMd(t: Topic, link: Link) {
+  const refs = problemsOfTopic(t.id)
+  return join(
+    t.short,
+    section('Læringsutbytte', t.goals.map((g) => `### ${g.id} ${g.title}\n\n${bullets(g.items)}`).join('\n\n')),
+    t.notes,
+    section('Formler', t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')),
+    section('Fallgruver', bullets(t.pitfalls)),
+    section('Kontrollspørsmål', t.questions.map((q, i) => `### ${i + 1}. ${q.q}\n\n${q.a}`).join('\n\n')),
+    section(
+      'Eksamensoppgaver i temaet',
+      bullets(
+        exams.flatMap((e) => {
+          const ids = refs.filter((r) => r.exam === e).map((r) => r.problem.id)
+          return ids.length ? [`${examLink(e, link)}: ${ids.join(', ')}`] : []
+        }),
+      ),
+    ),
+    section(
+      'Kilder',
+      bullets([
+        `Pensum: ${t.chapters.join(', ')}`,
+        `Forelesninger: ${t.lectures.join(', ')}`,
+        `Øvinger: ${t.exercises.join(', ')}`,
+        `Oppgaver i boka: ${t.bookProblems.join(', ')}`,
+      ]),
+    ),
+  )
+}
+
+export const context = defineContext({
+  title: 'TDT4160 Datamaskiner – eksamensøving',
+  about: 'Eksamensøving i TDT4160 Datamaskiner (NTNU) fra Mattepils: prioriterte oppgavetyper, alle eksamenene fra 2021 med fasit, temaene T1–T7 og drill.',
+  instructions: [
+    'Svar på norsk, bokmål, og bruk emnets fagord (samlebånd, hurtigbuffer, datasti, kontrollsignal, flyttall).',
+    'Vis utregninger steg for steg, slik «forklar hvordan du kom frem til»-oppgavene krever.',
+    'Bruk RISC-V-konvensjonene fra RISC-V Reference Card og Patterson & Hennessy, RISC-V-utgaven.',
+    'Spør før du viser fasiten hvis studenten vil prøve selv først.',
+  ],
+  pages: [
+    {
+      path: '/',
+      title: 'Prioritert: hva du bør gjøre først',
+      summary: 'Oppgavetypene rangert etter hvor ofte og hvor tungt de kommer på eksamen, med fremgangsmåte og feller.',
+      render: (_, { link }) =>
+        join(
+          section('Om eksamen', bullets(about)),
+          ...([1, 2, 3, 4] as Tier[]).map((tier) =>
+            section(
+              `Nivå ${tier}: ${tierInfo[tier].name}`,
+              join(
+                tierInfo[tier].blurb,
+                ...taskTypes
+                  .filter((t) => t.tier === tier)
+                  .map((t) =>
+                    join(
+                      `### ${t.title}`,
+                      `${t.task} (${t.tags.join(', ')}). Tema: ${link(`T${t.topic}`, `/tema/${t.topic}`)}.`,
+                      t.why,
+                      `Fremgangsmåte:\n\n${t.method.map((m, i) => `${i + 1}. ${m.replace(/\n+/g, '\n   ')}`).join('\n')}`,
+                      t.traps.length ? `Feller:\n\n${bullets(t.traps)}` : '',
+                      `På eksamen: ${
+                        occurrences(t)
+                          .map((r) => link(`${r.exam.id.toUpperCase()} ${r.problem.id}`, `/eksamen/${r.exam.id}`))
+                          .join(', ') || 'ingen registrert'
+                      }`,
+                    ),
+                  ),
+              ),
+            ),
+          ),
+        ),
+    },
+    {
+      path: '/eksamen',
+      title: 'Eksamener',
+      summary: 'Alle eksamenene fra 2021, gruppert etter hvor relevante de er.',
+      render: (_, { link }) =>
+        join(
+          ...([1, 2, 3] as const).map((r) =>
+            section(
+              relevanceInfo[r].name,
+              join(
+                relevanceInfo[r].blurb,
+                bullets(exams.filter((e) => e.relevance === r).map((e) => `${examLink(e, link)}: ${e.about}`)),
+              ),
+            ),
+          ),
+        ),
+    },
+    {
+      path: '/eksamen/$id',
+      title: 'Eksamen',
+      summary: 'Hele eksamenssettet med figurene som tekst, fasit og fremgangsmåte.',
+      label: ({ id }) => {
+        const e = getExam(id)
+        return e ? `${e.id.toUpperCase()} ${e.title}` : id
+      },
+      list: () => exams.map((e) => ({ id: e.id })),
+      render: ({ id }) => {
+        const e = getExam(id)
+        return e ? examMd(e) : null
+      },
+    },
+    {
+      path: '/tema',
+      title: 'Temaer',
+      summary: 'Temaene T1–T7 etter læringsutbyttet i emnet.',
+      render: (_, { link }) => bullets(topics.map((t) => `${topicLink(t, link)}: ${t.short}`)),
+    },
+    {
+      path: '/tema/$id',
+      title: 'Tema',
+      summary: 'Notater, formler, fallgruver, kontrollspørsmål med svar og eksamensoppgavene i temaet.',
+      label: ({ id }) => {
+        const t = getTopic(id)
+        return t ? `T${t.id} ${t.title}` : id
+      },
+      list: () => topics.map((t) => ({ id: t.id })),
+      render: ({ id }, { link }) => {
+        const t = getTopic(id)
+        return t ? topicMd(t, link) : null
+      },
+    },
+    {
+      path: '/ov',
+      title: 'Øv',
+      summary: 'Tilfeldige eksamensoppgaver, kontrollspørsmål som kort, og drill som lager nye oppgaver.',
+      render: (_, { link }) =>
+        join(
+          'Siden har tre moduser. Oppgavene og spørsmålene velges tilfeldig, oftest blant dem studenten har vurdert som «kan ikke» eller «usikker».',
+          bullets([
+            `Eksamensoppgaver: én oppgave om gangen fra eksamenene, kan filtreres på oppgavetype og tema. Oppgavene står på ${link('eksamenssidene', '/eksamen')}.`,
+            `Kontrollspørsmål: spørsmålene fra ${link('temaene', '/tema')}.`,
+            `Drill: nye, tilfeldige oppgaver med fasit og fremgangsmåte: ${Object.values(drills)
+              .map((d) => `${d.title} (${d.blurb})`)
+              .join('; ')}.`,
+          ]),
+          'Hvis studenten limer inn en drill-oppgave: regn den selv steg for steg, og sjekk svaret deres.',
+        ),
+    },
+    {
+      path: '/formelark',
+      title: 'Formelark',
+      summary: 'RISC-V-formatene, opcode-tabeller, kontrollsignaler og formlene fra alle temaene.',
+      render: () =>
+        join(
+          'På eksamen får man RISC-V Reference Card og ordlisten, ikke dette arket.',
+          ...sheet.map((s) => section(s.title, s.body.trim())),
+          ...topics.map((t) => section(`T${t.id} ${t.title}`, t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n'))),
+        ),
+    },
+  ],
+})

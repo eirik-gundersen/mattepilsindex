@@ -1,0 +1,119 @@
+// Layout for TDT4160: skrivebordet, oppgavelinja nederst og sidefoten med webring og besøksteller.
+import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { FeedbackButton } from '#/feedback/FeedbackButton'
+import { AskChatbot } from '#/shared/components/AskChatbot'
+import { ChatbotHint } from '#/shared/components/ChatbotHint'
+import { StorageWarning } from '#/shared/components/StorageWarning'
+import { SwitchSubject } from '#/shared/components/SwitchSubject'
+import { useHydrated } from '#/shared/state/store'
+import { Icon, type IconName } from '#/subjects/tdt4160/components/Icon'
+import { Counter, Win } from '#/subjects/tdt4160/components/ui'
+import { countVisit, store } from '#/subjects/tdt4160/lib/store'
+import appCss from '#/subjects/tdt4160/styles.css?url'
+import katexCss from 'katex/dist/katex.min.css?url'
+
+export const Route = createFileRoute('/tdt4160')({
+  head: () => ({
+    meta: [
+      { title: 'TDT4160 Datamaskiner' },
+      { name: 'description', content: 'Eksamensøving i TDT4160 Datamaskiner: prioriterte oppgavetyper, alle eksamenene med fasit, temaer og drill.' },
+    ],
+    links: [
+      { rel: 'icon', href: '/tdt4160/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'alternate', type: 'text/markdown', href: '/llms.txt', title: 'Innholdet som tekst for chatboter' },
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=VT323&display=swap' },
+      { rel: 'stylesheet', href: katexCss },
+      { rel: 'stylesheet', href: appCss },
+    ],
+  }),
+  component: Layout,
+  notFoundComponent: NotFound,
+})
+
+const tasks: { to: '/tdt4160' | '/tdt4160/tema' | '/tdt4160/eksamen' | '/tdt4160/ov' | '/tdt4160/formelark'; label: string; icon: IconName; exact?: boolean }[] = [
+  { to: '/tdt4160', label: 'Prioritert', icon: 'star', exact: true },
+  { to: '/tdt4160/eksamen', label: 'Eksamener', icon: 'floppy' },
+  { to: '/tdt4160/tema', label: 'Temaer', icon: 'folder' },
+  { to: '/tdt4160/ov', label: 'Øv', icon: 'joystick' },
+  { to: '/tdt4160/formelark', label: 'Formelark', icon: 'notepad' },
+]
+
+function Layout() {
+  const hydrated = useHydrated()
+  const [visits] = store.useStored<number>('visits', 0)
+  useEffect(countVisit, [])
+
+  return (
+    <>
+      <ChatbotHint />
+      <a className="skip" href="#innhold">
+        Til innholdet
+      </a>
+      <StorageWarning store={store} />
+      <div id="innhold" className="desk">
+        <Outlet />
+        <footer className="foot">
+          <span className="webring">
+            <span aria-hidden="true">◄</span>
+            <SwitchSubject />
+            <span aria-hidden="true">►</span>
+          </span>
+          <span className="row" style={{ gap: 6 }}>
+            Du er besøkende nr. <Counter n={hydrated ? visits : 0} />
+          </span>
+          <span className="construction">
+            <span>UNDER KONSTRUKSJON</span>
+          </span>
+          <a href="/llms.txt">llms.txt</a>
+          <FeedbackButton from="TDT4160" />
+        </footer>
+      </div>
+      <div className="taskbar">
+        <Link to="/tdt4160" className="btn start" activeOptions={{ exact: true }} aria-label="TDT4160, til forsiden">
+          <Icon name="computer" />
+          <span className="task-label">TDT4160</span>
+        </Link>
+        <nav aria-label="Sider">
+          {tasks.map((t) => (
+            <Link key={t.to} to={t.to} className="btn task" activeOptions={{ exact: !!t.exact }} activeProps={{ 'aria-current': 'page' }}>
+              <Icon name={t.icon} />
+              <span className="task-label">{t.label}</span>
+            </Link>
+          ))}
+        </nav>
+        <div className="tray">
+          <AskChatbot className="btn btn-sm" />
+          <Clock />
+        </div>
+      </div>
+    </>
+  )
+}
+
+function Clock() {
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => {
+    setNow(new Date())
+    const t = setInterval(() => setNow(new Date()), 15_000)
+    return () => clearInterval(t)
+  }, [])
+  return <span className="tray-clock">{now ? now.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>
+}
+
+function NotFound() {
+  return (
+    <Win title="Feil" icon="question" as="h1">
+      <div className="sunken">
+        <p>Fant ikke siden. En generell beskyttelsesfeil har oppstått i TDT4160.EXE.</p>
+      </div>
+      <div className="row">
+        <Link to="/tdt4160" className="btn btn-primary">
+          OK
+        </Link>
+      </div>
+    </Win>
+  )
+}

@@ -1,7 +1,7 @@
 // Oppgaven slik den stilles på eksamen, med figur. Det eneste man ser mens man forbereder seg.
 import type { Topic } from '../data/types'
 import { TopicFigure } from './figures'
-import { Md } from './Md'
+import { Md } from '#/shared/components/Md'
 
 export function Prompt({ topic }: { topic: Topic }) {
   return (

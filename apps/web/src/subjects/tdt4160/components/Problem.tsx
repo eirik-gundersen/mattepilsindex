@@ -1,0 +1,132 @@
+// Én eksamensoppgave: tekst, flervalg, fasit og egenvurdering.
+import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { Md } from '#/shared/components/Md'
+import { useHydrated } from '#/shared/state/store'
+import { problemAnchor, type ProblemRef } from '../data/exams'
+import { topicNames } from '../data/topics'
+import type { Problem, Section } from '../data/types'
+import { setProblemLevel, store, type ChoiceEvent, type ProblemState } from '../lib/store'
+import { LevelPicker } from './ui'
+
+const kindName = { svar: 'svar', forklar: 'forklar', flervalg: 'flervalg' } as const
+
+export function ProblemCard({ p, withSource, onRated }: { p: ProblemRef; withSource?: boolean; onRated?: () => void }) {
+  const hydrated = useHydrated()
+  const row = store.useRow<ProblemState>('problems', p.key)
+  const [open, setOpen] = useState(false)
+  const { problem, exam } = p
+
+  return (
+    <article className="sunken prob stack" id={problemAnchor(problem.id)} style={{ gap: 10 }} aria-labelledby={`h-${problemAnchor(problem.id)}`}>
+      <div className="prob-head">
+        <h3 className="prob-num" id={`h-${problemAnchor(problem.id)}`}>
+          {withSource ? `${exam.id.toUpperCase()} ${problem.id}` : problem.id}
+        </h3>
+        {problem.points != null && <span className="prob-pts">{problem.points} p</span>}
+        <Link to="/tdt4160/tema/$id" params={{ id: problem.topic }} className="tag">
+          T{problem.topic} {topicNames[problem.topic]}
+        </Link>
+        <span className="tag">{kindName[problem.kind]}</span>
+        {problem.outOfScope && <span className="oos" title={problem.outOfScope}>Utenfor pensum nå: {problem.outOfScope}</span>}
+      </div>
+
+      <Md>{problem.q}</Md>
+      {problem.kind === 'flervalg' && problem.choices && <Choices refKey={p.key} problem={problem} onCheck={() => setOpen(true)} />}
+
+      <div className="row">
+        <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Skjul fasit' : 'Vis fasit'}
+        </button>
+        <span style={{ flex: 1 }} />
+        <LevelPicker
+          label={`Hvor godt kan du oppgave ${problem.id}?`}
+          level={hydrated ? row?.level : undefined}
+          disabled={!hydrated}
+          onChange={(l) => {
+            setProblemLevel(p.key, l)
+            if (l !== undefined) onRated?.()
+          }}
+        />
+      </div>
+
+      {open && (
+        <div className="answer">
+          <span className="answer-label">Fasit</span>
+          <Md>{problem.answer}</Md>
+          {problem.explain && (
+            <>
+              <span className="answer-label">Fremgangsmåte</span>
+              <Md>{problem.explain}</Md>
+            </>
+          )}
+        </div>
+      )}
+    </article>
+  )
+}
+
+function Choices({ refKey, problem, onCheck }: { refKey: string; problem: Problem; onCheck: () => void }) {
+  const choices = problem.choices ?? []
+  const [picked, setPicked] = useState<Set<number>>(new Set())
+  const [checked, setChecked] = useState(false)
+  const multi = choices.filter((c) => c.correct).length !== 1
+  const name = `c-${refKey}`
+
+  const check = () => {
+    const ok = choices.every((c, i) => c.correct === picked.has(i))
+    store.log<ChoiceEvent>('choice', { ref: refKey, ok })
+    setChecked(true)
+    onCheck()
+  }
+
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+      <legend className="sr-only">Alternativer{multi ? ' (ett eller flere)' : ''}</legend>
+      <ul className="choices">
+        {choices.map((c, i) => {
+          const mark = checked ? (c.correct ? 'right' : picked.has(i) ? 'wrong' : '') : ''
+          return (
+            <li key={i}>
+              <label className={`choice ${mark}`}>
+                <input
+                  type={multi ? 'checkbox' : 'radio'}
+                  name={name}
+                  checked={picked.has(i)}
+                  onChange={(e) => {
+                    setChecked(false)
+                    setPicked((prev) => {
+                      const next = new Set(multi ? prev : [])
+                      if (e.target.checked) next.add(i)
+                      else next.delete(i)
+                      return next
+                    })
+                  }}
+                />
+                <Md>{c.text}</Md>
+                {checked && c.correct && <span aria-label="riktig">✔</span>}
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="row" style={{ marginTop: 6 }}>
+        <button type="button" className="btn btn-sm" onClick={check} disabled={!picked.size}>
+          Sjekk
+        </button>
+        {multi && <span className="muted" style={{ fontSize: '0.8125rem' }}>Ett eller flere riktige</span>}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Det som gjelder alle deloppgavene i en seksjon: figur, tabeller, kode. */
+export function SectionContext({ section }: { section: Section }) {
+  if (!section.context) return null
+  return (
+    <div className="groupbox figure-win">
+      <span className="legend">figur.txt</span>
+      <Md>{section.context}</Md>
+    </div>
+  )
+}

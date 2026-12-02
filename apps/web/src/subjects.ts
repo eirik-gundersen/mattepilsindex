@@ -16,6 +16,7 @@ export type Subject = {
 }
 
 export const subjects = [
+  { code: 'tdt4160', name: 'Datamaskiner', kind: 'app' },
   { code: 'ttt4265', name: 'Elektronisk systemdesign II', kind: 'app' },
   // Peker til den gamle Worker-en på ttk.mattepils.no til ttk4115.mattepils.no er koblet til denne appen (docs/overgang.md).
   { code: 'ttk4115', name: 'Lineær systemteori', kind: 'app', url: 'https://ttk.mattepils.no' },

@@ -1,0 +1,62 @@
+// All tilstand i TDT4160 går gjennom dette lageret. Se src/shared/state/store.ts og docs/state.md.
+//
+//  samling / nøkkel        innhold
+//  ──────────────────────────────────────────────────────────────────────────
+//  problems/<eks>:<oppg>   ProblemState   egenvurdering av en eksamensoppgave, f.eks. problems/d25:1.1
+//  questions/<tema>.<id>   QuestionState  egenvurdering av et kontrollspørsmål
+//  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
+//  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'choice', 'tasktype' og 'drill'
+//  visits                  number         antall besøk (teller én gang per sidelasting)
+//  ui:*                    visningsvalg, synkes ikke
+import { createStore } from '#/shared/state/store'
+
+export const store = createStore('tdt4160')
+
+/** 0 = kan ikke, 1 = usikker, 2 = kan. Mangler = ikke vurdert. */
+export type Level = 0 | 1 | 2
+export const levelNames: Record<Level, string> = { 0: 'Kan ikke', 1: 'Usikker', 2: 'Kan' }
+export const levelSlug = (l: Level | undefined) => (l === undefined ? 'ny' : (['nei', 'usikker', 'kan'] as const)[l])
+
+export type ProblemState = { level?: Level }
+export type QuestionState = { level?: Level }
+export type TaskTypeState = { done?: boolean }
+
+/** Hendelsene. `ref` er nøkkelen til raden det gjelder. */
+export type ProblemEvent = { ref: string; level: Level | null }
+export type QuestionEvent = { ref: string; level: Level | null }
+export type ChoiceEvent = { ref: string; ok: boolean }
+export type TaskTypeEvent = { ref: string; done: boolean }
+export type DrillEvent = { drill: string; ok: boolean }
+
+export const questionKey = (topic: string, question: string) => `${topic}.${question}`
+
+export function setProblemLevel(key: string, level: Level | undefined) {
+  store.put<ProblemState>('problems', key, { level })
+  store.log<ProblemEvent>('problem', { ref: key, level: level ?? null })
+}
+
+export function setQuestionLevel(key: string, level: Level | undefined) {
+  store.put<QuestionState>('questions', key, { level })
+  store.log<QuestionEvent>('question', { ref: key, level: level ?? null })
+}
+
+/** Egenvurderingene som oppslag: nøkkel → nivå. */
+export function useLevels(collection: 'problems' | 'questions'): Record<string, Level | undefined> {
+  const rows = store.useRows<ProblemState>(collection)
+  const out: Record<string, Level | undefined> = {}
+  for (const r of rows) out[r.id] = r.level
+  return out
+}
+
+export function setTaskTypeDone(id: string, done: boolean) {
+  store.put<TaskTypeState>('tasktypes', id, { done })
+  store.log<TaskTypeEvent>('tasktype', { ref: id, done })
+}
+
+let counted = false
+/** Teller besøket én gang per sidelasting (til besøkstelleren nederst). */
+export function countVisit() {
+  if (counted) return
+  counted = true
+  store.update<number>('visits', 0, (n) => n + 1)
+}

@@ -10,7 +10,7 @@ import { questionKey } from '../lib/store'
 import { hasOwnQuestionFigure } from './figures'
 import { Icon } from './Icon'
 import { LevelIcon, LevelPicker } from './Level'
-import { Md } from './Md'
+import { Md } from '#/shared/components/Md'
 import { QuestionContext } from './QuestionContext'
 
 export function Answer({ topic }: { topic: Topic }) {

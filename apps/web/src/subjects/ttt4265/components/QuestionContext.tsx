@@ -2,7 +2,7 @@
 import { getTopic } from '../data/topics'
 import type { Topic } from '../data/types'
 import { QuestionFigure, hasOwnQuestionFigure } from './figures'
-import { Md } from './Md'
+import { Md } from '#/shared/components/Md'
 
 export function QuestionContext({ topic, figure = true }: { topic: Topic; figure?: boolean }) {
   // Figuren til tema 16 er kretsen fra tema 18, så skjermlesere får teksten derfra.

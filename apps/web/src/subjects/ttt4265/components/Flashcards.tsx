@@ -13,7 +13,7 @@ import { levelNames, store, type Level } from '../lib/store'
 import { Icon } from './Icon'
 import { LevelIcon } from './Level'
 import { Links } from './Links'
-import { Md } from './Md'
+import { Md } from '#/shared/components/Md'
 import { QuestionContext } from './QuestionContext'
 
 type Props = { utvalg: string | undefined; onUtvalg: (utvalg: string) => void }

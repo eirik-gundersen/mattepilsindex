@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- TDT4160: klokkesignal med markerte stigende flanker, på en flis med hard skygge (neo-brutalisme). -->
+  <rect x="10" y="10" width="52" height="52" rx="3" fill="#0d0d0d"/>
+  <rect x="4" y="4" width="52" height="52" rx="3" fill="#7ee081" stroke="#0d0d0d" stroke-width="4"/>
+  <path d="M11 42 H19 V18 H30 V42 H38 V18 H49" fill="none" stroke="#0d0d0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#ff6b9d" stroke="#0d0d0d" stroke-width="3">
+    <circle cx="19" cy="30" r="5"/>
+    <circle cx="38" cy="30" r="5"/>
+  </g>
+</svg>
