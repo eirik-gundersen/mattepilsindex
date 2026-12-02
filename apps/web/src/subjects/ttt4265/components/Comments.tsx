@@ -1,6 +1,7 @@
 // Kommentarer til én video. Lagringen ligger i lib/comments.ts.
 import { useId, useRef, useState, type FormEvent } from 'react'
 import { addComment, COMMENTS_NOTICE, editComment, removeComment, useComments, type CommentInput, type VideoComment } from '../lib/comments'
+import { noteToHtml } from '../lib/noteFormat'
 import { formatTime, parseTime } from '../lib/time'
 import { Icon } from './Icon'
 import { useHydrated } from '#/shared/state/store'
@@ -52,7 +53,7 @@ function CommentView({ comment: c, onSeek, onEdit }: { comment: VideoComment; on
           ))}
         <span className="small muted">{new Date(c.createdAt).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
       </div>
-      <p className="comment-text">{c.text}</p>
+      <p className="comment-text" dangerouslySetInnerHTML={{ __html: noteToHtml(c.text) }} />
       <div className="row">
         <button type="button" className="btn btn-icon" onClick={onEdit} aria-label="Rediger" title="Rediger">
           <Icon name="edit" />
@@ -107,7 +108,7 @@ function CommentForm({ initial, submit, onSubmit, onCancel, getCurrentTime }: Fo
       <div className="field">
         <textarea
           aria-label={initial ? 'Rediger kommentar' : 'Ny kommentar'}
-          placeholder={initial ? undefined : 'Kommentar'}
+          placeholder={initial ? undefined : 'Kommentar. Formler: $x^2$'}
           className="input"
           rows={3} value={text} onChange={(e) => write(e.target.value)} disabled={!hydrated} />
       </div>
