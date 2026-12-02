@@ -5,7 +5,7 @@ const exam: Exam = {
   title: 'Ordinær eksamen 2025',
   date: '2025-12-11',
   relevance: 1,
-  about: 'Digital eksamen 11. desember 2025 med maskinkodefelt, korte tallsvar og forklaringsoppgaver, totalt 100 poeng. RISC-V Reference Card og engelsk-norsk ordliste var vedlagt.',
+  about: '100 p: maskinkode, tallsvar og forklaring.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098874',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098875',

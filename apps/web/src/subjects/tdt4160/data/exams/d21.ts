@@ -70,7 +70,7 @@ const exam: Exam = {
   title: 'Ordinær eksamen 2021',
   date: '2021-11-30',
   relevance: 3,
-  about: 'Hjemmeeksamen i Inspera med flervalg, utfylling og dra-og-slipp. Flere oppgaver bruker ARM-assembly eller den fiktive prosessoren Knot-60.',
+  about: 'Hjemmeeksamen: flervalg, utfylling, ARM og Knot-60.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098894',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098895',

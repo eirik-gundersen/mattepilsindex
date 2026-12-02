@@ -42,9 +42,6 @@ function Topics() {
           )
         })}
       </ul>
-      <p className="muted" style={{ fontSize: '0.8125rem' }}>
-        Øverst: kontrollspørsmål du kan. Nederst: eksamensoppgaver du kan fra dagens pensum.
-      </p>
     </Win>
   )
 }

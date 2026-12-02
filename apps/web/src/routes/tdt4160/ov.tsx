@@ -149,7 +149,7 @@ function Problems({ type, tema, review }: { type?: string; tema?: TopicId; revie
         {!tt && !review && (
           <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
             <input type="checkbox" checked={!hydrated || scope === 'nye'} onChange={(e) => setScope(e.target.checked ? 'nye' : 'alle')} />
-            Bare samme pensum
+            Nytt pensum
           </label>
         )}
         <span className="muted" style={{ fontSize: '0.8125rem' }}>
@@ -158,20 +158,20 @@ function Problems({ type, tema, review }: { type?: string; tema?: TopicId; revie
       </div>
 
       {!current ? (
-        <p className="empty">{hydrated ? 'Ingen oppgaver i utvalget.' : 'Laster …'}</p>
+        <p className="empty">{hydrated ? 'Ingen oppgaver.' : 'Laster …'}</p>
       ) : (
         <>
           <PracticeKeys />
           <div key={`${current.key}-${round}`} className="stack ux-anchor" style={{ gap: 10 }} ref={card} tabIndex={-1} role="group" aria-label="Eksamensoppgave">
             <Link to="/tdt4160/eksamen/$id" params={{ id: current.exam.id }} hash={problemAnchor(current.problem.id)} style={{ fontSize: '0.875rem' }}>
-              {current.exam.title}, oppgave {current.problem.id}
+              {current.exam.id.toUpperCase()} {current.problem.id}
             </Link>
             <SectionContext section={current.section} />
             <ProblemCard p={current} withSource onNext={next} onRated={focusNext} />
           </div>
           <div className="row">
             <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
-              Neste oppgave ►
+              Neste ►
             </button>
           </div>
         </>
@@ -221,12 +221,12 @@ function Cards({ tema }: { tema?: TopicId }) {
           </div>
           <div className="row">
             <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
-              Neste spørsmål ►
+              Neste ►
             </button>
           </div>
         </>
       ) : (
-        <p className="empty">{hydrated ? 'Ingen spørsmål i utvalget.' : 'Laster …'}</p>
+        <p className="empty">{hydrated ? 'Ingen spørsmål.' : 'Laster …'}</p>
       )}
     </>
   )
@@ -289,7 +289,7 @@ function Drill({ type }: { type: DrillId }) {
           <span>Riktig {stats.correct} av {stats.attempts}</span>
         </div>
         {!task ? (
-          <p className="empty">Lager oppgave …</p>
+          <p className="empty">Laster …</p>
         ) : (
           <form
             className="stack"
@@ -305,7 +305,7 @@ function Drill({ type }: { type: DrillId }) {
             </div>
             {type === 'koding' && (
               <p className="muted" style={{ fontSize: '0.8125rem' }}>
-                Her er funct7 = 0100000 for sub og sra. Bruk eksamenstabellen for sub på d25, k25 og k26.
+                funct7 = 0100000 for sub og sra (d25, k25, k26: se tabellen der).
               </p>
             )}
             <div className="fields">

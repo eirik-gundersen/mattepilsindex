@@ -42,7 +42,7 @@ const exam: Exam = {
   title: 'Kontinuasjonseksamen 2022',
   date: '2022-08-20',
   relevance: 3,
-  about: 'Digital eksamen i Inspera med alle hjelpemidler tillatt. Settet har fritekstsvar, utfylling av mikroinstruksjonsord for UFF2 og en oppgave i ARM Thumb-2.',
+  about: 'Alle hjelpemidler. Fritekst, UFF2-mikroinstruksjoner og ARM Thumb-2.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098891',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098892',

@@ -80,10 +80,10 @@ function ExamPage({ exam }: { exam: Exam }) {
         <Progress done={known} total={all.length} label="Oppgaver du kan" />
         <div className="row">
           <a className="btn btn-sm" href={exam.links.questions} target="_blank" rel="noreferrer">
-            Oppgaver (PDF, Canvas)
+            Oppgaver (PDF)
           </a>
           <a className="btn btn-sm" href={exam.links.solution} target="_blank" rel="noreferrer">
-            Sensorveiledning (PDF, Canvas)
+            Fasit (PDF)
           </a>
           {exam.links.attachment && (
             <a className="btn btn-sm" href={exam.links.attachment} target="_blank" rel="noreferrer">
@@ -126,9 +126,8 @@ function ExamPage({ exam }: { exam: Exam }) {
         </button>
       </div>
 
-      {visibleSections.length === 0 && <p className="sunken" role="status">Ingen oppgaver i utvalget.</p>}
-      {linkedProblem && !matches(linkedProblem.id) && <p className="sunken">Oppgave {linkedProblem.id} vises fordi du fulgte en lenke.</p>}
-      {exam.sections.map((s) => (
+      {visibleSections.length === 0 && <p className="sunken" role="status">Ingen oppgaver.</p>}
+            {exam.sections.map((s) => (
         <Win
           key={s.num}
           id={`s-${s.num}`}

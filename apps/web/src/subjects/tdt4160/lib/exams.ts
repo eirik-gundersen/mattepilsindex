@@ -4,9 +4,9 @@ import type { Level } from './store'
 import type { Relevance, TaskType, TopicId } from '../data/types'
 
 export const relevanceInfo: Record<Relevance, { name: string; short: string; blurb: string }> = {
-  1: { name: 'Samme pensum som nå', short: 'Samme pensum', blurb: 'Fra høsten 2024, da læreboka og emnet ble lagt om. Disse ligner mest på eksamen i år.' },
-  2: { name: 'Samme faglærer, annet pensum', short: 'Annet pensum', blurb: 'Laget av nåværende emneansvarlig, men før omleggingen.' },
-  3: { name: 'Eldre eksamener', short: 'Eldre', blurb: 'Annet pensum og andre faglærere, mye flervalg. God trening, men mindre relevant.' },
+  1: { name: 'Nytt pensum (fra H24)', short: 'Nytt pensum', blurb: 'Fra høsten 2024, da læreboka og emnet ble lagt om. Disse ligner mest på eksamen i år.' },
+  2: { name: 'Samme faglærer, gammelt pensum', short: 'Annet pensum', blurb: 'Laget av nåværende emneansvarlig, men før omleggingen.' },
+  3: { name: 'Eldre', short: 'Eldre', blurb: 'Annet pensum og andre faglærere, mye flervalg. God trening, men mindre relevant.' },
 }
 
 /** Forekomstene til en oppgavetype som finnes i dataene, nyeste eksamen først. */

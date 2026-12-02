@@ -5,7 +5,7 @@ const exam: Exam = {
   title: 'Ordinær eksamen 2023',
   date: '2023-12-02',
   relevance: 3,
-  about: 'Digital skoleeksamen med korte fritekstsvar, kretskoblinger, RISC-V og tidsdiagram for samlebånd. Poengfeltene følger deloppgaveteksten der denne avviker fra seksjonsmaks i Inspera eller fra sensorveiledningen.',
+  about: 'Korte svar, kretser, RISC-V og samlebånd.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098884',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098885',

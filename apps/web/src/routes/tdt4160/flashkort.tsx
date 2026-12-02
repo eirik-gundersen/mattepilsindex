@@ -70,12 +70,8 @@ function Flashcards() {
       title="FLASHKORT.EXE"
       icon="cards"
       as="h1"
-      status={[deck?.name ?? 'Alle bunker', `${known}/${pool.length} kan`, current ? (revealed ? 'Svaret vises' : 'Skjult svar') : '']}
+      status={[deck?.name ?? 'Alle bunker', `${known}/${pool.length} kan`]}
     >
-      <p className="lede">
-        Kort fra kontrollspørsmålene, formlene, fallgruvene og oppgavetypene. Snu kortet, vurder deg selv, og kort du ikke kan kommer oftere tilbake.
-      </p>
-
       <div className="row">
         <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
           Bunke
@@ -118,7 +114,7 @@ function Flashcards() {
               </span>
             </span>
             <Link to="/tdt4160/tema/$id" params={{ id: current.topic }} className="btn btn-sm">
-              Les om temaet
+              Tema
             </Link>
           </div>
 
@@ -144,7 +140,7 @@ function Flashcards() {
                 <Md>{current.back}</Md>
               </div>
             ) : (
-              <p className="muted flash-hint">Trykk for å se svaret.</p>
+              <p className="muted flash-hint">Trykk for svar</p>
             )}
           </div>
 
@@ -156,9 +152,6 @@ function Flashcards() {
               Neste ►
             </button>
             <span style={{ flex: 1 }} />
-            <span className="muted" style={{ fontSize: '0.8125rem' }}>
-              Hvor godt kan du det?
-            </span>
             <div className="lvl-pick" role="group" aria-label="Vurder kortet">
               {([0, 1, 2] as Level[]).map((l) => (
                 <button key={l} type="button" className="btn btn-sm" disabled={!revealed} aria-pressed={levelOf(current) === l} onClick={() => rate(l)}>

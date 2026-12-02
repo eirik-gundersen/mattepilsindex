@@ -5,7 +5,7 @@ const exam: Exam = {
   title: 'Kontinuasjonseksamen 2026',
   date: '2026-08-06',
   relevance: 1,
-  about: 'RISC-V-sett med korte svar og separate forklaringsoppgaver. Sensorveiledningen har et appendiks med initialisering av samlebåndsoppgaven.',
+  about: 'RISC-V, korte svar og forklaring.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1122850',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1122849',

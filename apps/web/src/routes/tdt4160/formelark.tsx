@@ -16,7 +16,7 @@ function Sheet() {
     <>
       <Win title="Formelark" icon="notepad" as="h1">
         <p className="lede">
-          Kun til øving. På eksamen får du RISC-V Reference Card og ordlisten.
+          Ikke tillatt på eksamen.
         </p>
       </Win>
       <div className="cols cols-even">
@@ -33,7 +33,7 @@ function Sheet() {
                   ))}
                 </div>
                 <Link to="/tdt4160/tema/$id" params={{ id: t.id }} style={{ fontSize: '0.8125rem' }}>
-                  Til temaet
+                  Tema
                 </Link>
               </Win>
             ) : null,

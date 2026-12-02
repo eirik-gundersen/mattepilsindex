@@ -5,7 +5,7 @@ const exam: Exam = {
   title: 'Ordinær eksamen 2024',
   date: '2024-12-11',
   relevance: 1,
-  about: 'Firetimers eksamen i Inspera med 100 poeng fordelt på fem hovedoppgaver. RISC-V Reference Card og engelsk-norsk fagordliste fulgte oppgavesettet.',
+  about: '100 p, fem oppgaver.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098879',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098880',

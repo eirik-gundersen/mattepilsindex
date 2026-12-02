@@ -26,9 +26,6 @@ function Exams() {
             <h2 className="pixel" style={{ fontSize: '1.5rem', fontWeight: 400, lineHeight: 1.1 }}>
               {relevanceInfo[r].name}
             </h2>
-            <p className="muted" style={{ fontSize: '0.875rem' }}>
-              {relevanceInfo[r].blurb}
-            </p>
           </div>
           <ul className="files sunken" style={{ padding: 0 }}>
             {list.map((e) => {

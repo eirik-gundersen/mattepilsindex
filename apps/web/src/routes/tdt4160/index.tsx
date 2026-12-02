@@ -19,11 +19,9 @@ import { setTaskTypeDone, store, useLevels, type Level, type TaskTypeState } fro
 export const Route = createFileRoute('/tdt4160/')({ component: Prioritert })
 
 const news = [
-  'Spørretime med faglærer 14. desember kl. 13:15 i F1 (ikke opptak)',
-  'RISC-V Reference Card og ordlisten ligger ved eksamen',
-  'Eksamenene fra og med høsten 2024 har samme pensum som i år',
-  '«Forklar hvordan du kom frem til …» gir egne poeng: vis fremgangsmåten',
-  'Øv på maskinkode til det går av seg selv: den kommer hver gang',
+  'Spørretime 14. des. 13:15 i F1',
+  'Hjelpemidler: RISC-V Reference Card og ordliste',
+  '«Forklar» gir egne poeng',
 ]
 
 function openTaskType(anchor: string) {
@@ -71,11 +69,11 @@ function Prioritert() {
               Neste: {next.title}
             </a>
           ) : (
-            <span>Alle oppgavetyper er krysset av.</span>
+            <span>Alt krysset av.</span>
           )}
           {reviewCount > 0 && (
             <Link to="/tdt4160/ov" search={{ modus: 'oppgaver', vurdering: 'repeter' }} className="btn">
-              Repeter {reviewCount} {reviewCount === 1 ? 'oppgave' : 'oppgaver'}
+              Repeter ({reviewCount})
             </Link>
           )}
           <Link to="/tdt4160/ov" search={{ modus: 'drill', type: drill }} className="btn">
@@ -86,12 +84,11 @@ function Prioritert() {
 
       <div className="cols">
         <div className="stack">
-          <Win title="Prioriterte oppgavetyper" icon="star">
-            <p className="lede">Start øverst. Kryss av når du kan oppgavetypen.</p>
+          <Win title="Oppgavetyper" icon="star">
             <Progress done={done.size} total={taskTypes.length} label="Oppgavetyper gjort" />
             <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
               <input type="checkbox" checked={hydrated && hideDone} onChange={(e) => setHideDone(e.target.checked)} />
-              Skjul avkryssede
+              Skjul gjort
             </label>
           </Win>
 
@@ -107,9 +104,6 @@ function Prioritert() {
                 dim={tier > 2}
                 className="tier"
               >
-                <p className="muted" style={{ fontSize: '0.875rem' }}>
-                  {tierInfo[tier].blurb}
-                </p>
                 <div className="stack" style={{ gap: 6 }}>
                   {list.map((t) => (
                     <TaskTypeItem key={t.id} t={t} done={done.has(t.id)} hydrated={hydrated} levels={levels} />
@@ -122,48 +116,24 @@ function Prioritert() {
 
         <div className="stack">
           <Anatomy exams={recent} />
-          <Win title="Snarveier" icon="computer">
+          <Win title="Drill" icon="computer">
             <ul className="icons">
               <li>
                 <Link to="/tdt4160/ov" search={{ modus: 'drill', type: 'koding' }} className="icon-tile">
                   <Icon name="chip" large />
-                  <span className="icon-name">Maskinkode-drill</span>
+                  <span className="icon-name">Maskinkode</span>
                 </Link>
               </li>
               <li>
                 <Link to="/tdt4160/ov" search={{ modus: 'drill', type: 'flyttall' }} className="icon-tile">
                   <Icon name="chip" large />
-                  <span className="icon-name">Flyttall-drill</span>
+                  <span className="icon-name">Flyttall</span>
                 </Link>
               </li>
               <li>
                 <Link to="/tdt4160/ov" search={{ modus: 'drill', type: 'cache' }} className="icon-tile">
                   <Icon name="chip" large />
-                  <span className="icon-name">Cache-drill</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/tdt4160/ov" className="icon-tile">
-                  <Icon name="joystick" large />
-                  <span className="icon-name">Tilfeldig oppgave</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/tdt4160/flashkort" className="icon-tile">
-                  <Icon name="cards" large />
-                  <span className="icon-name">Flashkort</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/tdt4160/eksamen" className="icon-tile">
-                  <Icon name="floppy" large />
-                  <span className="icon-name">Alle eksamener</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/tdt4160/formelark" className="icon-tile">
-                  <Icon name="notepad" large />
-                  <span className="icon-name">Formelark</span>
+                  <span className="icon-name">Cache</span>
                 </Link>
               </li>
             </ul>
@@ -204,9 +174,8 @@ function TaskTypeItem({ t, done, hydrated, levels }: { t: TaskType; done: boolea
             Kan denne
           </label>
         </div>
-        <Md>{t.why}</Md>
         <div>
-          <h3>Slik gjør du det</h3>
+          <h3>Metode</h3>
           <ol className="steps">
             {t.method.map((m, i) => (
               <li key={i}>
@@ -243,12 +212,12 @@ function TaskTypeItem({ t, done, hydrated, levels }: { t: TaskType; done: boolea
         <div className="row">
           {recent.length > 0 && (
             <Link to="/tdt4160/ov" search={{ modus: 'oppgaver', type: t.id }} className="btn btn-sm">
-              Øv på disse ({refs.length})
+              Øv ({refs.length})
             </Link>
           )}
           {t.drill && (
             <Link to="/tdt4160/ov" search={{ modus: 'drill', type: t.drill }} className="btn btn-sm">
-              Start drill
+              Drill
             </Link>
           )}
           <Link to="/tdt4160/tema/$id" params={{ id: t.topic }} className="btn btn-sm">
@@ -265,7 +234,6 @@ function Anatomy({ exams }: { exams: Exam[] }) {
   if (!exams.length) return null
   return (
     <Win title="Poeng per oppgave" icon="floppy">
-      <p style={{ fontSize: '0.8125rem' }}>Samme pensum som nå. Fargene viser temaene.</p>
       <div className="stack" style={{ gap: 8 }}>
         {exams.map((e) => {
           const parts = e.sections.map((s) => ({

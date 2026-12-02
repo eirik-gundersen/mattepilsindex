@@ -51,7 +51,7 @@ export function ProblemCard({
           T{problem.topic} {topicNames[problem.topic]}
         </Link>
         <span className="tag">{kindName[problem.kind]}</span>
-        {problem.outOfScope && <span className="oos" title={problem.outOfScope}>Utenfor pensum nå: {problem.outOfScope}</span>}
+        {problem.outOfScope && <span className="oos" title={problem.outOfScope}>Utenfor pensum</span>}
       </div>
 
       <Md>{problem.q}</Md>

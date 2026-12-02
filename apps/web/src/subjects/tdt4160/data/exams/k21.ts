@@ -144,7 +144,7 @@ const exam: Exam = {
   title: 'Kontinuasjonseksamen 2021',
   date: '2021-08-09',
   relevance: 3,
-  about: 'Hjemmeeksamen i Inspera med flervalg, utfylling og fritekst. Oppgavene bruker blant annet IJVM og det fiktive instruksjonssettet Mandarax.',
+  about: 'Hjemmeeksamen: flervalg, utfylling, IJVM og Mandarax.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098896',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098897',

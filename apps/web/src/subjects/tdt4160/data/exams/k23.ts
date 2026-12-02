@@ -5,7 +5,7 @@ const exam: Exam = {
   title: 'Kontinuasjonseksamen 2023',
   date: '2023-08-11',
   relevance: 3,
-  about: 'Digital skoleeksamen med korte fritekstsvar og oppgaver om buss, en oppgitt mikroarkitektur, samlebånd og virtuelt minne. Siste oppgave bruker ARM-assembly med referansekort som vedlegg.',
+  about: 'Korte svar: buss, mikroarkitektur, samlebånd, virtuelt minne og ARM.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098886',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098887',

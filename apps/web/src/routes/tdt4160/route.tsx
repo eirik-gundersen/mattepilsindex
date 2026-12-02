@@ -83,9 +83,7 @@ function Layout() {
             <SwitchSubject />
             <span aria-hidden="true">►</span>
           </span>
-          <span className="row" style={{ gap: 6 }}>
-            Du er besøkende nr. <Counter n={hydrated ? visits : 0} />
-          </span>
+          <Counter n={hydrated ? visits : 0} />
           <span className="construction">
             <span>UNDER KONSTRUKSJON</span>
           </span>
@@ -145,7 +143,7 @@ function NotFound() {
   return (
     <Win title="Feil" icon="question" as="h1">
       <div className="sunken">
-        <p>Fant ikke siden. En generell beskyttelsesfeil har oppstått i TDT4160.EXE.</p>
+        <p>Fant ikke siden.</p>
       </div>
       <div className="row">
         <Link to="/tdt4160" className="btn btn-primary">

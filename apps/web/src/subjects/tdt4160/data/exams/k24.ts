@@ -5,7 +5,7 @@ const exam: Exam = {
   title: 'Kontinuasjonseksamen 2024',
   date: '2024-08-07',
   relevance: 2,
-  about: 'Firetimers eksamen i Inspera med 100 poeng fordelt på fem hovedoppgaver. Settet har RISC-V, digitalteknikk, samlebånd og regneoppgaver om hurtigbuffer og akseleratorer.',
+  about: '100 p: RISC-V, digitalteknikk, samlebånd, cache og akseleratorer.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098881',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098882',

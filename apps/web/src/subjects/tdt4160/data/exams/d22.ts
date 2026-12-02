@@ -21,7 +21,7 @@ const exam: Exam = {
   title: 'Ordinær eksamen 2022',
   date: '2022-12-07',
   relevance: 3,
-  about: 'Digital skoleeksamen med fritekstsvar og utfylling av tabeller. Settet bruker en egen Uff3-datasti og ARM-assembly.',
+  about: 'Fritekst og tabeller. Uff3-datasti og ARM.',
   links: {
     questions: 'https://ntnu.instructure.com/courses/24542/files/1098889',
     solution: 'https://ntnu.instructure.com/courses/24542/files/1098890',

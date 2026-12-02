@@ -79,10 +79,10 @@ function TopicPage({ topic }: { topic: Topic }) {
             </div>
             <div className="row">
               <Link to="/tdt4160/ov" search={{ modus: 'sporsmal', tema: topic.id }} className="btn">
-                Øv med kort
+                Øv
               </Link>
               <Link to="/tdt4160/flashkort" search={{ tema: topic.id }} className="btn">
-                Flashkort for temaet
+                Flashkort
               </Link>
             </div>
           </Win>
