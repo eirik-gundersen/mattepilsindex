@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Tex, texToHtml } from '#/shared/components/Tex'
 import type { Topic } from '../data/types'
+import { trackQuestionRated } from '../lib/analytics'
 import { setQuestionLevel, useQuestionLevels } from '../lib/levels'
 import { useReveal } from '../lib/reveal'
 import { questionKey } from '../lib/store'
@@ -127,7 +128,10 @@ export function Questions({ topic }: { topic: Topic }) {
               {shown && (
                 <div className="q-answer" id={`svar-${q.id}`}>
                   <Md>{q.a}</Md>
-                  <LevelPicker label="Hvor godt kan du det?" level={levels[key]} onChange={(l) => setQuestionLevel(key, l)} />
+                  <LevelPicker label="Hvor godt kan du det?" level={levels[key]} onChange={(l) => {
+                      setQuestionLevel(key, l)
+                      trackQuestionRated(topic.id, q.id, l, 'liste')
+                    }} />
                 </div>
               )}
             </li>

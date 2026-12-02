@@ -12,6 +12,7 @@ import { getVideo, getVideoModule, panoptoEmbed, panoptoViewer, videos, type Vid
 import { useMarkOpened } from '#/subjects/ttt4265/lib/lastVideo'
 import { playbackSample, playbackTime, remoteEmbed } from '#/subjects/ttt4265/lib/panopto'
 import { topicsOfVideo } from '#/subjects/ttt4265/lib/links'
+import { trackVideoSeen } from '#/subjects/ttt4265/lib/analytics'
 import { useVideoWatch } from '#/subjects/ttt4265/lib/useVideoWatch'
 import { setVideoSeen, store, type VideoState } from '#/subjects/ttt4265/lib/store'
 
@@ -80,7 +81,10 @@ function VideoPage({ video }: { video: Video }) {
           disabled={!hydrated}
           aria-pressed={seen}
           title={row?.seenBy === 'auto' && seen ? 'Merket automatisk ut fra avspilte deler. Trykk for å overstyre.' : row?.seen !== undefined && row?.seenBy !== 'auto' ? 'Manuelt valg. Trykk for å endre.' : video.panopto ? 'Merker automatisk når det meste er spilt av. Du kan også velge selv.' : 'Merk videoen som sett.'}
-          onClick={() => setVideoSeen(video.id, !seen)}
+          onClick={() => {
+            setVideoSeen(video.id, !seen)
+            if (!seen) trackVideoSeen(video.id, 'manuell', 'video', row?.watch)
+          }}
         >
           <Icon name={seen ? 'l2' : 'none'} />
           Sett{seen && row?.seenBy === 'auto' ? ' · auto' : ''}

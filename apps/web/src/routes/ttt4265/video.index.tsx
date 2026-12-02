@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useHydrated } from '#/shared/state/store'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { getVideo, getVideoModule, videoModules, videos } from '#/subjects/ttt4265/data/videos'
+import { trackVideoSeen } from '#/subjects/ttt4265/lib/analytics'
 import { useCommentCounts } from '#/subjects/ttt4265/lib/comments'
 import { latest, nextUnseen, whenText } from '#/subjects/ttt4265/lib/lastVideo'
 import { setVideoSeen, store, type VideoState } from '#/subjects/ttt4265/lib/store'
@@ -76,7 +77,11 @@ function Videos() {
                       aria-pressed={seen.has(v.id)}
                       aria-label={`Sett: ${v.title}`}
                       title={seen.has(v.id) ? 'Sett' : 'Ikke sett'}
-                      onClick={() => setVideoSeen(v.id, !seen.has(v.id))}
+                      onClick={() => {
+                        const on = !seen.has(v.id)
+                        setVideoSeen(v.id, on)
+                        if (on) trackVideoSeen(v.id, 'manuell', 'oversikt', rows.find((r) => r.id === v.id)?.watch)
+                      }}
                     >
                       <Icon name="l2" />
                     </button>

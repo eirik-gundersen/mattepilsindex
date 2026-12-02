@@ -6,6 +6,7 @@ import { useHydrated } from '#/shared/state/store'
 import { getChapter } from '../data/pensum'
 import { topics } from '../data/topics'
 import { areas, type Area } from '../data/types'
+import { trackQuestionRated } from '../lib/analytics'
 import { newDeck, rate, selectCards, type Deck } from '../lib/deck'
 import { LEVELS, setQuestionLevel, useQuestionLevels } from '../lib/levels'
 import { levelNames, store, type Level } from '../lib/store'
@@ -112,6 +113,7 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
     if (!card) return
     setQuestionLevel(card.key, level)
     store.log('question', { topic: card.topic.id, question: card.question.id, level })
+    trackQuestionRated(card.topic.id, card.question.id, level, 'flashcards')
     setDeck(rate({ ...deck, pos }, card.key, level))
     setShownKey(null)
     // Vurderingsknappene forsvinner, så fokus flyttes til kortet.

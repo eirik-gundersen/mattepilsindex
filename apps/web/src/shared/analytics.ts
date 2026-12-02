@@ -26,3 +26,19 @@ export function startAnalytics() {
   })
   posthog.register({ subject: parseHost(location.host).subject ?? 'forside' })
 }
+
+export type TrackProps = Record<string, string | number | boolean | null>
+
+/**
+ * Sender en egen hendelse, f.eks. at en video er sett. Fagene samler sine hendelser i én fil
+ * (se src/subjects/ttt4265/lib/analytics.ts). Bare id-er, nivåer og tall, aldri fritekst brukeren har skrevet.
+ * I dev skrives hendelsen til konsollen i stedet.
+ */
+export function track(event: string, properties: TrackProps) {
+  if (typeof window === 'undefined') return
+  if (import.meta.env.DEV) {
+    console.debug('[analytics]', event, properties)
+    return
+  }
+  if (started) posthog.capture(event, properties)
+}

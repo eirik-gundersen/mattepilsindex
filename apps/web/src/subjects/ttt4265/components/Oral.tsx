@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { getTopic, topics } from '../data/topics'
 import type { Topic } from '../data/types'
+import { trackOralDone } from '../lib/analytics'
 import { setTopicLevel, useTopicLevels } from '../lib/levels'
 import { criteria, criterionKeys, draw, isScored, newRound, PREP_MS, redraw, scoreNames, toReview, toTalk, type Round, type Score } from '../lib/oral'
 import { store, type Attempt } from '../lib/store'
@@ -260,6 +261,7 @@ function Review({ round, topic, setRound, onSaved }: RoundProps) {
           if (!bredde || !dybde || !kommunikasjon) return
           const note = round.note.trim()
           store.log<Attempt>('attempt', { topic: topic.id, bredde, dybde, kommunikasjon, ...(note && { note }) })
+          trackOralDone(round, { bredde, dybde, kommunikasjon })
           onSaved()
         }}
       >
