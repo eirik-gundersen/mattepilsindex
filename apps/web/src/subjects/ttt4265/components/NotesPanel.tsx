@@ -2,6 +2,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
 import { Tex } from '#/shared/components/Tex'
+import { LatexButton } from '#/shared/latex/LatexButton'
 import { quoteToHtml, noteToHtml } from '../lib/noteFormat'
 import { noteLabel } from '../lib/noteLabel'
 import { addNote, editNote, EMPTY_DRAFT, MAX_NOTE, notesToPrompt, removeNote, restoreNote, setNoteDone, type Draft, type SideNote } from '../lib/notes'
@@ -122,6 +123,7 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
         />
         <div className="sn-form-foot">
           <span className="small muted">Lagres bare i denne nettleseren</span>
+          <LatexButton value={draft.text} onChange={(text) => setDraft((d) => ({ ...d, text }))} className="btn btn-sm" />
           <button type="submit" className="btn btn-sm btn-primary" disabled={!draft.text.trim() && !draft.quote} title="Ctrl/⌘ + Enter">
             Legg til
           </button>

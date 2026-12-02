@@ -7,6 +7,7 @@ import { BlockNoteView } from '@blocknote/mantine'
 import { SuggestionMenuController, getDefaultReactSlashMenuItems, useCreateBlockNote, type DefaultReactSuggestionItem } from '@blocknote/react'
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { shareToChat } from '#/chat/snapshot'
+import { formatLatex } from '#/shared/latex/LatexButton'
 import { UNTITLED, type Notebook, type NotePage } from './pages'
 import { schema, type NotesEditor } from './schema'
 import { SnapshotTooLargeError, snapshotOf } from './snapshot'
@@ -145,7 +146,7 @@ export default function Editor({ page, notebook, links, onFirstWrite, onInsertDr
           timer.current = setTimeout(flush, SAVE_MS)
         }}
       >
-        <SuggestionMenuController triggerCharacter="/" getItems={async (q) => filterSuggestionItems(slashItems(editor), q)} />
+        <SuggestionMenuController triggerCharacter="/" getItems={async (q) => filterSuggestionItems(slashItems(editor, setMessage), q)} />
         {links && (
           <SuggestionMenuController
             triggerCharacter="@"
@@ -192,7 +193,7 @@ function Title({ page, onChange, onEnter }: { page: NotePage; onChange: (title: 
   )
 }
 
-function slashItems(editor: NotesEditor): DefaultReactSuggestionItem[] {
+function slashItems(editor: NotesEditor, say: (message: string) => void): DefaultReactSuggestionItem[] {
   const formula: DefaultReactSuggestionItem = {
     title: 'Formel',
     subtext: 'Formel på egen linje, i TeX',
@@ -209,7 +210,55 @@ function slashItems(editor: NotesEditor): DefaultReactSuggestionItem[] {
     icon: <span className="nb-icon">x²</span>,
     onItemClick: () => editor.insertInlineContent([{ type: 'math', props: { tex: '' } }]),
   }
-  return [...getDefaultReactSlashMenuItems(editor), formula, inline]
+  const latex: DefaultReactSuggestionItem = {
+    title: 'Formater i LaTeX',
+    subtext: 'AI gjør matte i blokken om til formler',
+    aliases: ['latex', 'formater', 'ai', 'tex', 'formel'],
+    group: 'Formler',
+    icon: <span className="nb-icon">✨</span>,
+    onItemClick: () => void latexBlock(editor, say),
+  }
+  return [...getDefaultReactSlashMenuItems(editor), formula, inline, latex]
+}
+
+// ── Formater i LaTeX ──
+// Blokken der markøren står, sendes som tekst med formler som $…$ og markdown for fet, kursiv, kode og lenker. Svaret
+// leses inn igjen som ved innliming, og erstatter blokken. Ctrl/⌘+Z angrer, som alt annet i editoren.
+type Inline = { type: string; text?: string; styles?: Record<string, unknown>; href?: string; content?: Inline[]; props?: { tex?: string } }
+
+const BT = String.fromCharCode(96)
+
+function inlineToText(items: Inline[]): string {
+  return items
+    .map((c) => {
+      if (c.type === 'math') return `$${c.props?.tex ?? ''}$`
+      if (c.type === 'link') return `[${inlineToText(c.content ?? [])}](${c.href ?? ''})`
+      if (c.type !== 'text') return ''
+      let t = c.text ?? ''
+      if (c.styles?.code) t = BT + t + BT
+      if (c.styles?.bold) t = `**${t}**`
+      if (c.styles?.italic) t = `*${t}*`
+      return t
+    })
+    .join('')
+}
+
+async function latexBlock(editor: NotesEditor, say: (message: string) => void) {
+  const block = editor.getTextCursorPosition().block
+  if (!Array.isArray(block.content)) return say('Denne blokken kan ikke formateres.')
+  const text = inlineToText(block.content as Inline[])
+  if (!text.trim()) return say('Blokken er tom. Skriv matten først, og velg så «Formater i LaTeX».')
+  say('Formaterer …')
+  const r = await formatLatex(text)
+  if ('error' in r) return say(r.error)
+  if (r.text === text) return say('Fant ingen matte å formatere.')
+  const blocks = blocksFromText(editor, r.text)
+  if (!blocks.length || !editor.getBlock(block.id)) return say('Kunne ikke sette inn svaret.')
+  // Ett avsnitt tilbake: behold blokktypen (overskrift, punkt) og det som ligger under blokken.
+  const [first, ...rest] = blocks as unknown as Loose[]
+  const keep = first.type === 'paragraph' && block.type !== 'paragraph' ? { ...first, type: block.type, props: block.props } : first
+  editor.replaceBlocks([block.id], [{ ...keep, children: [...keep.children, ...(block.children as unknown as Loose[])] }, ...rest] as unknown as AnyBlock[])
+  say('Formatert. Ctrl/⌘ + Z angrer.')
 }
 
 // ── Lime inn tekst med formler ──
@@ -225,6 +274,17 @@ function pasteMath(event: ClipboardEvent, editor: NotesEditor): boolean {
   const html = data.getData('text/html')
   if (!HAS_MATH.test(text) || (html && !html.includes('katex'))) return false
 
+  const blocks = blocksFromText(editor, text)
+  if (!blocks.length) return false
+  const cur = editor.getTextCursorPosition().block
+  const empty = Array.isArray(cur.content) && cur.content.length === 0
+  if (empty) editor.replaceBlocks([cur], blocks)
+  else editor.insertBlocks(blocks, cur, 'after')
+  return true
+}
+
+/** Tekst med formler og markdown til blokker. */
+function blocksFromText(editor: NotesEditor, text: string): AnyBlock[] {
   const parts = splitMath(text)
   const texs: string[] = []
   const md = parts
@@ -234,13 +294,7 @@ function pasteMath(event: ClipboardEvent, editor: NotesEditor): boolean {
       return p.display ? `\n\nZQXB${texs.length - 1}QZ\n\n` : `ZQXI${texs.length - 1}QZ`
     })
     .join('')
-  const blocks = editor.tryParseMarkdownToBlocks(md).map((b) => withMath(b, texs))
-  if (!blocks.length) return false
-  const cur = editor.getTextCursorPosition().block
-  const empty = Array.isArray(cur.content) && cur.content.length === 0
-  if (empty) editor.replaceBlocks([cur], blocks)
-  else editor.insertBlocks(blocks, cur, 'after')
-  return true
+  return editor.tryParseMarkdownToBlocks(md).map((b) => withMath(b, texs))
 }
 
 type AnyBlock = NotesEditor['document'][number]

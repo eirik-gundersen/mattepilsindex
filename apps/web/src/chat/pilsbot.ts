@@ -1,20 +1,10 @@
 // Pilsbot: svarer i live chat når noen skriver @pilsbot. Kjører på Workers AI fra ChatRoom (room.ts).
 // Ren kode uten Cloudflare-API-er, så nettleser, server og tester kan bruke den.
-//
-// Kostnad: Cloudflare gir 10 000 gratis neurons per døgn (nullstilles 00:00 UTC). Kontoen er på Workers Paid, og der
-// faktureres alt over det uten noe tak. Derfor har boten sitt eget døgnbudsjett (DAILY_NEURONS), godt under gratiskvoten.
-// Før hvert kall reserveres det verst tenkelige forbruket (estimate), og etterpå byttes det ut med det faktiske hvis
-// svaret sier hvor mange tokens som gikk med. Er budsjettet brukt opp, kalles ikke modellen før neste døgn.
+// Kostnaden holdes innenfor det felles AI-budsjettet (src/ai/budget.ts).
+import { outputText, type Message } from '#/ai/model'
 
 export const BOT_NAME = 'Pilsbot'
 
-/** Billig modell som er god på norsk. Prisene (neurons per token) står på developers.cloudflare.com/workers-ai/platform/pricing. */
-export const MODEL = '@cf/google/gemma-4-26b-a4b-it'
-const NEURONS_IN = 9091 / 1_000_000
-const NEURONS_OUT = 27273 / 1_000_000
-
-/** Taket per døgn. Gratiskvoten er 10 000; resten er margin for `bun run dev` (som også går mot Cloudflare) og feil i anslaget. */
-export const DAILY_NEURONS = 5_000
 export const MAX_OUTPUT_TOKENS = 300
 /** Så mange av de siste meldingene boten får se. */
 export const CONTEXT_MESSAGES = 20
@@ -44,37 +34,17 @@ export function transcript(lines: BotLine[]) {
     .join('\n')
 }
 
-export function buildMessages(lines: BotLine[]) {
+export function buildMessages(lines: BotLine[]): Message[] {
   return [
     { role: 'system', content: SYSTEM },
     { role: 'user', content: transcript(lines) },
   ]
 }
 
-/** Verst tenkelige forbruk: regner ett token per to tegn (norsk ligger nærmere tre til fire) og fullt svar. */
-export function estimateNeurons(messages: { content: string }[]) {
-  const chars = messages.reduce((n, m) => n + m.content.length, 0)
-  return Math.ceil(chars / 2) * NEURONS_IN + MAX_OUTPUT_TOKENS * NEURONS_OUT
-}
-
-type Usage = { prompt_tokens?: number; completion_tokens?: number; input_tokens?: number; output_tokens?: number }
-
-/** Faktisk forbruk fra svaret, eller null hvis svaret ikke sier det. */
-export function neuronsFromUsage(res: unknown): number | null {
-  const u = (res as { usage?: Usage } | null)?.usage
-  if (!u) return null
-  const input = u.prompt_tokens ?? u.input_tokens
-  const output = u.completion_tokens ?? u.output_tokens
-  if (typeof input !== 'number' || typeof output !== 'number') return null
-  return input * NEURONS_IN + output * NEURONS_OUT
-}
-
-/** Teksten i svaret. Workers AI svarer enten som OpenAI (choices) eller med `response`. */
+/** Teksten i svaret, vasket. */
 export function replyText(res: unknown): string | null {
-  const r = res as { response?: unknown; choices?: { message?: { content?: unknown } }[] } | null
-  const raw = typeof r?.response === 'string' ? r.response : r?.choices?.[0]?.message?.content
-  if (typeof raw !== 'string') return null
-  return cleanReply(raw)
+  const raw = outputText(res)
+  return raw === null ? null : cleanReply(raw)
 }
 
 /** Fjerner kontrolltegn, markdown-stjerner og navnet foran, og kutter lange svar. */
@@ -90,7 +60,3 @@ export function cleanReply(raw: string): string | null {
   if (!text) return null
   return text.length > MAX_REPLY ? `${text.slice(0, MAX_REPLY - 1).trimEnd()}…` : text
 }
-
-/** Døgnet Cloudflare teller gratiskvoten i (UTC). */
-export const utcDay = (now: number) => new Date(now).toISOString().slice(0, 10)
-

@@ -4,6 +4,7 @@ import { addComment, COMMENTS_NOTICE, editComment, removeComment, useComments, t
 import { noteToHtml } from '../lib/noteFormat'
 import { formatTime, parseTime } from '../lib/time'
 import { Icon } from './Icon'
+import { LatexButton } from '#/shared/latex/LatexButton'
 import { useHydrated } from '#/shared/state/store'
 
 /** `onSeek` mangler når videoen ikke kan spilles av her. Da er tidspunktet bare tekst. */
@@ -130,6 +131,7 @@ function CommentForm({ initial, submit, onSubmit, onCancel, getCurrentTime }: Fo
         <button type="submit" className="btn btn-primary" disabled={!hydrated}>
           {submit}
         </button>
+        <LatexButton value={text} onChange={setText} disabled={!hydrated} />
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel}>
             Avbryt

@@ -5,8 +5,7 @@
 // Lagrer navn, fag, tekst og tidspunkt for de siste MAX_ROWS meldingene, og de siste MAX_SNAPSHOTS delte notatsidene.
 // IP-en brukes bare til å bremse spam: den ligger som en hash i minnet og på tilkoblingen, og skrives aldri til lageret.
 //
-// Pilsbot (pilsbot.ts) svarer når en melding inneholder @pilsbot. Forbruket per UTC-døgn ligger i tabellen bot_usage, og
-// boten stopper når DAILY_NEURONS er nådd. Det er bare ett rom, så taket gjelder hele appen.
+// Pilsbot (pilsbot.ts) svarer når en melding inneholder @pilsbot, innenfor det felles AI-budsjettet (src/ai/budget.ts).
 import { DurableObject } from 'cloudflare:workers'
 import {
   BURST,
@@ -29,21 +28,8 @@ import {
   type ClientEvent,
   type ServerEvent,
 } from './rules'
-import {
-  BOT_LIMIT,
-  BOT_NAME,
-  BOT_WINDOW_MS,
-  CONTEXT_MESSAGES,
-  DAILY_NEURONS,
-  MAX_OUTPUT_TOKENS,
-  MODEL,
-  buildMessages,
-  estimateNeurons,
-  mentionsBot,
-  neuronsFromUsage,
-  replyText,
-  utcDay,
-} from './pilsbot'
+import { run } from '#/ai/budget'
+import { BOT_LIMIT, BOT_NAME, BOT_WINDOW_MS, CONTEXT_MESSAGES, MAX_OUTPUT_TOKENS, buildMessages, mentionsBot, replyText } from './pilsbot'
 
 type Attachment = { name: string; ip: string; from?: string; sent: number[]; snaps?: number[]; asks?: number[]; last?: string }
 type Row = { id: number; name: string; text: string; at: number; src: string | null; snap_id: number | null; snap_title: string | null }
@@ -69,7 +55,6 @@ export class ChatRoom extends DurableObject {
     if (!cols.includes('snap_title')) sql.exec('ALTER TABLE messages ADD COLUMN snap_title TEXT')
     if (!cols.includes('src')) sql.exec('ALTER TABLE messages ADD COLUMN src TEXT')
     sql.exec('CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL, at INTEGER NOT NULL)')
-    sql.exec('CREATE TABLE IF NOT EXISTS bot_usage (day TEXT PRIMARY KEY, neurons REAL NOT NULL)')
     // Svarer på ping uten å vekke objektet.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
   }
@@ -152,10 +137,7 @@ export class ChatRoom extends DurableObject {
     this.broadcast({ type: 'msg', message: { id, name: a.name, text, at: now, ...(a.from && { from: a.from }), snap: { id: snapId, title: page.title } } })
   }
 
-  /**
-   * Spør Pilsbot om å svare på chatten. Sperren: ett kall om gangen, BOT_LIMIT per person, og aldri over DAILY_NEURONS
-   * per UTC-døgn. Det verst tenkelige forbruket føres før kallet, og byttes med det faktiske etterpå.
-   */
+  /** Spør Pilsbot om å svare på chatten. Ett kall om gangen og BOT_LIMIT per person; budsjettet passer run() på. */
   private async askBot(ws: WebSocket) {
     if (this.botBusy) return this.send(ws, { type: 'error', reason: 'bot-busy' })
     const a = ws.deserializeAttachment() as Attachment
@@ -163,44 +145,23 @@ export class ChatRoom extends DurableObject {
     const asks = within(a.asks ?? [], now, BOT_WINDOW_MS)
     const ipAsks = within(this.asksByIp.get(a.ip) ?? [], now, BOT_WINDOW_MS)
     if (asks.length >= BOT_LIMIT || ipAsks.length >= 2 * BOT_LIMIT) return this.send(ws, { type: 'error', reason: 'bot-limit' })
-
-    const messages = buildMessages(this.history().slice(-CONTEXT_MESSAGES))
-    const estimate = estimateNeurons(messages)
-    const day = utcDay(now)
-    if (this.botUsed(day) + estimate > DAILY_NEURONS) return this.send(ws, { type: 'error', reason: 'bot-empty' })
-
     ws.serializeAttachment({ ...a, asks: [...asks, now] } satisfies Attachment)
     this.asksByIp.set(a.ip, [...ipAsks, now])
-    this.addBotUsage(day, estimate)
+
     this.botBusy = true
     try {
-      const run = this.env.AI.run as (model: string, inputs: object) => Promise<unknown>
-      const res = await run.call(this.env.AI, MODEL, { messages, max_tokens: MAX_OUTPUT_TOKENS, chat_template_kwargs: { enable_thinking: false } })
-      const actual = neuronsFromUsage(res)
-      if (actual !== null) this.addBotUsage(day, actual - estimate)
-      const text = replyText(res)
+      const r = await run(buildMessages(this.history().slice(-CONTEXT_MESSAGES)), MAX_OUTPUT_TOKENS)
+      if (!r.ok) return this.send(ws, { type: 'error', reason: r.reason === 'empty' ? 'bot-empty' : 'bot-error' })
+      const text = replyText(r.res)
       if (!text) return this.send(ws, { type: 'error', reason: 'bot-error' })
       const at = Date.now()
       const { sql } = this.ctx.storage
       const id = sql.exec<{ id: number }>('INSERT INTO messages (name, text, at) VALUES (?, ?, ?) RETURNING id', BOT_NAME, text, at).one().id
       sql.exec('DELETE FROM messages WHERE id <= ?', id - MAX_ROWS)
       this.broadcast({ type: 'msg', message: { id, name: BOT_NAME, text, at } })
-    } catch (err) {
-      console.error('pilsbot', err)
-      this.send(ws, { type: 'error', reason: 'bot-error' })
     } finally {
       this.botBusy = false
     }
-  }
-
-  private botUsed(day: string) {
-    return this.ctx.storage.sql.exec<{ neurons: number }>('SELECT neurons FROM bot_usage WHERE day = ?', day).toArray()[0]?.neurons ?? 0
-  }
-
-  private addBotUsage(day: string, neurons: number) {
-    const { sql } = this.ctx.storage
-    sql.exec('INSERT INTO bot_usage (day, neurons) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET neurons = neurons + excluded.neurons', day, neurons)
-    sql.exec('DELETE FROM bot_usage WHERE day < ?', utcDay(Date.now() - 7 * 86_400_000))
   }
 
   private getSnapshot(ws: WebSocket, id: unknown) {

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
-import { BOT_NAME, DAILY_NEURONS, MAX_REPLY, buildMessages, cleanReply, estimateNeurons, mentionsBot, neuronsFromUsage, replyText, transcript, utcDay } from './pilsbot'
+import { DAILY_NEURONS, estimateNeurons, neuronsFromUsage, utcDay } from '#/ai/model'
+import { BOT_NAME, MAX_OUTPUT_TOKENS, MAX_REPLY, buildMessages, cleanReply, mentionsBot, replyText, transcript } from './pilsbot'
 
 test('bare @pilsbot vekker boten', () => {
   expect(mentionsBot('hei @Pilsbot, hva er en egenverdi?')).toBe(true)
@@ -18,7 +19,7 @@ test('chatten blir linjer med navn og fag, bare de siste', () => {
 
 test('anslaget er større enn et realistisk kall, og budsjettet holder til mange svar', () => {
   const messages = buildMessages(Array.from({ length: 20 }, () => ({ name: 'Svett Torsk', text: 'x'.repeat(300) })))
-  const estimate = estimateNeurons(messages)
+  const estimate = estimateNeurons(messages, MAX_OUTPUT_TOKENS)
   const realistic = neuronsFromUsage({ usage: { prompt_tokens: 2500, completion_tokens: 150 } })!
   expect(estimate).toBeGreaterThan(realistic)
   expect(DAILY_NEURONS / estimate).toBeGreaterThan(50)

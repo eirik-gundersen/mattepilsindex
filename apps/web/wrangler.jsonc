@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "./src/server.ts",
   "assets": { "binding": "ASSETS" },
-  // Workers AI for Pilsbot i live chat (src/chat/pilsbot.ts). Boten har sitt eget døgnbudsjett under gratiskvoten.
+  // Workers AI for Pilsbot og «Formater i LaTeX». Alle kall går gjennom døgnbudsjettet i src/ai/budget.ts.
   "ai": { "binding": "AI" },
   "observability": { "enabled": true },
   "upload_source_maps": true,
@@ -15,12 +15,15 @@
   "durable_objects": {
     "bindings": [
       { "name": "FEEDBACK", "class_name": "Feedback" },
-      { "name": "CHAT", "class_name": "ChatRoom" }
+      { "name": "CHAT", "class_name": "ChatRoom" },
+      // Felles døgnbudsjett for Workers AI (src/ai/budget.ts).
+      { "name": "AI_BUDGET", "class_name": "AiBudget" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Feedback"] },
-    { "tag": "v2", "new_sqlite_classes": ["ChatRoom"] }
+    { "tag": "v2", "new_sqlite_classes": ["ChatRoom"] },
+    { "tag": "v3", "new_sqlite_classes": ["AiBudget"] }
   ],
   // Lista er hele sannheten: wrangler erstatter domenene til Worker-en med den ved deploy. mattepils.no må derfor alltid stå her.
   // De utkommenterte domenene legges inn ved overgangen, se docs/overgang.md. De flytter DNS i det øyeblikket man deployer.

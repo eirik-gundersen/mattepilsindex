@@ -54,7 +54,8 @@ body:has(.is-cinema) .sn-tab { display: none; }
 .sn-views button:hover { color: var(--ink); }
 .sn-views button[aria-pressed="true"] { color: var(--ink); border-color: var(--mark-on); }
 .sn-form { padding: 0.875rem 1.125rem; border-bottom: 1.5px solid var(--soft); }
-.sn-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.5rem; }
+.sn-form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem 0.75rem; margin-top: 0.5rem; }
+.sn-form-foot > .small:first-child { margin-right: auto; }
 .sn-form-foot .btn { flex: none; }
 .sn-form-foot .small { font-size: 0.8125rem; }
 .sn-draft-quote { display: flex; align-items: flex-start; gap: 0.25rem; margin-bottom: 0.5rem; }
