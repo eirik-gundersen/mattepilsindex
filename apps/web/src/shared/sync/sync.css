@@ -16,6 +16,16 @@
 .sy-panel .btn { cursor: pointer; }
 .sy-panel .btn:disabled { cursor: default; }
 
+/* Knappen ligger på egen linje helt nederst i bunnteksten: en dempet knapp, ikke en lenke. */
+.sy-sync { flex-basis: 100%; }
+.sy-sync > .sy-toggle {
+  min-height: 1.875rem; padding: 0.25rem 0.75rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 0;
+  background: transparent; box-shadow: none; color: inherit; opacity: 0.8;
+  font: inherit; font-size: 0.8125rem; font-weight: 500; text-decoration: none; text-shadow: none; cursor: pointer;
+}
+.sy-sync > .sy-toggle:hover, .sy-sync > .sy-toggle:focus-visible { opacity: 1; background: color-mix(in srgb, currentColor 8%, transparent); transform: none; box-shadow: none; }
+.sy-sync > .sy-toggle.sy-ghost { visibility: hidden; }
+
 /* Statusprikk foran knappen når kontoen er aktiv. */
 .sy-toggle.sy-on::before, .sy-toggle.sy-saving::before, .sy-toggle.sy-error::before {
   content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.4em; vertical-align: 0.05em;

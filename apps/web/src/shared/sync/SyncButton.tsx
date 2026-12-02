@@ -33,8 +33,8 @@ export function SyncButton({ sync }: { sync: Sync }) {
   // Ikke vis noe før vi vet om det finnes en konto, men hold plassen så bunnteksten ikke hopper.
   if (state.status === 'loading') {
     return (
-      <div className="fb sy" aria-hidden="true">
-        <span className="fb-btn sy-ghost">Skru på online lagring</span>
+      <div className="fb sy sy-sync" aria-hidden="true">
+        <span className="btn btn-sm sy-toggle sy-ghost">Skru på online lagring</span>
       </div>
     )
   }
@@ -80,7 +80,7 @@ export function SyncButton({ sync }: { sync: Sync }) {
   )
 
   return (
-    <div className="fb sy" onKeyDown={panel.onKeyDown}>
+    <div className="fb sy sy-sync" onKeyDown={panel.onKeyDown}>
       {panel.open && !active && (
         <form id="online-lagring" className="fb-panel sy-panel" onSubmit={enable} aria-label="Online lagring">
           {message}
@@ -153,7 +153,7 @@ export function SyncButton({ sync }: { sync: Sync }) {
       <button
         type="button"
         ref={panel.toggle}
-        className={`fb-btn sy-toggle sy-${state.status}`}
+        className={`btn btn-sm sy-toggle sy-${state.status}`}
         aria-expanded={panel.open}
         aria-controls={panel.open ? 'online-lagring' : undefined}
         title={state.status === 'error' ? state.error : undefined}
