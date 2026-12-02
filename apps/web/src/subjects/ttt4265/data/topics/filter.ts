@@ -10,11 +10,11 @@ export const filterTopics: Topic[] = [
     given: String.raw`$f_s$ er punktprøvingsfrekvensen og $B$ båndbredden til signalet. Anti-alias-filteret er et analogt Butterworth-lavpass foran ADC-en, med orden $n$ og knekkfrekvens $f_c$. Kravet i D7 er minst 10 dB demping ved $f_s/2$ og $f_c\ge0{,}75\,f_s/2$.`,
     short: 'Punktprøving gjentar spekteret rundt multipler av punktprøvingsfrekvensen, så filteret før ADC-en må dempe frekvenser som ellers ville foldes inn i signalbåndet.',
     outline: [
-      { title: 'Hva aliasing er', body: String.raw`Punktprøving tar verdien av signalet hvert $T_s=1/f_s$. En tone over $f_s/2$ gir nøyaktig samme prøver som en tone under $f_s/2$. Den «folder seg inn» og ser ut som en annen frekvens.` },
-      { title: 'Hvorfor det er viktig', body: String.raw`Etter punktprøvingen kan ingen skille den falske tonen fra en ekte, så feilen kan ikke rettes digitalt. Punktprøvingsteoremet sier at signalet må være båndbegrenset til $f_s/2$.` },
+      { title: 'Hva aliasing er', body: String.raw`Ved $f_s=10\,\mathrm{kHz}$ gir cosinuser på 7 og 3 kHz de samme prøvene. Tonen på 7 kHz foldes inn til 3 kHz. Prøvene alene kan ikke skille dem.` },
+      { title: 'Punktprøvingsteoremet', body: String.raw`Har signalet høyeste frekvens $B$, gir $f_s>2B$ plass mellom spektrumkopiene. Grensen $f_s/2$ kalles Nyquist-frekvensen.` },
       { title: 'Vis innfolding', body: String.raw`Tegn spektrum fra $-B$ til $B$ med kopier rundt $\pm f_s$. Vis at de overlapper hvis $f_s<2B$. En cosinus ved $f$ mellom $f_s/2$ og $f_s$ havner på $f_s-f$.` },
       { title: 'Løsningen', body: String.raw`Et analogt lavpassfilter rett foran ADC-en. Idealet er en vegg ved $f_s/2$, men et ideelt filter kan ikke realiseres (tema 12). Vi nøyer oss med nok demping over $f_s/2$ og liten påvirkning under.` },
-      { title: 'Sett krav', body: String.raw`To krav trekker hver sin vei: nok demping ved $f_s/2$, og knekkfrekvens høy nok til at signalet slipper gjennom. D7: minst 10 dB ved $f_s/2$ og $f_c\ge0{,}75f_s/2$.` },
+      { title: 'Sett krav', body: String.raw`Bestem hvor mye demping du tåler i nyttebåndet, og hvor mye du trenger i sperrebåndet. D7 krever minst 10 dB ved $f_s/2$ og $f_c\ge0{,}75f_s/2$.` },
       { title: 'Velg type og orden', body: String.raw`Butterworth er maksimalt flatt i passbåndet. Velg laveste tillatte $f_c$, som gir størst demping ved $f_s/2$, og øk ordenen til kravet er møtt. I D7 blir det fjerde orden. Alternativet til høyere orden er å øke $f_s$.` },
       { title: 'Realiser uten spoler', body: String.raw`Del polene i konjugerte par. Hvert par blir et andreordenstrinn med opamp, for eksempel Sallen-Key. Trinnene har samme $\omega_0$ og ulik $Q$. Opampen gir lav utgangsmotstand, så trinnene ikke belaster hverandre.` },
       { title: 'Test', body: String.raw`Mål amplituderesponsen: $-3$ dB-frekvensen, dempingen ved $f_s/2$ og hvor flatt passbåndet er. Send inn en tone over $f_s/2$ og sammenlign innfoldingen med og uten filter.` },
@@ -60,7 +60,7 @@ export const filterTopics: Topic[] = [
       { title: 'Tidsforløpet', body: String.raw`Formen på hver flanke styres av $\zeta$: ringing ved underkritisk, treg overgang ved overkritisk. Lang halvperiode: du ser hele sprangresponsen på hver flanke. Kort halvperiode: transientene overlapper, og utgangen ligger nær middelverdien med litt rippel.` },
       { title: 'Spekteret inn', body: String.raw`Signalet er periodisk, så spekteret er linjer ved multipler av $f_1=1/T$. Med 50 prosent pulsbredde: DC og odde harmoniske, med amplitude som faller som $1/k$.` },
       { title: 'Spekteret ut', body: String.raw`Hver linje skaleres med $\lvert H\rvert$ og får filterets fase. DC slipper gjennom, høye harmoniske dempes med $40\,\mathrm{dB/dekade}$. Ingen nye frekvenser oppstår, for systemet er lineært. En harmonisk rundt resonanstoppen kan bli større.` },
-      { title: 'Koble de to bildene', body: String.raw`Mistede høye harmoniske er det samme som runde flanker. En resonanstopp i $\lvert H\rvert$ er det samme som ringing i tid. Er $f_1$ langt over knekken, er bare DC igjen.` },
+      { title: 'Fra spekter til bølgeform', body: String.raw`Når høye harmoniske dempes, rundes flankene av. Dominerer grunntonen, blir utgangen omtrent en sinus rundt middelverdien. Dempes også grunntonen kraftig, nærmer utgangen seg middelverdien.` },
     ],
     board: ['Skisser inngang og utgang for lang og kort halvperiode.', 'Marker DC, grunntonen og tredje og femte harmoniske på filterkurven.'],
     formulas: [
@@ -138,7 +138,7 @@ export const filterTopics: Topic[] = [
       { title: 'Fyll overgangstabellen', body: String.raw`To vipper gir fire tilstander. Regn ut $D_A D_B$ for begge inngangsverdier i hver tilstand. $Q^+=D$ ved aktiv klokkeflanke. Skriv én verdi av $Z$ per tilstand.` },
       { title: 'Tegn diagrammet', body: String.raw`Én sirkel per tilstand, én pil per inngangsverdi. Selvløkker ved $X=0$ i 00 og 01. Ved $X=1$ går maskinen $00\to01\to10$. Fra både 10 og 11 går den ubetinget til 00. $Z=1$ bare i 10.` },
       { title: 'Forklar oppførselen', body: String.raw`00 er «ingen mynt», 01 «én mynt», 10 «lever brus». En brus koster to mynter. Automaten venter så lenge det trengs mellom myntene, og leverer i én klokkeperiode.` },
-      { title: 'Vurder den kritisk', body: String.raw`En mynt i leveringsperioden går tapt. 11 er ubrukt, men går trygt til 00. Virker bare hvis sensoren gir nøyaktig én periode per mynt, slik oppgaven sier.` },
+      { title: 'Vurder den kritisk', body: String.raw`En mynt i leveringsperioden går tapt. Tilstand 11 går tilbake til 00. Bruk reset til 00 ved oppstart: starter maskinen i 10, blir $Z=1$ uten innkast.` },
     ],
     board: ['Portuttrykk med tydelige inversjoner.', 'Tabell med nåtilstand, neste tilstand for begge verdier av X og utgang.', 'Tilstandsdiagram og et eksempel med to myntpulser.'],
     formulas: [

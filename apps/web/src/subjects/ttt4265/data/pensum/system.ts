@@ -224,7 +224,7 @@ I et RC-høypass er $g(t)=u(t)e^{-t/\tau}$. Derfor er $h(t)=\delta(t)-u(t)e^{-t/
         body: md`Dekomponer inngangen som en sum av vektede og forskjøvede impulser, uttrykt som et integral. Tidsinvarians gir responsen $h(t-\tau)$ fra en impuls ved $\tau$, og linearitet gir integralet av de vektede responsene.
 $$y(t)=(x*h)(t)=\int_{-\infty}^{\infty}x(\tau)h(t-\tau)\,d\tau,\qquad Y(s)=X(s)H(s).$$
 
-For et stabilt system er Fourier-transformen av $h$ lik $H(j\omega)$. Dette er samme frekvensrespons som du får ved å sette $s=j\omega$ i systemfunksjonen.`,
+For et stabilt system gir Fourier-transform av $h$ frekvensresponsen $H(j\omega)$. Hvis $h(t)=\delta(t)$, får du $H(j\omega)=1$ ved alle frekvenser og $y(t)=x(t)$.`,
       },
     ],
   },

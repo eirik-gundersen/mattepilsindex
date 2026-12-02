@@ -12,7 +12,7 @@ export const transistorTopics: Topic[] = [
     outline: [
       {
         title: 'Formål',
-        body: String.raw`Kretsen er en fellesemitter: signal inn på basen, ut fra kollektoren. Den skal gi spenningsforsterkning som er bestemt av motstander og ikke av den enkelte transistoren.`,
+        body: String.raw`Signal inn på basen, invertert signal ut fra kollektoren. Med stor nok $R_E$ bestemmes forsterkningen hovedsakelig av forholdet $R_C/R_E$.`,
       },
       {
         title: 'Arbeidspunktet',
@@ -20,7 +20,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         title: 'Hvordan arbeidspunktet settes',
-        body: String.raw`Kondensatorene er åpne for likestrøm. Spenningsdeleren setter $V_B$, så er $V_E=V_B-0{,}7$ V, $I_C\approx I_E=V_E/R_E$ og $V_C=V_{CC}-I_CR_C$. Strømmen i deleren må være mye større enn $I_B$. Da er $\beta$ nesten ute av regnestykket.`,
+        body: String.raw`Kondensatorene sperrer DC. Når $I_B$ er liten sammenlignet med strømmen i deleren, setter deleren omtrent $V_B$. Bruk $V_E=V_B-V_{BE}$ med $V_{BE}\approx0{,}7\,\mathrm V$, så $I_C\approx I_E=V_E/R_E$ og $V_C=V_{CC}-I_CR_C$.`,
       },
       {
         title: 'Hvorfor det er stabilt',
@@ -610,7 +610,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         title: 'Q5 som sourcefølger',
-        body: String.raw`Drain er på $V^+$, og source følger gaten: $v_o=v_{G5}-V_{GS5}$. Forsterkningen er litt under 1, og $r_o\approx R_S\parallel 1/g_{m5}$. Den gir altså ikke spenning, men strøm.`,
+        body: String.raw`Når gatespenningen stiger, øker strømmen i $Q_5$ og spenningen over $R_S$. Da stiger source og motvirker økningen i $V_{GS5}$. Følgeren gir spenningsforsterkning nær 1 og lav utgangsmotstand.`,
       },
       {
         title: 'Formålet med RS',
@@ -622,7 +622,7 @@ export const transistorTopics: Topic[] = [
       },
       {
         title: 'Begrensning',
-        body: String.raw`Utgangen er skjev: $Q_5$ leverer mye strøm oppover, men nedover er det bare $R_S$. Med liten last klipper de negative halvperiodene. Mindre $R_S$ hjelper, men koster strøm.`,
+        body: String.raw`$Q_5$ leverer strøm til lasten, mens $R_S$ trekker strøm fra den. Med lavohmig last kan utgangen klippe tidligere nedover. Mindre $R_S$ øker strømmen som trekkes.`,
       },
     ],
     board: [

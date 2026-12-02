@@ -60,7 +60,7 @@ Pila på emitteren i symbolet viser strømretningen i lederetning. I en **PNP** 
 
 Utgangskarakteristikken viser $I_C$ mot $V_{CE}$, med én kurve for hver $I_B$. I aktivt område er kurvene nesten vannrette: strømmen er styrt av basen og nesten uavhengig av $V_{CE}$. Det er nettopp det en **strømkilde** gjør. Den svake helningen skyldes Early-effekten og beskrives med utgangsmotstanden $r_o=V_A/I_C$.
 
-I metning gjelder ikke $I_C=\beta I_B$. Da bestemmes kollektorstrømmen av kretsen utenfor, og mer basestrøm gjør ingen forskjell.
+BJT-forsterkeren arbeider i aktivt område. I metning begrenser kretsen kollektorstrømmen. For en MOSFET er metning navnet på området der den virker som en styrt strømkilde.
 
 **Lastlinja.** En kollektormotstand $R_C$ til $V_{CC}$ gir $V_{CE}=V_{CC}-I_CR_C$ når emitteren er jordet. Tegnet inn i karakteristikken er dette en rett linje fra $(V_{CC},0)$ til $(0,V_{CC}/R_C)$. Arbeidspunktet må ligge på linja og på kurven for den aktuelle $I_B$. Signalet flytter punktet opp og ned langs linja.
 `,
@@ -80,7 +80,7 @@ Framgangsmåten er alltid den samme:
 2. Finn basespenningen eller basestrømmen.
 3. Bruk $V_{BE}=0{,}7$ V til å finne $V_E$ eller $I_B$.
 4. Finn $I_C$ og $I_E$, og så $V_C$ og $V_E$ med Ohms lov.
-5. **Kontroller antagelsen**: $V_{CE}$ må være større enn ca. 0,2 V. Hvis ikke, er transistoren i metning og regnestykket ugyldig.
+5. **Kontroller aktivt område.** For NPN må base–emitter lede og base–kollektor være sperret, altså $V_C>V_B$.
 
 **Eksempel 1.** Emitter i jord, base gjennom $R_B$ til $V_1$: $I_B=(V_1-0{,}7)/R_B$ og $V_C=V_{CC}-\beta I_BR_C$. Svaret avhenger direkte av $\beta$.
 

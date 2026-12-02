@@ -13,9 +13,9 @@ const underdampedPoles = {
   tex: md`p_{1,2}=-\alpha\pm j\beta,\quad \beta=\omega_0\sqrt{1-\zeta^2},\quad \omega_0=\frac1{\sqrt{LC}}`,
 }
 
-const responseMethod = md`Her forventes det at du forklarer metoden og hva du venter å få, ikke at du regner alt ut.
+const responseMethod = md`Forklar metoden og skisser resultatet.
 
-- **Sprang:** gang $H(s)$ med $1/s$, del opp i delbrøker og slå opp invers Laplace. Reelle poler gir eksponentialledd, komplekse gir en dempet svingning. Kontroller mot kretsen med $g(0^+)=\lim_{s\to\infty}H(s)$ og $g(\infty)=H(0)$.
+- **Sprang:** ta invers Laplace av $H(s)/s$, eller integrer $h(t)$ fram til $t$. Kontroller skissen med $g(0^+)=\lim_{s\to\infty}H(s)$ og $g(\infty)=H(0)$.
 - **Impuls:** invers Laplace av $H(s)$, eller deriver $g(t)$. Et hopp i $g$ gir en deltaimpuls i $h$.
 - **Frekvens:** sett $s=j\omega$. $\lvert H(j\omega)\rvert$ er amplituden og $\arg H(j\omega)$ fasen. Skissen får du fra $\omega\to0$, $\omega=\omega_0$ og $\omega\to\infty$, eller fra avstandene til poler og nullpunkter.`
 
@@ -83,7 +83,7 @@ export const systemTopics: Topic[] = [
     given: md`Utgangen $V_2$ tas over $R$. $\omega_0=1/\sqrt{LC}$ er egenfrekvensen, $\alpha$ dempingen og $\zeta=\alpha/\omega_0$ dempingsforholdet. Polene er $-\alpha\pm j\beta$ når kretsen er underkritisk. $g(t)$ er sprangresponsen og $h(t)$ impulsresponsen, begge fra hvile.`,
     short: md`Motstandsutgangen gir et båndpass med ett nullpunkt i origo, topp ved $\omega_0$ og båndbredde $R/L$ i rad/s.`,
     outline: [
-      { title: 'Finn systemfunksjonen', body: md`Bruk $H=R/(R+sL+1/(sC))$. Normaliser med $s/L$ og pek på nullpunktet i origo og den felles serie-RLC-nevneren.` },
+      { title: 'Finn systemfunksjonen', body: md`Skriv $H=R/(R+sL+1/(sC))$. Gang teller og nevner med $s/L$. Telleren blir $(R/L)s$ over $R$, mens lavpasset over $C$ har telleren $1/(LC)$.` },
       { title: 'Poler og nullpunkter', body: md`Ett nullpunkt i origo, som sperrer DC. ${seriesPoles}` },
       { title: 'Forklar responsene', body: responseMethod },
       { title: 'Skisser spranget', body: md`$g$ starter i null fordi $i(0^+)=0$, stiger når strømmen bygges opp, og ender i null fordi kondensatoren sperrer likestrøm. Ved underkritisk demping får du en dempet sinus om null.` },
@@ -347,7 +347,7 @@ export const systemTopics: Topic[] = [
     given: md`Kryss er poler og sirkler er nullpunkter i $H(s)$. $K$ er en skalafaktor. Polene er $-\alpha\pm j\beta$, og nullpunktene $\pm j\omega_0$. Alle ligger like langt fra origo.`,
     short: md`Polene og nullpunktene har samme avstand fra origo, så systemet gir et stabilt båndstopp med null ved $\omega_0$ og lik forsterkning ved DC og høy frekvens.`,
     outline: [
-      { title: 'Skriv faktorene', body: md`Nullpunktene gir telleren $s^2+\omega_0^2$. Polparet gir nevneren $s^2+2\alpha s+\omega_0^2$ fordi $\lvert p\rvert=\omega_0$. Behold skalafaktoren $K$.` },
+      { title: 'Skriv faktorene', body: md`Nullpunktene gir $(s-j\omega_0)(s+j\omega_0)=s^2+\omega_0^2$. Polparet har radius $\omega_0$ og gir nevneren $s^2+2\alpha s+\omega_0^2$. Behold skalafaktoren $K$.` },
       { title: 'Stabilitet og demping', body: md`Polene ligger i venstre halvplan, så systemet er stabilt. De er komplekse, så responsen ringer med $\beta$ og dør ut som $e^{-\alpha t}$. Samme avstand til origo betyr $\alpha^2+\beta^2=\omega_0^2$. Jo nærmere polene er nullpunktene, jo smalere stopp og jo lengre ringing.` },
       { title: 'Les amplituden fra avstandene', body: md`Ved $j\omega=j\omega_0$ er én telleravstand null, og begge nevneravstandene er positive. Ved DC er alle de fire avstandene like. Ved høy frekvens går forholdet mellom avstandsproduktene mot én. Begge passbåndsgrensene har derfor amplitude $\lvert K\rvert$.` },
       { title: 'Se båndstoppet som et komplement', body: md`Skriv $H=K(1-2\alpha s/D)$. Det gir et enhetssprang minus den dempede båndpassresponsen, ganget med $K$. For $K>0$ hopper $g$ til $K$, faller og ringer om $K$.` },
