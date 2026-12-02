@@ -23,12 +23,21 @@ const formatText = (text: string) =>
     .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\n]+?)\*(?!\w)/g, '$1<em>$2</em>')
 
+/** En $…$ som står alene på linja (bare mellomrom rundt): vises i full størrelse, så brøker og røtter ikke krymper. */
+function alone(parts: ReturnType<typeof splitMath>, i: number) {
+  const prev = parts[i - 1]
+  const next = parts[i + 1]
+  const startsLine = !prev || (!prev.math && /(^|\n)[ \t]*$/.test(prev.text))
+  const endsLine = !next || (!next.math && /^[ \t]*(\n|$)/.test(next.text))
+  return startsLine && endsLine
+}
+
 /** Til en beholder med `white-space: pre-line`. */
 export function noteToHtml(src: string) {
   const parts = splitMath(src.replace(/\r\n?/g, '\n'))
   return parts
     .map((p, i) => {
-      if (p.math) return mathToHtml(p.tex, p.display)
+      if (p.math) return mathToHtml(alone(parts, i) && !p.display ? `\\displaystyle ${p.tex}` : p.tex, p.display)
       // En formel på egen linje er en blokk. Linjeskiftene rundt ville bare gitt tomme linjer.
       const prev = parts[i - 1]
       const next = parts[i + 1]
