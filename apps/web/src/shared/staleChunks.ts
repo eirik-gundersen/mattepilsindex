@@ -19,10 +19,30 @@ export function reloadForNewVersion(): boolean {
   return true
 }
 
-/** Som React.lazy, men laster siden på nytt (én gang) hvis fila er borte etter en deploy. */
+/** Pauser mellom nye forsøk. Rett etter en deploy kan en ny fil svare 500 noen sekunder før den er ute overalt. */
+const RETRY_MS = [1_000, 3_000]
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Prøver importen på nytt noen ganger før den gir opp. */
+export async function loadWithRetry<T>(load: () => Promise<T>, delays = RETRY_MS): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await load()
+    } catch (error) {
+      if (i >= delays.length) throw error
+      await wait(delays[i])
+    }
+  }
+}
+
+/**
+ * Som React.lazy, men tåler en deploy: først nye forsøk (fila kan være på vei ut), så laster siden seg på nytt én gang
+ * (fila er borte fordi fanen er fra før deployen).
+ */
 export function lazyFresh<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
   return lazy(() =>
-    load().catch((error: unknown) => {
+    loadWithRetry(load).catch((error: unknown) => {
       // Siden lastes på nytt: vis ingenting i mellomtiden i stedet for en feilside.
       if (reloadForNewVersion()) return new Promise<never>(() => {})
       throw error
