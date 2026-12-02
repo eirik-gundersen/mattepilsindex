@@ -23,6 +23,21 @@ const errors: Record<Extract<ServerEvent, { type: 'error' }>['reason'], string> 
 
 const time = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })
 
+/** Fanen hopper én gang (ikke hvis brukeren har slått av animasjoner). */
+function bounce(el: HTMLElement | null) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  el.animate(
+    [
+      { transform: 'translateY(0) scale(1)' },
+      { transform: 'translateY(-10px) scale(1.06)', offset: 0.3 },
+      { transform: 'translateY(0) scale(1)', offset: 0.55 },
+      { transform: 'translateY(-4px) scale(1.02)', offset: 0.75 },
+      { transform: 'translateY(0) scale(1)' },
+    ],
+    { duration: 750, easing: 'ease-out' },
+  )
+}
+
 /** En delt notatside som er åpnet. `page` er undefined mens den hentes, og null hvis den ikke finnes lenger. */
 type Viewing = { id: number; title: string; name: string; page?: SnapshotPage | null }
 
@@ -34,18 +49,20 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const hydrated = useHydrated()
   const [seed, setSeed] = store.useStored<string>('chat-id', '')
   const [stored, setOpen] = store.useStored<boolean | null>('ui:chat', null)
+  /** Id-en til den nyeste meldingen man har sett med chatten åpen. Det som er nyere og fra andre, er ulest. */
+  const [seen, setSeen] = store.useStored<number | null>('ui:chat-sett', null)
   const [wide, setWide] = useState(false)
   const open = hydrated && (stored ?? wide)
 
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [online, setOnline] = useState(0)
   const [status, setStatus] = useState<Status>('kobler')
-  const [unread, setUnread] = useState(0)
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState('')
   const ws = useRef<WebSocket | null>(null)
   const openRef = useRef(open)
   openRef.current = open
+  const tab = useRef<HTMLButtonElement>(null)
   const log = useRef<HTMLOListElement>(null)
   const panel = useRef<HTMLElement>(null)
   const stick = useRef(true)
@@ -112,7 +129,8 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           setOnline(ev.online)
         } else if (ev.type === 'msg') {
           setMessages((m) => [...m.slice(-199), ev.message])
-          if (!openRef.current) setUnread((n) => n + 1)
+          // Ny melding fra noen andre mens chatten er lukket: fanen hopper én gang.
+          if (!openRef.current && ev.message.name !== nameFromSeed(seed)) bounce(tab.current)
         } else if (ev.type === 'online') setOnline(ev.online)
         else if (ev.type === 'snapshot') {
           pages.current.set(ev.id, ev.page)
@@ -135,9 +153,11 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
     }
   }, [seed])
 
+  // Lest: alt som er i lista mens chatten er åpen. Første besøk: historikken regnes som lest.
+  const latest = messages.at(-1)?.id
   useEffect(() => {
-    if (open) setUnread(0)
-  }, [open])
+    if (latest !== undefined && (open || seen === null) && latest !== seen) setSeen(latest)
+  }, [open, latest, seen, setSeen])
 
   // Toppen følger bunnen av headeren (`below`) mens den er synlig.
   useEffect(() => {
@@ -198,6 +218,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   }, [notice])
 
   const me = seed ? nameFromSeed(seed) : ''
+  const unread = open || seen === null ? 0 : messages.filter((m) => m.id > seen && m.name !== me).length
 
   const send = () => {
     const text = draft.trim()
@@ -211,7 +232,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
 
   if (!open)
     return (
-      <button type="button" className="lc-tab" onClick={() => setOpen(true)} aria-label={`Åpne ${title.toLowerCase()}${unread ? `, ${unread} nye meldinger` : ''}`}>
+      <button type="button" ref={tab} className={`lc-tab ${unread ? 'lc-unread' : ''}`} onClick={() => setOpen(true)} aria-label={`Åpne ${title.toLowerCase()}${unread ? `, ${unread} nye meldinger` : ''}`}>
         <span className={`lc-dot ${status}`} aria-hidden="true" />
         {title}
         {online > 0 && <span className="lc-online">{online} på nett</span>}

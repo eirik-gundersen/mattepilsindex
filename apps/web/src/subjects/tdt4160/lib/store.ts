@@ -10,7 +10,7 @@
 //  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'choice', 'tasktype' og 'drill'
 //  visits                  number         antall besøk (teller én gang per sidelasting)
 //  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
-//  ui:*                    visningsvalg, synkes ikke (ui:chat: chatten åpen eller minimert)
+//  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
 //  ui:eksamen-filter       'alle' | 'nei' | 'usikker' | 'ny' for eksamenssiden
 import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
