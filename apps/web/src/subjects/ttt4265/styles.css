@@ -369,9 +369,11 @@ kbd { min-width: 1.25rem; border: 1.5px solid currentColor; font: inherit; font-
 .lc-min { font-size: 0; display: flex; align-items: center; justify-content: center; }
 .lc-min::before { content: ''; display: block; width: 0.75rem; height: 2px; background: currentColor; }
 /* Brede skjermer: headeren går over hele bredden, og chatten er en kolonne til venstre under den.
-   Bare innholdet under headeren flytter seg til siden. 65px er høyden på .top med streken. */
+   Bare innholdet under headeren flytter seg til siden. 65px (høyden på .top) gjelder til LiveChat har målt headeren. */
 @media (min-width: 1100px) {
   :root { --lc-gap: 0px; --lc-top: 65px; --lc-bottom: 0px; }
+  /* Toppen settes av LiveChat (below=".top"). Når headeren er scrollet bort, får chatten en strek øverst. */
+  .lc[data-top] { border-top-width: 1.5px; }
   html[data-chat='open'] body { padding-left: 0; }
   html[data-chat='open'] #innhold, html[data-chat='open'] .foot { padding-left: var(--lc-w); }
   .lc { border-width: 0 1.5px 0 0; box-shadow: none; }

@@ -89,7 +89,7 @@ function Layout() {
         </div>
       </footer>
       {!notebook && <SideNotes />}
-      <LiveChat store={store} snapshots={snapshots} />
+      <LiveChat store={store} snapshots={snapshots} below=".top" />
     </>
   )
 }

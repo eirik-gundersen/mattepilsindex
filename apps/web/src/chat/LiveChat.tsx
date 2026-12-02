@@ -26,7 +26,11 @@ const time = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { hour: '2
 /** En delt notatside som er åpnet. `page` er undefined mens den hentes, og null hvis den ikke finnes lenger. */
 type Viewing = { id: number; title: string; name: string; page?: SnapshotPage | null }
 
-export function LiveChat({ store, title = 'Live chat', snapshots }: { store: Store; title?: string; snapshots?: SnapshotTools }) {
+/**
+ * `below`: CSS-selektor til en header som chatten skal ligge rett under. Når headeren scrolles ut av syne, glir chatten
+ * opp til toppen, så det aldri blir et tomt felt over den.
+ */
+export function LiveChat({ store, title = 'Live chat', snapshots, below }: { store: Store; title?: string; snapshots?: SnapshotTools; below?: string }) {
   const hydrated = useHydrated()
   const [seed, setSeed] = store.useStored<string>('chat-id', '')
   const [stored, setOpen] = store.useStored<boolean | null>('ui:chat', null)
@@ -43,6 +47,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots }: { store: Sto
   const openRef = useRef(open)
   openRef.current = open
   const log = useRef<HTMLOListElement>(null)
+  const panel = useRef<HTMLElement>(null)
   const stick = useRef(true)
   const [viewing, setViewing] = useState<Viewing | null>(null)
   const pages = useRef(new Map<number, SnapshotPage | null>())
@@ -134,6 +139,32 @@ export function LiveChat({ store, title = 'Live chat', snapshots }: { store: Sto
     if (open) setUnread(0)
   }, [open])
 
+  // Toppen følger bunnen av headeren (`below`) mens den er synlig.
+  useEffect(() => {
+    if (!open || !below) return
+    const header = document.querySelector(below)
+    if (!header) return
+    let frame = 0
+    const place = () => {
+      frame = 0
+      const top = Math.max(0, header.getBoundingClientRect().bottom)
+      panel.current?.style.setProperty('--lc-top', `${top}px`)
+      // Helt øverst (headeren er borte): faget kan gi chatten en strek på toppen.
+      panel.current?.toggleAttribute('data-top', top === 0)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(place)
+    }
+    place()
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener('scroll', schedule)
+      removeEventListener('resize', schedule)
+    }
+  }, [open, below])
+
   // «Del i chatten» på en notatside.
   useEffect(
     () =>
@@ -189,7 +220,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots }: { store: Sto
     )
 
   return (
-    <aside className="lc" aria-label={title}>
+    <aside className="lc" aria-label={title} ref={panel}>
       <div className="lc-head">
         <span className={`lc-dot ${status}`} aria-hidden="true" />
         <h2 className="lc-title">{title}</h2>
