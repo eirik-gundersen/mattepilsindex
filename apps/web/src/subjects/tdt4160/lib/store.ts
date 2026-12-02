@@ -12,12 +12,16 @@
 //  visits                  number         antall besøk (teller én gang per sidelasting)
 //  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
+//  sync:*                 online lagring sin egen tilstand, synkes ikke
 //  ui:eksamen-filter       'alle' | 'nei' | 'usikker' | 'ny' for eksamenssiden
 import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
+import { createSync } from '#/shared/sync/client'
 
 export const store = createStore('tdt4160')
 export const files = createFileStore('tdt4160')
+/** Online lagring av lageret og bildene (src/shared/sync, docs/sync.md). Av til brukeren skrur den på. */
+export const sync = createSync(store, files)
 
 /** 0 = kan ikke, 1 = usikker, 2 = kan. Mangler = ikke vurdert. */
 export type Level = 0 | 1 | 2

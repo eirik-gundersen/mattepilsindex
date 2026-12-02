@@ -7,8 +7,10 @@
 //    hver sin rad ikke overskriver hverandre.
 //  - Nøkler som starter med «ui:» er visningsvalg og skal ikke synkes.
 //  - Endringer synkes mellom faner via 'storage'-eventet.
+//  - Online lagring (src/shared/sync) leser `snapshot()`, slår inn data fra serveren med `merge()` og lytter med `onChange()`.
 import { useCallback, useSyncExternalStore } from 'react'
 import { receiveHandoff } from '../handoff'
+import { isSyncedKey } from '../sync/api'
 
 export type Row<T> = T & { id: string; updatedAt: number }
 
@@ -20,6 +22,7 @@ export function createStore(code: string) {
   receiveHandoff(prefix)
 
   const listeners = new Set<() => void>()
+  const changeListeners = new Set<() => void>()
   const cache = new Map<string, unknown>()
   const lists = new Map<string, Row<unknown>[]>()
 
@@ -62,6 +65,7 @@ export function createStore(code: string) {
   function notify() {
     lists.clear()
     listeners.forEach((l) => l())
+    changeListeners.forEach((l) => l())
   }
 
   /** Lagrer en verdi. `undefined` sletter nøkkelen. */
@@ -135,6 +139,48 @@ export function createStore(code: string) {
       } catch {}
     }
     return n * 2
+  }
+
+  // ── Online lagring ──
+  /** Alt som skal sikkerhetskopieres: verdiene og tidsstemplene (også for slettede nøkler), uten ui:- og sync:-nøkler. */
+  function snapshot() {
+    const data: Record<string, unknown> = {}
+    for (const k of keys()) if (isSyncedKey(k)) data[k] = readRaw(k, null)
+    const t: Record<string, number> = {}
+    for (const [k, at] of Object.entries(times())) if (isSyncedKey(k)) t[k] = at
+    return { data, times: t }
+  }
+
+  /**
+   * Slår inn data fra serveren: per nøkkel vinner det nyeste tidsstempelet. Er det nyeste en sletting, slettes nøkkelen.
+   * Gir hvor mange nøkler som ble endret her.
+   */
+  function merge(remote: { data: Record<string, unknown>; times: Record<string, number> }) {
+    const local = { ...times() }
+    let changed = 0
+    for (const [k, at] of Object.entries(remote.times)) {
+      if (!isSyncedKey(k) || typeof at !== 'number' || at <= (local[k] ?? 0)) continue
+      writeRaw(k, k in remote.data ? remote.data[k] : undefined)
+      local[k] = at
+      changed++
+    }
+    // Verdier uten tidsstempel på serveren (eldre data) tas bare inn hvis de mangler her.
+    for (const [k, v] of Object.entries(remote.data)) {
+      if (!isSyncedKey(k) || k in remote.times || local[k] !== undefined || readRaw(k, undefined) !== undefined) continue
+      writeRaw(k, v)
+      changed++
+    }
+    if (changed) {
+      writeRaw(TIMES, local)
+      invalidate()
+    }
+    return changed
+  }
+
+  /** Kalles etter hver endring i denne fanen. Gir en funksjon som slutter å lytte. */
+  function onChange(fn: () => void) {
+    changeListeners.add(fn)
+    return () => changeListeners.delete(fn)
   }
 
   // ── Rader ──
@@ -259,6 +305,9 @@ export function createStore(code: string) {
     dump,
     replaceAll,
     sizeBytes,
+    snapshot,
+    merge,
+    onChange,
     rows,
     row,
     put,

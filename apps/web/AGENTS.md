@@ -28,6 +28,8 @@ Hvert fag i appen bruker fagkoden (små bokstaver, f.eks. `ttk4115`) og har nøy
 
 **AI.** Alt som bruker Workers AI, går gjennom `run()` i `src/ai/budget.ts`: Pilsbot og «Formater i LaTeX» (`src/shared/latex/`: `<LatexButton>` ved tekstfelt, `/api/latex` på serveren, og et punkt i «/»-menyen på notatsidene). Kontoen er på Workers Paid, og Cloudflare har ingen utgiftsgrense der, så `AiBudget` holder ett felles døgnbudsjett (`DAILY_NEURONS` i `src/ai/model.ts`, godt under gratiskvoten på 10 000 neurons). Ikke øk det over gratiskvoten, og bruk aldri `env.AI` direkte. Lokalt er AI av; `PILSBOT_DEV=1 bun run dev` slår den på (krever `wrangler login`).
 
+**Online lagring.** `src/shared/sync/` (klient og knapper) og `src/konto/` (serveren på `/api/konto`, med D1 `DB`, R2 `KONTO` og e-post `EMAIL`). Brukeren skrur det på med e-post og får en tilgangskode; fagets lager sendes som snapshot og slås sammen per nøkkel. Et fag tar det med ved å lage `createSync(store, files)` i `lib/store.ts`, legge `<SyncButton>` og `<RestoreButton>` i bunnteksten og importere `sync.css`. Design og grenser: `../../docs/sync.md`.
+
 **Felles kode** ligger i `src/shared/`. Lag en felles komponent først når et fag nummer to trenger den, og flytt den da fra faget der den oppsto.
 
 ## Nytt fag

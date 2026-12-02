@@ -8,6 +8,12 @@
   "assets": { "binding": "ASSETS" },
   // Workers AI for Pilsbot og «Formater i LaTeX». Alle kall går gjennom døgnbudsjettet i src/ai/budget.ts.
   "ai": { "binding": "AI" },
+  // Kontoer og grenser for online lagring (src/konto).
+  "d1_databases": [{ "binding": "DB", "database_name": "mattepils-konto", "database_id": "02ecdf67-9dfe-4722-baf5-bd1ae4d4b486" }],
+  // Snapshots og filer fra fagene.
+  "r2_buckets": [{ "binding": "KONTO", "bucket_name": "mattepils-konto" }],
+  // Tilgangskoder sendes fra konto@mattepils.no.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["konto@mattepils.no"] }],
   "observability": { "enabled": true },
   "upload_source_maps": true,
   // Tilbakemeldinger fra forsiden (src/feedback). Migreringen oppretter lageret ved første deploy. Endre aldri en gammel tag, legg til en ny.

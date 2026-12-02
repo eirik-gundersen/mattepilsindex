@@ -3,6 +3,8 @@ import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-rout
 import { LiveChat } from '#/chat/LiveChat'
 import { notebookSnapshots } from '#/shared/notebook/client'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
+import { RestoreButton } from '#/shared/sync/RestoreButton'
+import { SyncButton } from '#/shared/sync/SyncButton'
 import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
 import { StorageWarning } from '#/shared/components/StorageWarning'
@@ -10,7 +12,7 @@ import { SwitchSubject } from '#/shared/components/SwitchSubject'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { Missing } from '#/subjects/ttt4265/components/Missing'
 import { SideNotes } from '#/subjects/ttt4265/components/SideNotes'
-import { store } from '#/subjects/ttt4265/lib/store'
+import { store, sync } from '#/subjects/ttt4265/lib/store'
 import { notebook as notes } from '#/subjects/ttt4265/lib/pages'
 import appCss from '#/subjects/ttt4265/styles.css?url'
 import katexCss from 'katex/dist/katex.min.css?url'
@@ -86,6 +88,8 @@ function Layout() {
           <SwitchSubject />
           <a href="/llms.txt">llms.txt</a>
           <FeedbackButton from="TTT4265" />
+          <RestoreButton sync={sync} />
+          <SyncButton sync={sync} />
         </div>
       </footer>
       {!notebook && <SideNotes />}

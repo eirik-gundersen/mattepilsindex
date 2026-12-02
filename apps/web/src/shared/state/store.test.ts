@@ -79,6 +79,30 @@ describe('lager', () => {
     expect(s.dump()).toEqual({ ny: [1, 2] })
     expect(s.times().gammel).toBeNumber()
   })
+
+  test('snapshot tar ikke med ui:-nøkler, og merge lar nyeste endring vinne', async () => {
+    const a = createStore('a1')
+    a.set('ui:chat', true)
+    a.set('notes/1', { text: 'her' })
+    a.set('notes/2', { text: 'slettes' })
+    const snap = a.snapshot()
+    expect(Object.keys(snap.data).sort()).toEqual(['notes/1', 'notes/2'])
+
+    const later = Date.now() + 10_000
+    let changes = 0
+    a.onChange(() => changes++)
+    const n = a.merge({
+      data: { 'notes/1': { text: 'eldre' }, 'notes/3': { text: 'ny' } },
+      times: { 'notes/1': 1, 'notes/2': later, 'notes/3': later, 'ui:chat': later },
+    })
+    expect(n).toBe(2)
+    expect(changes).toBe(1)
+    expect(a.get<unknown>('notes/1', null)).toEqual({ text: 'her' })
+    expect(a.get<unknown>('notes/2', null)).toBeNull()
+    expect(a.get<unknown>('notes/3', null)).toEqual({ text: 'ny' })
+    expect(a.times()['notes/3']).toBe(later)
+    expect(a.get<unknown>('ui:chat', null)).toBe(true)
+  })
 })
 
 describe('flytting fra gammel adresse', () => {

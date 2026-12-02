@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 import { LiveChat } from '#/chat/LiveChat'
 import { notebookSnapshots } from '#/shared/notebook/client'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
+import { RestoreButton } from '#/shared/sync/RestoreButton'
+import { SyncButton } from '#/shared/sync/SyncButton'
 import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
 import { StorageWarning } from '#/shared/components/StorageWarning'
@@ -13,7 +15,7 @@ import { useHydrated } from '#/shared/state/store'
 import { Icon, type IconName } from '#/subjects/tdt4160/components/Icon'
 import { Counter, Win } from '#/subjects/tdt4160/components/ui'
 import { skinBootScript, skins, useSkin, type Skin } from '#/subjects/tdt4160/lib/skin'
-import { countVisit, store } from '#/subjects/tdt4160/lib/store'
+import { countVisit, store, sync } from '#/subjects/tdt4160/lib/store'
 import { notebook as notes } from '#/subjects/tdt4160/lib/pages'
 import appCss from '#/subjects/tdt4160/styles.css?url'
 import katexCss from 'katex/dist/katex.min.css?url'
@@ -89,6 +91,8 @@ function Layout() {
           </span>
           <a href="/llms.txt">llms.txt</a>
           <FeedbackButton from="TDT4160" />
+          <RestoreButton sync={sync} />
+          <SyncButton sync={sync} />
         </footer>
       </div>
       <LiveChat store={store} snapshots={snapshots} />

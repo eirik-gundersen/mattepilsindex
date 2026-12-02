@@ -1,4 +1,5 @@
 @import "../../chat/chat.css";
+@import "../../shared/sync/sync.css";
 @import "./ux.css";
 @import "./macos.css";
 @import "./notebook.css";

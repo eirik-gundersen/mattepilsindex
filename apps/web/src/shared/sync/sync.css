@@ -1,0 +1,61 @@
+/* Online lagring (SyncButton.tsx, RestoreButton.tsx). Importeres fra fagets styles.css.
+   Komponentene bruker fagets egne klasser for det som finnes fra før: .fb / .fb-btn / .fb-panel (samme som
+   Tilbakemelding), .btn / .btn-sm / .btn-primary og .input. Her står bare resten (sy-*), med fagets tokens
+   (--paper, --ink, --line, --muted, --soft, --primary, --on, --sh) og reserver for fag som mangler dem (Win98: --lo, --win). */
+
+/* Reserver hvis faget ikke har .fb-stilene. :where() gir null spesifisitet, så fagets regler vinner alltid. */
+:where(.sy) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; max-width: 100%; }
+:where(.sy > .fb-btn) { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+:where(.sy-panel) {
+  padding: 0.875rem; border: 1.5px solid var(--line, var(--lo, currentColor));
+  background: var(--paper, Canvas); color: var(--ink, CanvasText); box-shadow: var(--sh, none);
+}
+
+.sy-panel { display: flex; flex-direction: column; gap: 0.5rem; width: min(22rem, 100%); max-width: 100%; box-sizing: border-box; text-align: left; }
+.sy-panel p { margin: 0; }
+.sy-panel .btn { cursor: pointer; }
+.sy-panel .btn:disabled { cursor: default; }
+
+/* Statusprikk foran knappen når kontoen er aktiv. */
+.sy-toggle.sy-on::before, .sy-toggle.sy-saving::before, .sy-toggle.sy-error::before {
+  content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.4em; vertical-align: 0.05em;
+  border-radius: 50%; background: #2fb344;
+}
+.sy-toggle.sy-saving::before { background: #e0a800; }
+.sy-toggle.sy-error::before { background: #e5484d; }
+.sy-ghost { visibility: hidden; pointer-events: none; }
+
+.sy-title, .sy-label { display: block; margin: 0; font-weight: 700; }
+.sy-help { font-size: 0.875em; color: var(--muted, inherit); }
+
+.sy-info {
+  display: flex; flex-direction: column; gap: 0.375rem; padding: 0.5rem 0.625rem; font-size: 0.875em; line-height: 1.4;
+  background: var(--soft, var(--paper, transparent)); color: var(--ink, inherit);
+  border: 1px solid var(--line, var(--lo, currentColor));
+  border-left: 4px solid var(--primary, var(--title-a, currentColor));
+}
+
+.sy-input { width: 100%; min-width: 0; box-sizing: border-box; }
+.sy-code { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+.sy-code::placeholder { text-transform: none; letter-spacing: 0.06em; }
+
+.sy-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
+.sy-row > .sy-input { flex: 1 1 11rem; width: auto; }
+.sy-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.sy-meta { display: grid; gap: 0.25rem; margin: 0; font-size: 0.875em; }
+.sy-meta > div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
+.sy-meta dt { color: var(--muted, inherit); }
+.sy-meta dt::after { content: ':'; }
+.sy-meta dd { margin: 0; overflow-wrap: anywhere; }
+
+.sy-msg { font-size: 0.875em; line-height: 1.4; padding-left: 0.5rem; border-left: 3px solid var(--l2, var(--kan, #2fb344)); }
+.sy-msg.sy-err { border-left-color: var(--l0, var(--nei, #e5484d)); }
+.sy-msg:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; padding: 0; } /* blir i DOM-en så role=status leses opp */
+
+/* Liten lenkeknapp (Glemt koden?, Slett konto). */
+.sy-link {
+  align-self: flex-start; padding: 0.25rem 0; border: 0; background: none; box-shadow: none;
+  color: var(--link, inherit); font: inherit; font-size: 0.8125em; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.sy-link:disabled { opacity: 0.55; cursor: default; }

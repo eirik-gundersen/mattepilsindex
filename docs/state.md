@@ -17,6 +17,8 @@ Hver endring stempler nøkkelen med tidspunktet i `__t`. Sletting lagrer tidsste
 
 ## Senere: sync mot database (en retning, ikke en spesifikasjon)
 
+Online lagring med snapshots er laget (se `sync.md`). Planen under er for full sync mellom enheter som brukes samtidig.
+
 En enkel versjon av hvordan Linear gjør det, for én person med flere enheter:
 
 - Siste endring vinner, per nøkkel eller rad, ikke for hele lageret. Ingen vekting.

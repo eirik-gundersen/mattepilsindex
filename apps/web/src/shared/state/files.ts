@@ -74,7 +74,17 @@ export function createFileStore(code: string) {
     for (const id of await ids()) if (!keep.has(id)) await remove(id)
   }
 
-  return { save, url, ids, remove, prune }
+  /** Selve fila, til online lagring. */
+  async function blob(id: string): Promise<Blob | undefined> {
+    return (await run<StoredFile | undefined>('readonly', (s) => s.get(id)))?.blob
+  }
+
+  /** Legger inn en fil med en kjent id (hentet fra online lagring). */
+  async function put(id: string, data: Blob, name?: string) {
+    await run('readwrite', (s) => s.put({ id, blob: data, name, createdAt: Date.now() } satisfies StoredFile))
+  }
+
+  return { save, url, ids, remove, prune, blob, put }
 }
 
 export type FileStore = ReturnType<typeof createFileStore>

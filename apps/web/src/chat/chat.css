@@ -68,6 +68,8 @@
   font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer;
 }
 .lc-tab:hover { background: var(--soft); }
+/* Fanen ligger fast nederst til venstre. Bunnteksten får plass under seg, så knappene der kan trykkes på. */
+html:not([data-chat='open']) .foot { padding-bottom: calc(var(--lc-bottom) + 3.25rem); }
 /* Uleste meldinger: tydelig ramme til chatten åpnes. Faget kan sette fargen med --lc-alert. */
 .lc-tab.lc-unread { outline: 2.5px solid var(--lc-alert, #e5484d); outline-offset: 2px; }
 .lc-tab .lc-online { flex: none; font-weight: 400; }

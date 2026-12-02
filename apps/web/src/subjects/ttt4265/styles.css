@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./filtermap.css";
 @import "./feedback.css";
+@import "../../shared/sync/sync.css";
 @import "./cinema.css";
 @import "./notes.css";
 @import "./notebook.css";

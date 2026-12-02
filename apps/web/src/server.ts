@@ -8,12 +8,14 @@
 //  4. Chatboter får markdown for siden de ber om (src/shared/context). Det samme får alle som legger .md bak adressen.
 //  5. /chat på et fag er live chat (WebSocket). Alle fag deler ett rom; serveren sier hvilket fag meldingene kommer fra (src/chat).
 //  6. POST /api/latex formaterer matte som LaTeX med AI (src/shared/latex), på alle verter.
+//  7. /api/konto håndterer konto og online lagring (src/konto), på alle verter.
 //
 // Hver tekst- og markdownhenting i 3 og 4 telles i PostHog som `markdown_fetch`.
 import { env, waitUntil } from 'cloudflare:workers'
 import { createServerEntry, createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
 import { LEGACY_HOSTS, parseHost, subjectOfPath } from './hosts'
 import { appSubjects } from './subjects'
+import { kontoHandler } from './konto/handler'
 import { makeTools, renderFull, renderIndex, renderPage } from './shared/context/context'
 import { contexts } from './shared/context/registry'
 import { handoffPage } from './shared/handoff'
@@ -97,6 +99,7 @@ export default createServerEntry({
 
     if (url.pathname.startsWith(`${INGEST_PATH}/`)) return ingest(request, url)
     if (url.pathname === '/api/latex') return latexHandler(request)
+    if (url.pathname === '/api/konto' || url.pathname.startsWith('/api/konto/')) return kontoHandler(request)
 
     // 1. Gamle adresser
     const legacy = host.base && host.sub ? LEGACY_HOSTS[host.sub] : undefined

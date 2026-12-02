@@ -12,13 +12,17 @@
 //  events/<id>            hendelseslogg  (store.log): 'attempt' og 'question'
 //  chat-id                string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                   visningsvalg og utkast, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
+//  sync:*                 online lagring sin egen tilstand, synkes ikke
 import type { WatchProgress } from './videoWatch'
 import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
+import { createSync } from '#/shared/sync/client'
 
 export const store = createStore('ttt4265')
 /** Bilder i notatsidene. Ligger i IndexedDB, ikke i localStorage. */
 export const files = createFileStore('ttt4265')
+/** Online lagring av lageret og bildene (src/shared/sync, docs/sync.md). Av til brukeren skrur den på. */
+export const sync = createSync(store, files)
 
 /** 0 = kan ikke, 1 = usikker, 2 = kan. Mangler = ikke vurdert. */
 export type Level = 0 | 1 | 2
