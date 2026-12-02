@@ -6,6 +6,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Component, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
+import { BOT_NAME } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
 
@@ -19,6 +20,10 @@ const errors: Record<Extract<ServerEvent, { type: 'error' }>['reason'], string> 
   invalid: 'Meldingen kunne ikke sendes.',
   duplicate: 'Du sendte akkurat det samme.',
   'too-big': 'Notatsiden er for stor til å deles. Prøv med færre bilder.',
+  'bot-busy': 'Pilsbot svarer noen andre. Ett spørsmål av gangen.',
+  'bot-limit': 'Pilsbot gidder ikke mer av deg nå. Vent et par minutter.',
+  'bot-empty': 'Pilsbot har drukket opp dagens kvote. Prøv igjen i morgen.',
+  'bot-error': 'Pilsbot fikk hjerneteppe. Prøv igjen senere.',
 }
 
 const time = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })
@@ -279,9 +284,9 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
         }}
       >
-        {!messages.length && <li className="lc-empty">Ingen meldinger ennå. Si hei!</li>}
+        {!messages.length && <li className="lc-empty">Ingen meldinger ennå. Si hei, eller spør @pilsbot.</li>}
         {messages.map((m) => (
-          <li key={m.id} className={`lc-msg ${m.name === me ? 'lc-me' : ''}`}>
+          <li key={m.id} className={`lc-msg ${m.name === me ? 'lc-me' : ''} ${m.name === BOT_NAME ? 'lc-bot' : ''}`}>
             <span className="lc-meta">
               <b className="lc-name" style={{ '--lc-hue': nameHue(m.name) } as CSSProperties}>
                 {m.name}
@@ -325,7 +330,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
             className="lc-input"
             value={draft}
             maxLength={MAX_LENGTH}
-            placeholder={status === 'tilkoblet' ? 'Skriv en melding …' : 'Venter på tilkobling …'}
+            placeholder={status === 'tilkoblet' ? 'Skriv en melding, @pilsbot svarer …' : 'Venter på tilkobling …'}
             autoComplete="off"
             onChange={(e) => setDraft(e.target.value)}
           />

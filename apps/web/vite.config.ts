@@ -11,7 +11,9 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    // Workers AI (Pilsbot) finnes bare hos Cloudflare. Lokalt er den av, så dev ikke krever innlogging eller bruker kvoten.
+    // PILSBOT_DEV=1 bun run dev slår den på (krever `wrangler login`).
+    cloudflare({ viteEnvironment: { name: 'ssr' }, remoteBindings: process.env.PILSBOT_DEV === '1' }),
     tailwindcss(),
     tanstackStart(),
     viteReact(),

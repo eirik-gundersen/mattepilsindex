@@ -33,7 +33,7 @@ export type ServerEvent =
   | { type: 'msg'; message: ChatMessage }
   | { type: 'online'; online: number }
   | { type: 'snapshot'; id: number; page: SnapshotPage | null }
-  | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' | 'too-big' }
+  | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' | 'too-big' | 'bot-busy' | 'bot-limit' | 'bot-empty' | 'bot-error' }
 
 /** Fra nettleser til server. */
 export type ClientEvent = { type: 'send'; text: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number }
