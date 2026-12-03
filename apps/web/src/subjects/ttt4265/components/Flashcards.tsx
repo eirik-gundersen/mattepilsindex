@@ -1,6 +1,7 @@
 // Flashcards gjennom oppfølgingsspørsmålene. Bunken ligger i «ui:bunke», så den overlever en sidelasting.
 import { Link } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
 import { getChapter } from '../data/pensum'
@@ -10,10 +11,11 @@ import { trackQuestionRated } from '../lib/analytics'
 import { newDeck, rate, selectCards, type Deck } from '../lib/deck'
 import { LEVELS, setQuestionLevel, useQuestionLevels } from '../lib/levels'
 import { levelNames, store, type Level } from '../lib/store'
+import type { Swipe } from '../lib/swipe'
+import { useHandSwipe } from '../lib/useHandSwipe'
 import { Icon } from './Icon'
 import { LevelIcon } from './Level'
 import { Links } from './Links'
-import { Md } from '#/shared/components/Md'
 import { QuestionContext } from './QuestionContext'
 
 type Props = { utvalg: string | undefined; onUtvalg: (utvalg: string) => void }
@@ -96,34 +98,155 @@ export function Flashcards({ utvalg, onUtvalg }: Props) {
 }
 
 type DeckProps = { deck: Deck; setDeck: (d: Deck | null) => void; onNew: (keys: string[]) => void; onSetup: () => void }
+type RatingSource = 'flashcards' | 'sveip'
+type TouchStart = { id: number; x: number; y: number; time: number; horizontal: boolean }
+
+const SWIPE_DISTANCE = 90
+const byKey = new Map(selectCards(topics, 'alle', false, {}).map((c) => [c.key, c]))
+const arrowSwipes = new Map<string, Swipe>([['ArrowLeft', 'left'], ['ArrowRight', 'right'], ['ArrowUp', 'up']])
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const hasSelection = () => window.getSelection()?.isCollapsed === false
+const dragTransform = (x: number) => `translateX(${x}px) rotate(${Math.max(-14, Math.min(14, x / 10))}deg)`
+
+function clearDrag(el: HTMLElement) {
+  delete el.dataset.dragging
+  el.style.removeProperty('--swipe-transform')
+  el.style.removeProperty('--swipe-opacity')
+}
 
 function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
   const levels = useQuestionLevels()
   const [shownKey, setShownKey] = useState<string | null>(null)
+  const [handsOn, setHandsOn] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
+  const motion = useRef<Animation | null>(null)
+  const entering = useRef<Deck | null>(null)
+  const touch = useRef<TouchStart | null>(null)
 
-  const byKey = new Map(selectCards(topics, 'alle', false, {}).map((c) => [c.key, c]))
   // Spørsmål som er fjernet fra innholdet siden bunken ble laget, hoppes over.
   let pos = deck.pos
   while (pos < deck.order.length && !byKey.has(deck.order[pos])) pos++
   const card = byKey.get(deck.order[pos])
-  const shown = !!card && shownKey === card.key
+  const cardKey = card?.key
+  const shown = !!cardKey && shownKey === cardKey
+  const handStatus = useHandSwipe(handsOn && !!card, (direction) => {
+    if (handsOn) swipe(direction, 'sveip')
+  })
 
-  function answer(level: Level) {
+  useLayoutEffect(() => {
+    const el = cardRef.current
+    let arrival: Animation | undefined
+    if (el && cardKey && entering.current === deck && !reducedMotion()) {
+      arrival = el.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: 'none' }], { duration: 180, easing: 'ease-out' })
+    }
+    entering.current = null
+    return () => {
+      arrival?.cancel()
+      motion.current?.cancel()
+      motion.current = null
+      touch.current = null
+      if (el) {
+        clearDrag(el)
+        delete el.dataset.flying
+      }
+    }
+  }, [deck, cardKey])
+
+  function answer(level: Level, kilde: RatingSource = 'flashcards', animateNext = false) {
     if (!card) return
     setQuestionLevel(card.key, level)
     store.log('question', { topic: card.topic.id, question: card.question.id, level })
-    trackQuestionRated(card.topic.id, card.question.id, level, 'flashcards')
-    setDeck(rate({ ...deck, pos }, card.key, level))
+    trackQuestionRated(card.topic.id, card.question.id, level, kilde)
+    const next = rate({ ...deck, pos }, card.key, level)
+    if (animateNext) entering.current = next
+    setDeck(next)
     setShownKey(null)
     // Vurderingsknappene forsvinner, så fokus flyttes til kortet.
-    cardRef.current?.focus()
+    cardRef.current?.focus({ preventScroll: animateNext })
   }
 
   function show() {
-    if (!card) return
+    if (!card || motion.current) return
     setShownKey(card.key)
     cardRef.current?.focus({ preventScroll: true })
+  }
+
+  function swipe(direction: Swipe, kilde: RatingSource, x = 0) {
+    const el = cardRef.current
+    if (!el || !card || motion.current || touch.current || direction === 'down') return
+    if (direction === 'up') {
+      if (shown) return
+      if (reducedMotion()) return show()
+      const nudge = el.animate(
+        [{ transform: 'none' }, { transform: 'translateY(-10px)' }, { transform: 'none' }],
+        { duration: 160, easing: 'ease-out' },
+      )
+      motion.current = nudge
+      nudge.onfinish = () => {
+        if (motion.current !== nudge) return
+        motion.current = null
+        show()
+      }
+      return
+    }
+
+    const level = direction === 'left' ? 0 : 2
+    if (reducedMotion()) return answer(level, kilde)
+    const side = direction === 'left' ? -1 : 1
+    const distance = Math.max(1.1 * el.offsetWidth, Math.abs(x) + 80)
+    el.dataset.flying = direction
+    clearDrag(el)
+    const flight = el.animate(
+      [{ transform: dragTransform(x), opacity: 1 }, { transform: `translateX(${side * distance}px) rotate(${side * 16}deg)`, opacity: 0 }],
+      { duration: 300, easing: 'ease-in', fill: 'forwards' },
+    )
+    motion.current = flight
+    flight.onfinish = () => {
+      if (motion.current === flight) answer(level, kilde, true)
+    }
+  }
+
+  function startTouch(e: PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== 'touch' || !e.isPrimary || touch.current || motion.current || hasSelection()) return
+    if ((e.target as Element).closest('a, button, input, select, textarea, label, summary, [contenteditable], .fig, .md-table, .md-code')) return
+    touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, horizontal: false }
+  }
+
+  function moveTouch(e: PointerEvent<HTMLDivElement>) {
+    const start = touch.current
+    if (!start || start.id !== e.pointerId) return
+    const el = e.currentTarget
+    const dx = e.clientX - start.x
+    if (!start.horizontal) {
+      const dy = e.clientY - start.y
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return
+      if (Math.abs(dx) <= Math.abs(dy) || hasSelection()) {
+        touch.current = null
+        return
+      }
+      start.horizontal = true
+      el.setPointerCapture(e.pointerId)
+    }
+    el.dataset.dragging = dx < 0 ? 'left' : 'right'
+    el.style.setProperty('--swipe-transform', dragTransform(dx))
+    el.style.setProperty('--swipe-opacity', String(Math.min(Math.abs(dx) / SWIPE_DISTANCE, 1)))
+  }
+
+  function endTouch(e: PointerEvent<HTMLDivElement>) {
+    const start = touch.current
+    if (!start || start.id !== e.pointerId) return
+    // Den opprinnelige trefflaten kan miste grepet når kortet tar over.
+    if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return
+    touch.current = null
+    if (e.type === 'pointerup' && !hasSelection()) {
+      const dx = e.clientX - start.x
+      const distance = Math.abs(dx)
+      const flick = distance >= 28 && distance > 0.55 * (e.timeStamp - start.time)
+      const horizontal = start.horizontal || distance > Math.abs(e.clientY - start.y)
+      if (horizontal && (distance >= SWIPE_DISTANCE || flick)) return swipe(dx < 0 ? 'left' : 'right', 'sveip', dx)
+    }
+    clearDrag(e.currentTarget)
   }
 
   useEffect(() => {
@@ -131,7 +254,14 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
       if (!card || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       const el = e.target as HTMLElement
       if (el.closest('input, textarea, select, [contenteditable]')) return
-      if (e.key === ' ') {
+      const direction = arrowSwipes.get(e.key)
+      if (direction) {
+        if (e.shiftKey || hasSelection()) return
+        e.preventDefault()
+        swipe(direction, 'flashcards')
+      } else if (motion.current) {
+        return
+      } else if (e.key === ' ') {
         // På knapper og lenker gjør mellomrom det det pleier.
         if (shown || el.closest('button, a')) return
         e.preventDefault()
@@ -192,6 +322,7 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
               aria-label="Forrige"
               title="Forrige"
               onClick={() => {
+                if (motion.current) return
                 setShownKey(null)
                 setDeck({ ...deck, pos: pos - 1 })
               }}
@@ -199,6 +330,17 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
               <Icon name="left" />
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-icon hand-swipe"
+            aria-label="Håndsveip"
+            title="Håndsveip"
+            aria-pressed={handsOn}
+            data-status={handsOn ? handStatus : 'av'}
+            onClick={() => setHandsOn((on) => !on)}
+          >
+            <Icon name="hand" />
+          </button>
           <button type="button" className="btn btn-icon" onClick={onSetup} aria-label="Nytt utvalg" title="Nytt utvalg">
             <Icon name="filter" />
           </button>
@@ -207,7 +349,19 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
       <div className="bar" role="progressbar" aria-label="Fremgang i bunken" aria-valuemin={0} aria-valuemax={total} aria-valuenow={pos}>
         {LEVELS.map((l) => counts[l] > 0 && <span key={l} className={`lvl-${l}`} style={{ width: `${(100 * counts[l]) / total}%` }} />)}
       </div>
-      <div className={`box flash a-${card.topic.area}`} data-note-page={`/tema/${card.topic.id}`} ref={cardRef} tabIndex={-1}>
+      <div
+        className={`box flash a-${card.topic.area}`}
+        data-note-page={`/tema/${card.topic.id}`}
+        ref={cardRef}
+        tabIndex={-1}
+        onPointerDown={startTouch}
+        onPointerMove={moveTouch}
+        onPointerUp={endTouch}
+        onPointerCancel={endTouch}
+        onLostPointerCapture={endTouch}
+      >
+        <span className="flash-stamp lvl-0" aria-hidden="true">KAN IKKE</span>
+        <span className="flash-stamp lvl-2" aria-hidden="true">KAN</span>
         <div className="flash-head">
           <Link to="/ttt4265/tema/$id" params={{ id: card.topic.id }} className="flash-topic">
             <span className="num num-sm">{card.topic.id}</span>
@@ -225,7 +379,14 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
               </div>
               <div className="picker" role="group" aria-label="Hvor godt kunne du det?">
                 {LEVELS.map((l) => (
-                  <button key={l} type="button" className={`picker-btn picker-fill lvl-${l}`} onClick={() => answer(l)}>
+                  <button
+                    key={l}
+                    type="button"
+                    className={`picker-btn picker-fill lvl-${l}`}
+                    onClick={() => {
+                      if (!motion.current) answer(l)
+                    }}
+                  >
                     <kbd>{l + 1}</kbd>
                     {levelNames[l]}
                   </button>
@@ -239,6 +400,12 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
           )}
         </div>
       </div>
+      {handsOn && (
+        <div className="flash-swipe-help small muted">
+          <p>← Kan ikke · ↑ Svar · Kan →</p>
+          <p role="status">{handStatus === 'feil' && <span className="error">Fikk ikke tilgang til kameraet</span>}</p>
+        </div>
+      )}
       {/* Stoffet bak spørsmålet. Bunken husker hvor man er. */}
       <Links chapters={card.topic.chapters.flatMap((id) => getChapter(id) ?? [])} />
     </div>

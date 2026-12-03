@@ -7,7 +7,8 @@
 //  video_sett        videoen blir merket som sett                video, modul, kilde ('auto' | 'manuell'),
 //                                                                side ('video' | 'oversikt'), dekning (0–100)
 //  sporsmal_vurdert  egenvurdering av et spørsmål                tema, sporsmal, niva (0–2, null = fjernet),
-//                                                                kilde ('flashcards' | 'liste')
+//                                                                kilde ('flashcards' | 'liste' | 'sveip',
+//                                                                sveip = håndsveip med kameraet i flashcards)
 //  muntlig_fullfort  en muntlig runde blir lagret                tema, bredde, dybde, kommunikasjon (1–3),
 //                                                                forberedelse_s, presentasjon_s, vektet, nytt_trekk,
 //                                                                notat (om runden fikk et notat)
@@ -36,7 +37,7 @@ export function trackVideoSeen(video: string, kilde: 'auto' | 'manuell', side: '
   track('video_sett', { video, modul: moduleOf(video), kilde, side, dekning: coverage(watch) })
 }
 
-export function trackQuestionRated(tema: string, sporsmal: string, niva: Level | undefined, kilde: 'flashcards' | 'liste') {
+export function trackQuestionRated(tema: string, sporsmal: string, niva: Level | undefined, kilde: 'flashcards' | 'liste' | 'sveip') {
   track('sporsmal_vurdert', { tema, sporsmal, niva: niva ?? null, kilde })
 }
 
