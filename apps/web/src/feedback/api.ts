@@ -6,6 +6,6 @@ import { cleanText } from './rules'
 
 export const sendFeedback = createServerFn({ method: 'POST' })
   .validator((text: string) => cleanText(text))
-  .handler(({ data }) => env.FEEDBACK.getByName('alle').add(data, getRequestHeader('cf-connecting-ip') ?? 'ukjent'))
+  .handler(({ data }) => env.FEEDBACK.getByName('alle').add(data, getRequestHeader('cf-connecting-ip') ?? 'ukjent', getRequestHeader('host') ?? null))
 
 export const listFeedback = createServerFn({ method: 'GET' }).handler(() => env.FEEDBACK.getByName('alle').list())
