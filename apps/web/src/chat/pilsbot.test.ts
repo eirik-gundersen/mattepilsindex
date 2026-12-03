@@ -1,12 +1,24 @@
 import { expect, test } from 'bun:test'
 import { DAILY_NEURONS, estimateNeurons, neuronsFromUsage, utcDay } from '#/ai/model'
-import { BOT_NAME, MAX_OUTPUT_TOKENS, MAX_REPLY, buildMessages, cleanReply, mentionsBot, replyText, transcript } from './pilsbot'
+import { BOT_NAME, MAX_OUTPUT_TOKENS, MAX_REPLY, buildMessages, cleanReply, mentionsBot, replyText, splitMention, transcript } from './pilsbot'
 
 test('bare @pilsbot vekker boten', () => {
   expect(mentionsBot('hei @Pilsbot, hva er en egenverdi?')).toBe(true)
   expect(mentionsBot('@pilsbot')).toBe(true)
   expect(mentionsBot('pilsbot er dum')).toBe(false)
   expect(mentionsBot('@pilsboten')).toBe(false)
+  expect(mentionsBot('@Pilsebot hjelp')).toBe(true)
+})
+
+test('taggen deles ut av teksten', () => {
+  expect(splitMention('hei @pilsbot og @Pilsebot!')).toEqual([
+    { text: 'hei ', bot: false },
+    { text: '@pilsbot', bot: true },
+    { text: ' og ', bot: false },
+    { text: '@Pilsebot', bot: true },
+    { text: '!', bot: false },
+  ])
+  expect(splitMention('ingen tagg')).toEqual([{ text: 'ingen tagg', bot: false }])
 })
 
 test('chatten blir linjer med navn og fag, bare de siste', () => {

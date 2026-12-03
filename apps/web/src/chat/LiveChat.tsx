@@ -3,11 +3,11 @@
 // Kan minimeres til en fane nederst til venstre. På brede skjermer flytter den innholdet til siden (chat.css).
 // Fagene tar den med i layouten sin og gir den lageret sitt: `chat-id` (hvem du er) og `ui:chat` (åpen eller lukket).
 import { useNavigate } from '@tanstack/react-router'
-import { Component, Fragment, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Component, Fragment, Suspense, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { layoutRows } from './layout'
-import { BOT_NAME } from './pilsbot'
+import { BOT_NAME, mentionsBot, splitMention } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
 import { readSharedSeed, writeSharedSeed } from './identity'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
@@ -391,7 +391,9 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
                   <span className="lc-snap-open">Åpne</span>
                 </button>
               ) : (
-                <span className="lc-text">{m.text}</span>
+                <span className="lc-text">
+                  <Mentions text={m.text} />
+                </span>
               )}
             </li>
           </Fragment>
@@ -409,16 +411,14 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           <span className="lc-hint"> · spør @pilsbot</span>
         </p>
         <div className="lc-row">
-          <input
+          <MentionInput
             id="lc-input"
-            className="lc-input"
             aria-label="Melding"
             aria-describedby="lc-who"
             value={draft}
             maxLength={MAX_LENGTH}
             placeholder={status === 'tilkoblet' ? 'Skriv en melding …' : 'Venter på tilkobling …'}
-            autoComplete="off"
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={setDraft}
           />
           <button type="submit" className="lc-send" disabled={!draft.trim() || status !== 'tilkoblet'}>
             Send
@@ -430,6 +430,62 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
       </form>
       {viewing && <SnapshotDialog viewing={viewing} tools={snapshots} onClose={() => setViewing(null)} />}
     </aside>
+  )
+}
+
+/** Teksten med @pilsbot fremhevet: fet, i Pilsbots farge, og bokstavene går i en bølge. */
+function Mentions({ text }: { text: string }) {
+  return splitMention(text).map((p, i) => (p.bot ? <Wave key={i} text={p.text} /> : p.text))
+}
+
+function Wave({ text }: { text: string }) {
+  return (
+    <span className="lc-mention">
+      {[...text].map((c, i) => (
+        <span key={i} style={{ '--i': i } as CSSProperties}>
+          {c}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+const MIRRORED = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'borderLeftWidth', 'borderRightWidth', 'borderTopWidth', 'borderBottomWidth'] as const
+
+/**
+ * Et vanlig tekstfelt, men når teksten tagger Pilsbot, tegnes den på nytt i et lag bak feltet med taggen fremhevet.
+ * Feltets egen tekst blir da gjennomsiktig. Laget kopierer fonten og avstandene fra feltet, så teksten ligger likt,
+ * og følger med når feltet scroller sidelengs.
+ */
+function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'className'>) {
+  const input = useRef<HTMLInputElement>(null)
+  const mirror = useRef<HTMLDivElement>(null)
+  const active = mentionsBot(value)
+
+  useEffect(() => {
+    const i = input.current
+    const m = mirror.current
+    if (!active || !i || !m) return
+    const css = getComputedStyle(i)
+    for (const k of MIRRORED) m.style[k] = css[k]
+    const sync = () => (m.scrollLeft = i.scrollLeft)
+    sync()
+    const events = ['scroll', 'keyup', 'click', 'select', 'input'] as const
+    for (const e of events) i.addEventListener(e, sync)
+    return () => {
+      for (const e of events) i.removeEventListener(e, sync)
+    }
+  }, [active, value])
+
+  return (
+    <span className="lc-field">
+      {active && (
+        <div ref={mirror} className="lc-mirror" aria-hidden="true">
+          <Mentions text={value} />
+        </div>
+      )}
+      <input ref={input} className={`lc-input${active ? ' lc-input-tag' : ''}`} value={value} autoComplete="off" onChange={(e) => onChange(e.target.value)} {...rest} />
+    </span>
   )
 }
 

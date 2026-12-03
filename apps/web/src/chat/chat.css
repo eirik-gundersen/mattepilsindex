@@ -68,6 +68,24 @@
 .lc-who { margin: 0; color: var(--muted); font-size: 0.75rem; }
 .lc-row { display: flex; gap: 0.375rem; }
 .lc-input { flex: 1; min-width: 0; min-height: 2.25rem; padding: 0.25rem 0.5rem; border: 1.5px solid var(--line); border-radius: 0; background: var(--bg, var(--paper)); color: var(--ink); font: inherit; font-size: 1rem; }
+/* @pilsbot i meldinger og i skrivefeltet: fet, gyllen, og en bølge gjennom bokstavene. */
+.lc-mention { color: #a87900; font-weight: 800; white-space: nowrap; }
+.lc-mention > span { display: inline-block; animation: lc-wave 1.4s ease-in-out calc(var(--i) * 70ms) 2; }
+.lc-text:hover .lc-mention > span { animation-iteration-count: infinite; }
+@keyframes lc-wave {
+  0%, 50%, 100% { transform: none; }
+  20% { transform: translateY(-0.3em) scale(1.12); color: #e0a800; }
+  35% { transform: translateY(0.06em); }
+}
+@media (prefers-color-scheme: dark) { .lc-mention { color: #f2c14e; } }
+/* Laget bak skrivefeltet (MentionInput). Bare farge og skygge, aldri fet: bokstavene må være like brede som i feltet. */
+.lc-field { position: relative; flex: 1; min-width: 0; display: flex; }
+.lc-field .lc-input { flex: 1; }
+.lc-mirror { position: absolute; inset: 0; display: flex; align-items: center; overflow: hidden; white-space: pre; border: 0 solid transparent; color: var(--ink); pointer-events: none; z-index: 1; }
+.lc-mirror .lc-mention { font-weight: inherit; text-shadow: 0.03em 0 currentColor, -0.03em 0 currentColor; }
+.lc-mirror .lc-mention > span { animation-iteration-count: infinite; }
+.lc-input-tag { color: transparent; caret-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .lc-mention > span { animation: none !important; } }
 .lc-send { min-height: 2.25rem; padding: 0.25rem 0.75rem; border: 1.5px solid var(--line); background: var(--primary); color: var(--on, var(--ink)); font: inherit; font-weight: 700; cursor: pointer; }
 .lc-send:disabled { opacity: 0.5; cursor: default; }
 .lc-notice { margin: 0; min-height: 1em; font-size: 0.75rem; color: #c0392b; }

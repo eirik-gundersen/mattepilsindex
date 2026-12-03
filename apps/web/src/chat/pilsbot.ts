@@ -13,8 +13,22 @@ export const BOT_LIMIT = 3
 export const BOT_WINDOW_MS = 2 * 60_000
 export const MAX_REPLY = 700
 
-export const MENTION = /@pilsbot\b/i
+/** @pilsbot, og @pilsebot for dem som skriver det sånn. */
+export const MENTION = /@pilse?bot\b/i
 export const mentionsBot = (text: string) => MENTION.test(text)
+
+/** Teksten delt i biter, der `bot` er en tagg av Pilsbot. Chatten bruker det til å fremheve taggen. */
+export function splitMention(text: string): { text: string; bot: boolean }[] {
+  const parts: { text: string; bot: boolean }[] = []
+  let last = 0
+  for (const m of text.matchAll(new RegExp(MENTION.source, 'gi'))) {
+    if (m.index > last) parts.push({ text: text.slice(last, m.index), bot: false })
+    parts.push({ text: m[0], bot: true })
+    last = m.index + m[0].length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), bot: false })
+  return parts
+}
 
 export const SYSTEM = `Du er Pilsbot, maskoten i live chatten på mattepils.no, der NTNU-studenter øver til eksamen.
 Du er frekk, tørrvittig og litt arrogant, som en eldre student som har tatt alle fagene og drikker pils på lesesalen.
