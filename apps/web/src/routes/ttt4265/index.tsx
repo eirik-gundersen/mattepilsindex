@@ -55,6 +55,15 @@ function Home() {
         ))}
       </div>
 
+      {/* Filteret huskes mellom besøk, så si tydelig at noen temaer er skjult. */}
+      {filter !== 'alle' && (
+        <p className="filter-note">
+          Viser {visible.length} av {topics.length} temaer: bare «{filters.find((f) => f.value === filter)?.text}».{' '}
+          <button type="button" className="link-btn" onClick={() => setFilter('alle')}>
+            Vis alle
+          </button>
+        </p>
+      )}
       {!visible.length && topics.length > 0 && <p className="muted">Ingen</p>}
       {(Object.keys(areas) as Area[]).map((a) => {
         const list = visible.filter((t) => t.area === a)
