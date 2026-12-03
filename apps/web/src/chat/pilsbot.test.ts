@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { DAILY_NEURONS, estimateNeurons, neuronsFromUsage, utcDay } from '#/ai/model'
-import { BOT_NAME, MAX_OUTPUT_TOKENS, MAX_REPLY, buildMessages, cleanReply, mentionsBot, replyText, splitMention, transcript } from './pilsbot'
+import { BOT_NAME, MAX_OUTPUT_TOKENS, MAX_REPLY, buildMessages, cleanReply, completeMention, fixMentions, mentionAt, mentionsBot, suggestsBot, replyText, splitMention, transcript } from './pilsbot'
 
 test('bare @pilsbot vekker boten', () => {
   expect(mentionsBot('hei @Pilsbot, hva er en egenverdi?')).toBe(true)
@@ -50,4 +50,16 @@ test('forbruk og tekst leses fra begge svarformatene', () => {
 
 test('døgnet er UTC', () => {
   expect(utcDay(Date.UTC(2026, 11, 2, 23, 59))).toBe('2026-12-02')
+})
+
+test('skrivehjelp: forslag mens man skriver, og skrivefeil rettes', () => {
+  expect(['', 'p', 'pil', 'pilse', 'pilsbott', 'Pilbot'].every(suggestsBot)).toBe(true)
+  expect(['pilsbot', 'Pilsebot', 'per', 'xyz'].some(suggestsBot)).toBe(false)
+  expect(mentionAt('hei @pil', 8)).toEqual({ start: 4, end: 8, word: 'pil' })
+  expect(mentionAt('hei @pilsbto der', 7)).toEqual({ start: 4, end: 12, word: 'pilsbto' })
+  expect(mentionAt('mail@pil', 8)).toBeNull()
+  expect(completeMention('hei @pil', { start: 4, end: 8 })).toEqual({ text: 'hei @pilsbot ', caret: 13 })
+  expect(completeMention('@pils hva er Q', { start: 0, end: 5 })).toEqual({ text: '@pilsbot hva er Q', caret: 9 })
+  expect(fixMentions('@pilsbott hva er Q? @pillsbot @Pilbot')).toBe('@pilsbot hva er Q? @pilsbot @pilsbot')
+  expect(fixMentions('@per @pilsebot @pils og e-post@pilsbott.no')).toBe('@per @pilsebot @pils og e-post@pilsbott.no')
 })

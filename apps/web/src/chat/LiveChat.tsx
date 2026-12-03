@@ -7,7 +7,7 @@ import { Component, Fragment, Suspense, useCallback, useEffect, useRef, useState
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { layoutRows } from './layout'
-import { BOT_NAME, mentionsBot, splitMention } from './pilsbot'
+import { BOT_NAME, completeMention, fixMentions, mentionAt, mentionsBot, splitMention, suggestsBot } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
 import { readSharedSeed, writeSharedSeed } from './identity'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
@@ -306,7 +306,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   }
 
   const send = () => {
-    const text = draft.trim()
+    const text = fixMentions(draft.trim())
     if (!text || ws.current?.readyState !== WebSocket.OPEN) return
     ws.current.send(JSON.stringify({ type: 'send', text }))
     setDraft('')
@@ -453,14 +453,19 @@ function Wave({ text }: { text: string }) {
 const MIRRORED = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'borderLeftWidth', 'borderRightWidth', 'borderTopWidth', 'borderBottomWidth'] as const
 
 /**
- * Et vanlig tekstfelt, men når teksten tagger Pilsbot, tegnes den på nytt i et lag bak feltet med taggen fremhevet.
- * Feltets egen tekst blir da gjennomsiktig. Laget kopierer fonten og avstandene fra feltet, så teksten ligger likt,
- * og følger med når feltet scroller sidelengs.
+ * Et vanlig tekstfelt med to ekstra ting for Pilsbot:
+ * - Skrivehjelp: står markøren i et @-ord som ligner på pilsbot, vises forslaget over feltet. Tab eller Enter fyller inn.
+ * - Når teksten tagger Pilsbot, tegnes den på nytt i et lag bak feltet med taggen fremhevet. Feltets egen tekst blir da
+ *   gjennomsiktig. Laget kopierer fonten og avstandene fra feltet, så teksten ligger likt, og følger med når feltet scroller.
  */
 function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'className'>) {
   const input = useRef<HTMLInputElement>(null)
   const mirror = useRef<HTMLDivElement>(null)
   const active = mentionsBot(value)
+  const [caret, setCaret] = useState<number | null>(null)
+  const [dismissed, setDismissed] = useState<number | null>(null)
+  const at = caret === null ? null : mentionAt(value, caret)
+  const suggest = at && suggestsBot(at.word) && dismissed !== at.start ? at : null
 
   useEffect(() => {
     const i = input.current
@@ -477,14 +482,67 @@ function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (
     }
   }, [active, value])
 
+  const readCaret = () => setCaret(input.current && document.activeElement === input.current ? input.current.selectionStart : null)
+
+  const complete = () => {
+    if (!suggest) return
+    const next = completeMention(value, suggest)
+    onChange(next.text)
+    setCaret(next.caret)
+    requestAnimationFrame(() => {
+      input.current?.focus()
+      input.current?.setSelectionRange(next.caret, next.caret)
+    })
+  }
+
   return (
     <span className="lc-field">
+      {suggest && (
+        <button
+          type="button"
+          className="lc-suggest"
+          id="lc-suggest"
+          // Ikke ta fokuset fra feltet.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={complete}
+        >
+          <span aria-hidden="true">🍺</span> <Wave text="@pilsbot" />
+          <span className="lc-suggest-key">Tab</span>
+        </button>
+      )}
       {active && (
         <div ref={mirror} className="lc-mirror" aria-hidden="true">
           <Mentions text={value} />
         </div>
       )}
-      <input ref={input} className={`lc-input${active ? ' lc-input-tag' : ''}`} value={value} autoComplete="off" onChange={(e) => onChange(e.target.value)} {...rest} />
+      <input
+        ref={input}
+        className={`lc-input${active ? ' lc-input-tag' : ''}`}
+        value={value}
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-controls={suggest ? 'lc-suggest' : undefined}
+        aria-expanded={!!suggest}
+        onChange={(e) => {
+          onChange(e.target.value)
+          setCaret(e.target.selectionStart)
+          setDismissed(null)
+        }}
+        onSelect={readCaret}
+        onFocus={readCaret}
+        onBlur={() => setCaret(null)}
+        onKeyDown={(e) => {
+          if (!suggest) return
+          if (e.key === 'Tab' || e.key === 'Enter') {
+            e.preventDefault()
+            complete()
+          } else if (e.key === 'Escape') {
+            e.stopPropagation()
+            setDismissed(suggest.start)
+          }
+        }}
+        {...rest}
+      />
     </span>
   )
 }

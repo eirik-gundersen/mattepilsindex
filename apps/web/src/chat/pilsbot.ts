@@ -17,6 +17,45 @@ export const MAX_REPLY = 700
 export const MENTION = /@pilse?bot\b/i
 export const mentionsBot = (text: string) => MENTION.test(text)
 
+const TAG = 'pilsbot'
+const exact = (w: string) => /^pilse?bot$/i.test(w)
+
+/** Levenshtein-avstanden mellom to korte ord. */
+function distance(a: string, b: string) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    row = next
+  }
+  return row[b.length]
+}
+
+/** Et ord (uten @) som nesten er pilsbot: maks to tegn feil. */
+export const isTypo = (word: string) => word.length >= 4 && !exact(word) && distance(word.toLowerCase(), TAG) <= 2
+
+/** Skal ordet man holder på å skrive etter @, få forslaget @pilsbot? Starten av navnet eller en skrivefeil. */
+export const suggestsBot = (word: string) => !exact(word) && (TAG.startsWith(word.toLowerCase()) || 'pilsebot'.startsWith(word.toLowerCase()) || isTypo(word))
+
+/** @-ordet markøren står i, med start og slutt i teksten. */
+export function mentionAt(text: string, caret: number): { start: number; end: number; word: string } | null {
+  const before = text.slice(0, caret).match(/(?:^|\s)@([\p{L}\d]*)$/u)
+  if (!before) return null
+  const after = text.slice(caret).match(/^[\p{L}\d]*/u)![0]
+  const start = caret - before[1].length - 1
+  return { start, end: caret + after.length, word: before[1] + after }
+}
+
+/** Bytter @-ordet med @pilsbot og et mellomrom. Gir teksten og hvor markøren skal stå. */
+export function completeMention(text: string, at: { start: number; end: number }) {
+  const rest = text.slice(at.end).replace(/^ /, '')
+  const head = `${text.slice(0, at.start)}@${TAG} `
+  return { text: head + rest, caret: head.length }
+}
+
+/** Retter skrivefeil som @pilsbott og @pilbot før meldingen sendes. */
+export const fixMentions = (text: string) => text.replace(/(^|\s)@([\p{L}\d]+)/gu, (m, space: string, word: string) => (isTypo(word) ? `${space}@${TAG}` : m))
+
 /** Teksten delt i biter, der `bot` er en tagg av Pilsbot. Chatten bruker det til å fremheve taggen. */
 export function splitMention(text: string): { text: string; bot: boolean }[] {
   const parts: { text: string; bot: boolean }[] = []
