@@ -30,10 +30,12 @@ function loadVision() {
   return vision
 }
 
-export function useHandSwipe(on: boolean, onSwipe: (s: Swipe) => void): HandStatus {
+/** `card` er det gjeldende kortet: bytter det, glemmes en halvferdig bevegelse, så den ikke treffer neste kort. */
+export function useHandSwipe(on: boolean, onSwipe: (s: Swipe) => void, card?: string): HandStatus {
   const [status, setStatus] = useState<HandStatus>('av')
   const cb = useRef(onSwipe)
   cb.current = onSwipe
+  const detectorRef = useRef<SwipeDetector | null>(null)
 
   useEffect(() => {
     if (!on) {
@@ -117,6 +119,7 @@ export function useHandSwipe(on: boolean, onSwipe: (s: Swipe) => void): HandStat
       .catch(fail)
 
     const detector = new SwipeDetector()
+    detectorRef.current = detector
     let lastFrame = -1
     let lastTs = 0
     let seen = false
@@ -149,6 +152,10 @@ export function useHandSwipe(on: boolean, onSwipe: (s: Swipe) => void): HandStat
 
     return stop
   }, [on])
+
+  useEffect(() => {
+    detectorRef.current?.clear()
+  }, [card])
 
   return status
 }

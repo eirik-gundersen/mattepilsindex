@@ -107,6 +107,25 @@ describe('SwipeDetector', () => {
     expect(move(d, [0.3, 0.5], [0.0, 0.5], 200, t3)).toEqual(['left'])
   })
 
+  test('rolig retur til start gir ingen sveip når sperren slippes', () => {
+    const [d, t] = ready([0.3, 0.5])
+    expect(move(d, [0.3, 0.5], [0.6, 0.5], 200, t)).toEqual(['right'])
+    const t2 = hold(d, [0.6, 0.5], 200, t + 233)
+    const out = move(d, [0.6, 0.5], [0.3, 0.5], 200, t2)
+    for (let k = t2 + 233; k <= t2 + 800; k += FRAME) {
+      const s = d.push({ x: 0.3, y: 0.5 }, k)
+      if (s) out.push(s)
+    }
+    expect(out).toEqual([])
+  })
+
+  test('clear glemmer en halvferdig bevegelse', () => {
+    const [d, t] = ready([0.3, 0.5])
+    expect(move(d, [0.3, 0.5], [0.42, 0.5], 100, t)).toEqual([])
+    d.clear()
+    expect(move(d, [0.42, 0.5], [0.52, 0.5], 100, t + 133)).toEqual([])
+  })
+
   test('tilbakebevegelsen etter opp gir ikke ned', () => {
     const [d, t] = ready([0.5, 0.6])
     expect(move(d, [0.5, 0.6], [0.5, 0.3], 200, t)).toEqual(['up'])

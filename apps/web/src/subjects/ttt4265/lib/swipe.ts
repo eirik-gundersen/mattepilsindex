@@ -61,7 +61,11 @@ export class SwipeDetector {
       return null
     }
     const lock = this.lock
-    if (lock && (t > lock.until || (still && this.back(lock, p)))) this.lock = null
+    if (lock && (t > lock.until || (still && this.back(lock, p)))) {
+      this.lock = null
+      // Tilbakebevegelsen skal ikke telle som starten på en ny sveip.
+      this.samples = this.samples.slice(-1)
+    }
     if (t < this.quietUntil) return null
 
     const hit = this.detect(dist)
@@ -70,6 +74,11 @@ export class SwipeDetector {
     this.quietUntil = t + REFRACT
     this.samples = []
     return hit.dir
+  }
+
+  /** Glemmer bevegelsen som pågår (f.eks. ved nytt kort), men beholder pausen og sperren. */
+  clear() {
+    this.samples = this.samples.slice(-1)
   }
 
   private reset() {

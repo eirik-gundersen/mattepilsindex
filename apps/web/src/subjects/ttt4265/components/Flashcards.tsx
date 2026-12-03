@@ -130,9 +130,18 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
   const card = byKey.get(deck.order[pos])
   const cardKey = card?.key
   const shown = !!cardKey && shownKey === cardKey
-  const handStatus = useHandSwipe(handsOn && !!card, (direction) => {
-    if (handsOn) swipe(direction, 'sveip')
-  })
+  const handStatus = useHandSwipe(
+    handsOn && !!card,
+    (direction) => {
+      if (handsOn) swipe(direction, 'sveip')
+    },
+    cardKey,
+  )
+
+  // Når bunken er ferdig, slås kameraet av for godt. Ny bunke krever et nytt trykk.
+  useEffect(() => {
+    if (!cardKey) setHandsOn(false)
+  }, [cardKey])
 
   useLayoutEffect(() => {
     const el = cardRef.current
@@ -256,7 +265,9 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
       if (el.closest('input, textarea, select, [contenteditable]')) return
       const direction = arrowSwipes.get(e.key)
       if (direction) {
-        if (e.shiftKey || hasSelection()) return
+        // Bare når fokus er på siden eller kortet, så piltaster i chat, meny og lenker gjør det de pleier.
+        if (e.shiftKey || hasSelection() || (el !== document.body && !cardRef.current?.contains(el))) return
+        if (direction === 'up' && shown) return
         e.preventDefault()
         swipe(direction, 'flashcards')
       } else if (motion.current) {
