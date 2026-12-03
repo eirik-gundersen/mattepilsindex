@@ -14,6 +14,9 @@
   "r2_buckets": [{ "binding": "KONTO", "bucket_name": "mattepils-konto" }],
   // Tilgangskoder sendes fra konto@mattepils.no.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["konto@mattepils.no"] }],
+  // Talekanalen i live chat (src/chat/voice.ts). To secrets: REALTIME_SFU_APP_TOKEN og CF_ANALYTICS_TOKEN (Account Analytics: Read,
+  // som kostnadsvakten bruker til å lese Cloudflares målte trafikk). Mangler en av dem, er talekanalen av. Lokalt ligger de i .dev.vars.
+  "vars": { "CF_ACCOUNT_ID": "119874be41607b2b651d6cce317b1a98", "REALTIME_SFU_APP_ID": "ae55b29dcd3cabd20cb2d355d5c553d5" },
   "observability": { "enabled": true },
   "upload_source_maps": true,
   // Tilbakemeldinger fra forsiden (src/feedback). Migreringen oppretter lageret ved første deploy. Endre aldri en gammel tag, legg til en ny.

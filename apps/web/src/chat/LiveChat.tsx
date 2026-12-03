@@ -3,7 +3,7 @@
 // Kan minimeres til en fane nederst til venstre. På brede skjermer flytter den innholdet til siden (chat.css).
 // Fagene tar den med i layouten sin og gir den lageret sitt: `chat-id` (hvem du er) og `ui:chat` (åpen eller lukket).
 import { useNavigate } from '@tanstack/react-router'
-import { Component, Fragment, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Component, Fragment, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { layoutRows } from './layout'
@@ -11,6 +11,9 @@ import { BOT_NAME } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
 import { readSharedSeed, writeSharedSeed } from './identity'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
+import { VoiceChannel, VoiceTab } from './VoiceChannel'
+import { useVoice } from './useVoice'
+import type { VoiceClientEvent, VoiceError } from './voice'
 
 type Status = 'kobler' | 'tilkoblet' | 'frakoblet'
 
@@ -26,6 +29,12 @@ const errors: Record<Extract<ServerEvent, { type: 'error' }>['reason'], string> 
   'bot-limit': 'Pilsbot gidder ikke mer av deg nå. Vent et par minutter.',
   'bot-empty': 'Pilsbot har drukket opp dagens kvote. Prøv igjen i morgen.',
   'bot-error': 'Pilsbot fikk hjerneteppe. Prøv igjen senere.',
+  'voice-off': 'Talekanalen er stengt.',
+  'voice-full': 'Talekanalen er full.',
+  'voice-limit': 'For mange forsøk. Vent litt før du prøver igjen.',
+  'voice-budget': 'Talekanalen er stengt resten av perioden.',
+  'voice-error': 'Talekanalen falt ut.',
+  'voice-busy': 'Talekanalen er opptatt. Prøv igjen om litt.',
 }
 
 const time = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })
@@ -86,6 +95,18 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState('')
   const ws = useRef<WebSocket | null>(null)
+  const sendVoice = useCallback((event: VoiceClientEvent) => {
+    const socket = ws.current
+    if (socket?.readyState !== WebSocket.OPEN) return false
+    try {
+      socket.send(JSON.stringify(event))
+      return true
+    } catch {
+      return false
+    }
+  }, [])
+  const voice = useVoice(sendVoice)
+  const { receive, receiveError, disconnect } = voice
   const openRef = useRef(open)
   openRef.current = open
   const tab = useRef<HTMLButtonElement>(null)
@@ -147,12 +168,13 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
       const socket = new WebSocket(`${proto}://${location.host}${prefix}/chat?id=${seed}`)
       ws.current = socket
       socket.onopen = () => {
+        if (closed || ws.current !== socket) return
         retry = 0
         setStatus('tilkoblet')
         ping = setInterval(() => socket.readyState === WebSocket.OPEN && socket.send('ping'), 30_000)
       }
       socket.onmessage = (e) => {
-        if (e.data === 'pong') return
+        if (closed || ws.current !== socket || e.data === 'pong') return
         let ev: ServerEvent
         try {
           ev = JSON.parse(e.data)
@@ -170,11 +192,15 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
         else if (ev.type === 'snapshot') {
           pages.current.set(ev.id, ev.page)
           if (viewingRef.current?.id === ev.id) setViewing({ ...viewingRef.current, page: ev.page })
-        } else if (ev.type === 'error') setNotice(errors[ev.reason])
+        } else if (ev.type === 'error') {
+          if (ev.reason.startsWith('voice-')) receiveError(ev.reason as VoiceError, errors[ev.reason])
+          else setNotice(errors[ev.reason])
+        } else void receive(ev)
       }
       socket.onclose = () => {
         clearInterval(ping)
         if (closed) return
+        disconnect()
         setStatus('frakoblet')
         timer = setTimeout(connect, Math.min(30_000, 1000 * 2 ** retry++))
       }
@@ -184,9 +210,10 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
       closed = true
       clearTimeout(timer)
       clearInterval(ping)
+      disconnect()
       ws.current?.close()
     }
-  }, [seed])
+  }, [seed, receive, receiveError, disconnect])
 
   // Lest: alt som er i lista mens chatten er åpen. Første besøk: historikken regnes som lest.
   const latest = messages.at(-1)?.id
@@ -247,6 +274,16 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   }, [messages, open, notice])
 
   useEffect(() => {
+    const el = log.current
+    if (!open || !el) return
+    const observer = new ResizeObserver(() => {
+      if (stick.current) el.scrollTop = el.scrollHeight
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [open])
+
+  useEffect(() => {
     if (!moveFocus.current) return
     moveFocus.current = false
     const button = open ? minimize.current : tab.current
@@ -281,12 +318,15 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const unreadLabel = unread === 1 ? ', 1 ny melding' : unread > 1 ? `, ${unread} nye meldinger` : ''
   if (!open)
     return (
-      <button type="button" ref={tab} className={`lc-tab ${unread ? 'lc-unread' : ''}`} onClick={toggleChat} aria-label={`Åpne ${title.toLowerCase()}, ${connection}${unreadLabel}`}>
-        <span className={`lc-dot ${status}`} aria-hidden="true" />
-        {title}
-        {online > 0 && <span className="lc-online">{online} på nett</span>}
-        {unread > 0 && <span className="lc-badge">{unread > 99 ? '99+' : unread}</span>}
-      </button>
+      <div className="lc-tab lc-v-dock">
+        <button type="button" ref={tab} className={`lc-tab ${unread ? 'lc-unread' : ''}`} onClick={toggleChat} aria-label={`Åpne ${title.toLowerCase()}, ${connection}${unreadLabel}`}>
+          <span className={`lc-dot ${status}`} aria-hidden="true" />
+          {title}
+          {online > 0 && <span className="lc-online">{online} på nett</span>}
+          {unread > 0 && <span className="lc-badge">{unread > 99 ? '99+' : unread}</span>}
+        </button>
+        <VoiceTab voice={voice} onLeave={() => tab.current?.focus()} />
+      </div>
     )
 
   return (
@@ -299,6 +339,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           _
         </button>
       </div>
+      <VoiceChannel voice={voice} subject={store.code} />
       <ol
         className="lc-log"
         ref={log}

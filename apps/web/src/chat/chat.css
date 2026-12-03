@@ -108,3 +108,81 @@ html:not([data-chat='open']) .foot { padding-bottom: calc(var(--lc-bottom) + 3.2
 .lc-dialog-by { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
 .lc-dialog-body { flex: 1; min-height: 10rem; overflow-y: auto; padding: 1rem; }
 .lc-dialog-foot { display: flex; justify-content: flex-end; padding: 0.625rem 1rem; border-top: 1.5px solid var(--line); }
+
+/* Talekanalen ligger under chatthodet. Meldingslista gir plass til gardinen. */
+.lc-v-lobby, .lc-v-curtain { flex: none; min-width: 0; background: var(--soft); border-bottom: 1.5px solid var(--line); }
+.lc-v-curtain { display: flex; flex-direction: column; max-height: 40%; overflow: auto; overscroll-behavior: contain; animation: lc-v-drop 220ms ease-out; }
+@keyframes lc-v-drop {
+  from { max-height: 0; transform: translateY(-0.1875rem); }
+  to { max-height: 40%; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-v-curtain { animation: none; }
+}
+
+.lc-v-heading { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; padding: 0.375rem 0.75rem; min-height: 2.5rem; }
+.lc-v-count, .lc-v-muted { color: var(--muted); }
+.lc-v-count { font-size: 0.8125rem; }
+.lc-v-icon { display: block; width: 1rem; height: 1rem; flex: none; }
+.lc-v-list { min-height: 0; margin: 0; padding: 0.125rem 0.625rem 0.375rem; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.lc-v-person + .lc-v-person { margin-top: 0.125rem; }
+.lc-v-person-row {
+  display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 2rem;
+  padding: 0.25rem 0.375rem; border: 1.5px solid transparent; border-radius: 0;
+  background: transparent; color: var(--ink); font: inherit; text-align: start;
+}
+button.lc-v-person-row { cursor: pointer; }
+button.lc-v-person-row:hover, .lc-v-person-row[aria-pressed='true'] { background: var(--paper); }
+.lc-v-person-row .lc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-v-person-row .lc-from { white-space: nowrap; }
+.lc-v-light { flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--muted); }
+.lc-v-indicator .lc-v-light { background: #2fb344; }
+[data-speaking] > .lc-v-person-row { border-color: color-mix(in srgb, #2fb344 65%, var(--line)); background: var(--paper); }
+[data-speaking] .lc-v-light { background: #2fb344; box-shadow: 0 0 0 2px color-mix(in srgb, #2fb344 35%, transparent); }
+
+.lc-v-controls { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding: 0.375rem 0.625rem 0.5rem; border-top: 1px solid var(--line); }
+.lc-v-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 1.875rem;
+  padding: 0.25rem 0.375rem; border: 1.5px solid var(--line); border-radius: 0;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 0.75rem; font-weight: 700;
+  white-space: nowrap; cursor: pointer;
+}
+.lc-v-button:hover, .lc-v-button[aria-pressed='true'] { background: var(--soft); }
+.lc-v-button[aria-pressed='true'] { border-color: var(--muted); }
+.lc-v-button:focus-visible, .lc-v-person-row:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.lc-v-join { margin-inline-start: auto; background: var(--primary); color: var(--on, var(--ink)); }
+.lc-v-join:hover { background: color-mix(in srgb, var(--primary) 90%, var(--ink)); }
+.lc-v-join:disabled { opacity: 0.6; cursor: default; }
+.lc-v-leave { color: var(--lc-v-danger, #a52c25); }
+.lc-v-controls .lc-v-leave { margin-inline-start: auto; }
+.lc-v-resume { flex: none; align-self: start; margin: 0 0.625rem 0.5rem; }
+.lc-v-notice { margin: 0; padding: 0 0.75rem 0.375rem; color: var(--muted); font-size: 0.75rem; }
+.lc-v-notice:empty { display: none; }
+
+:root[data-theme='dark'] { --lc-v-danger: #ff9b91; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --lc-v-danger: #ff9b91; }
+}
+
+/* Bruk samme plassering som chattefanen, også når faget flytter den. */
+.lc-tab.lc-v-dock {
+  display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0.5rem;
+  max-width: calc(100vw - max(1.5rem, 2 * var(--lc-gap)));
+  min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; cursor: auto;
+}
+.lc-v-dock > .lc-tab { position: static; }
+.lc-v-bar {
+  display: flex; align-items: center; gap: 0.25rem; min-height: 2.5rem;
+  padding: 0.25rem; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); box-shadow: var(--sh);
+}
+.lc-v-indicator { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0 0.25rem; font-size: 0.75rem; }
+.lc-v-bar .lc-v-button { width: 1.875rem; }
+.lc-v-tab-notice {
+  position: absolute; bottom: calc(100% + 0.5rem); left: 0;
+  width: max-content; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.375rem 0.5rem; border: 1.5px solid var(--line); background: var(--paper); box-shadow: var(--sh);
+}
+@media (max-width: 40rem) {
+  .lc-v-heading .lc-v-button, .lc-v-controls .lc-v-button, .lc-v-person-row, .lc-v-bar .lc-v-button { min-height: 2.25rem; }
+  .lc-v-bar .lc-v-button { width: 2.25rem; }
+}

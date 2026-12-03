@@ -1,6 +1,7 @@
 // Reglene for live chat: navn, grenser og meldingene mellom nettleser og server.
 // Ren kode uten Cloudflare-API-er, så nettleser, server og tester kan bruke den.
 import { MAX_SNAPSHOT_BYTES, type SnapshotPage } from './snapshot'
+import type { VoiceClientEvent, VoiceError, VoiceServerEvent } from './voice'
 
 export const MAX_LENGTH = 300
 /** Så mange meldinger rommet husker. Nye brukere får de siste HISTORY. */
@@ -33,10 +34,11 @@ export type ServerEvent =
   | { type: 'msg'; message: ChatMessage }
   | { type: 'online'; online: number }
   | { type: 'snapshot'; id: number; page: SnapshotPage | null }
-  | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' | 'too-big' | 'bot-busy' | 'bot-limit' | 'bot-empty' | 'bot-error' }
+  | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' | 'too-big' | 'bot-busy' | 'bot-limit' | 'bot-empty' | 'bot-error' | VoiceError }
+  | VoiceServerEvent
 
 /** Fra nettleser til server. */
-export type ClientEvent = { type: 'send'; text: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number }
+export type ClientEvent = { type: 'send'; text: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number } | VoiceClientEvent
 
 /** Største WebSocket-melding serveren tar imot. */
 export const MAX_FRAME = MAX_SNAPSHOT_BYTES + 2_000

@@ -30,9 +30,20 @@ import {
 } from './rules'
 import { run } from '#/ai/budget'
 import { BOT_LIMIT, BOT_NAME, BOT_WINDOW_MS, CONTEXT_MESSAGES, MAX_OUTPUT_TOKENS, buildMessages, mentionsBot, replyText } from './pilsbot'
+import { Sfu, SfuPullError, measureRealtimeUsage } from './sfu'
+import {
+  MAX_VOICE, MEASURE_EVERY_MS, VOICE_EVENT_LIMIT, VOICE_EVENT_WINDOW_MS,
+  VOICE_IDLE_MS, VOICE_JOIN_LIMIT, VOICE_JOIN_WINDOW_MS, VOICE_TICK_MS,
+  accrue, isAudioOffer, isSdp, measurementStale, overBudget, tunePublisherAnswer, voiceBudget,
+  type VoiceClientEvent, type VoiceLeft, type VoiceMember, type VoiceTrack, type VoiceUsage,
+} from './voice'
+import { planPulls } from './voice-room'
 
-type Attachment = { name: string; ip: string; from?: string; sent: number[]; snaps?: number[]; asks?: number[]; last?: string }
+type Voice = { id: string; pub: string; mid: string; sub?: string; pulls: VoiceTrack[]; muted: boolean; alive: number; awaiting?: boolean }
+type Attachment = { name: string; ip: string; from?: string; sent: number[]; snaps?: number[]; asks?: number[]; last?: string; voice?: Voice }
 type Row = { id: number; name: string; text: string; at: number; src: string | null; snap_id: number | null; snap_title: string | null }
+type VoiceSocket = { ws: WebSocket; a: Attachment; voice: Voice }
+type VoiceClose = { session: string; mids: string[] }
 
 const ipKey = (ip: string) => {
   let h = 0x811c9dc5
@@ -44,6 +55,14 @@ export class ChatRoom extends DurableObject {
   private byIp = new Map<string, number[]>()
   private asksByIp = new Map<string, number[]>()
   private botBusy = false
+  private sfu?: Sfu
+  private analytics?: { accountId: string; token: string }
+  private voiceQueue = Promise.resolve()
+  private joinsByIp = new Map<string, number[]>()
+  private voiceEvents = new WeakMap<WebSocket, number[]>()
+  private closedVoice = new WeakSet<WebSocket>()
+  private closingVoice = new Map<WebSocket, Voice>()
+  private lastVoiceOpen?: boolean
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -55,6 +74,25 @@ export class ChatRoom extends DurableObject {
     if (!cols.includes('snap_title')) sql.exec('ALTER TABLE messages ADD COLUMN snap_title TEXT')
     if (!cols.includes('src')) sql.exec('ALTER TABLE messages ADD COLUMN src TEXT')
     sql.exec('CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL, at INTEGER NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS voice_usage (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, month TEXT NOT NULL, monthBytes REAL NOT NULL, day TEXT NOT NULL, dayBytes REAL NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS voice_measured (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, month TEXT NOT NULL, monthBytes REAL NOT NULL, day TEXT NOT NULL, dayBytes REAL NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS voice_sessions (session TEXT PRIMARY KEY, at INTEGER NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS voice_orphans (session TEXT NOT NULL, mid TEXT NOT NULL, PRIMARY KEY (session, mid))')
+    // Ta med økter og spor som allerede fantes før øktregisteret.
+    sql.exec('INSERT OR IGNORE INTO voice_sessions (session, at) SELECT DISTINCT session, 0 FROM voice_orphans')
+    for (const ws of ctx.getWebSockets()) {
+      const voice = (ws.deserializeAttachment() as Attachment | null)?.voice
+      if (voice) {
+        this.rememberVoiceSession(voice.pub)
+        if (voice.sub) this.rememberVoiceSession(voice.sub)
+      }
+    }
+    const appId = env.REALTIME_SFU_APP_ID?.trim()
+    const token = env.REALTIME_SFU_APP_TOKEN?.trim()
+    if (appId && token) this.sfu = new Sfu(appId, token)
+    const accountId = env.CF_ACCOUNT_ID?.trim()
+    const analyticsToken = env.CF_ANALYTICS_TOKEN?.trim()
+    if (accountId && analyticsToken) this.analytics = { accountId, token: analyticsToken }
     // Svarer på ping uten å vekke objektet.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
   }
@@ -72,6 +110,9 @@ export class ChatRoom extends DurableObject {
     const from = SUBJECT_PATTERN.test(fra) ? fra : undefined
     server.serializeAttachment({ name, ip: ipKey(request.headers.get('cf-connecting-ip') ?? 'ukjent'), from, sent: [] } satisfies Attachment)
     this.send(server, { type: 'hello', name, messages: this.history(), online: this.online() })
+    const voice = this.voiceEvent()
+    this.send(server, voice)
+    this.broadcastVoiceIfChanged(server)
     this.broadcast({ type: 'online', online: this.online() })
     return new Response(null, { status: 101, webSocket: client })
   }
@@ -85,8 +126,25 @@ export class ChatRoom extends DurableObject {
     } catch {
       return this.send(ws, { type: 'error', reason: 'invalid' })
     }
+    // Etter budsjettstopp kan neste chatmelding varsle om at en ny periode har startet.
+    if (this.sfu && this.lastVoiceOpen !== true) this.broadcastVoiceIfChanged()
     if (event?.type === 'get-snapshot') return this.getSnapshot(ws, event.id)
     if (event?.type === 'snapshot') return this.addSnapshot(ws, event.page)
+    switch (event?.type) {
+      case 'voice-join':
+      case 'voice-sync':
+      case 'voice-answer':
+      case 'voice-mute':
+      case 'voice-alive':
+      case 'voice-leave': {
+        // Brems før køen, så muting ikke kan fylle den med kringkastinger.
+        const now = Date.now()
+        const recent = within(this.voiceEvents.get(ws) ?? [], now, VOICE_EVENT_WINDOW_MS)
+        if (recent.length >= VOICE_EVENT_LIMIT) return this.send(ws, { type: 'error', reason: 'voice-limit' })
+        this.voiceEvents.set(ws, [...recent, now])
+        return this.queueVoice(() => this.handleVoice(ws, event))
+      }
+    }
     if (event?.type !== 'send') return
     const text = cleanText(event.text)
     if (!text) return this.send(ws, { type: 'error', reason: 'invalid' })
@@ -109,10 +167,454 @@ export class ChatRoom extends DurableObject {
 
   async webSocketClose(ws: WebSocket) {
     this.broadcast({ type: 'online', online: this.online(ws) }, ws)
+    await this.disconnectVoice(ws)
   }
 
   async webSocketError(ws: WebSocket) {
     this.broadcast({ type: 'online', online: this.online(ws) }, ws)
+    await this.disconnectVoice(ws)
+  }
+
+  async alarm() {
+    await this.queueVoice(async () => {
+      await this.ensureVoiceAlarm()
+      await this.measureVoice()
+      const now = Date.now()
+      const budget = this.voiceBudgetReached(now)
+      const members = this.voiceSockets()
+      const idle = members.filter(({ voice }) => voice.alive < now - VOICE_IDLE_MS)
+      const enabled = this.sfu && this.analytics
+      const closes = this.detachVoice(budget || !enabled ? members : idle, !enabled ? 'error' : budget ? 'budget' : 'idle')
+      await this.closeVoiceTracks(closes)
+      for (const [ip, joins] of this.joinsByIp) {
+        if (!within(joins, now, VOICE_JOIN_WINDOW_MS).length) this.joinsByIp.delete(ip)
+      }
+      await this.sweepVoiceSessions()
+    })
+  }
+
+  private queueVoice(operation: () => Promise<void>) {
+    // Bare talekanalen venter på SFU. Tekstchatten kan fortsette imens.
+    const next = this.voiceQueue.then(async () => {
+      this.lastVoiceOpen ??= this.voiceEvent().open
+      try {
+        await operation()
+      } finally {
+        const members = this.voiceSockets()
+        if (members.length) {
+          if (!this.sfu || !this.analytics) await this.closeVoiceTracks(this.detachVoice(members, 'error'))
+          else if (this.voiceBudgetReached()) await this.closeVoiceTracks(this.detachVoice(members, 'budget'))
+        }
+        this.broadcastVoiceIfChanged()
+        await this.ensureVoiceAlarm()
+      }
+    })
+    this.voiceQueue = next.catch(() => {})
+    return next
+  }
+
+  private voiceAttachment(ws: WebSocket): Attachment | undefined {
+    if (ws.readyState === WebSocket.OPEN && !this.closedVoice.has(ws)) {
+      return ws.deserializeAttachment() as Attachment | undefined
+    }
+  }
+
+  private voiceSockets(): VoiceSocket[] {
+    return this.ctx.getWebSockets().flatMap((ws) => {
+      const a = this.voiceAttachment(ws)
+      return a?.voice ? [{ ws, a, voice: a.voice }] : []
+    })
+  }
+
+  private voiceUsage() {
+    return this.ctx.storage.sql.exec<VoiceUsage>('SELECT at, month, monthBytes, day, dayBytes FROM voice_usage WHERE id = 1').toArray()[0] ?? null
+  }
+
+  private measuredVoiceUsage() {
+    return this.ctx.storage.sql.exec<VoiceUsage>('SELECT at, month, monthBytes, day, dayBytes FROM voice_measured WHERE id = 1').toArray()[0] ?? null
+  }
+
+  private async measureVoice() {
+    if (!this.sfu || !this.analytics) return
+    const { kv, sql } = this.ctx.storage
+    const now = Date.now()
+    const last = kv.get<number>('voice_measure_attempt')
+    if (last !== undefined && now - last < MEASURE_EVERY_MS) return
+    // Lagre også mislykkede forsøk, slik at nye innmeldinger ikke hamrer på API-et.
+    kv.put('voice_measure_attempt', now)
+    const usage = await measureRealtimeUsage(this.analytics.accountId, this.analytics.token, now).catch(() => null)
+    if (!usage) return
+    sql.exec(
+      'INSERT OR REPLACE INTO voice_measured (id, at, month, monthBytes, day, dayBytes) VALUES (1, ?, ?, ?, ?, ?)',
+      usage.at, usage.month, usage.monthBytes, usage.day, usage.dayBytes,
+    )
+  }
+
+  private streams() {
+    let count = this.ctx.storage.sql.exec<{ count: number }>('SELECT count(*) AS count FROM voice_orphans').one().count
+    // En lukket socket kan fortsatt ha lydspor mens den venter på køen.
+    for (const voice of this.closingVoice.values()) count += voice.pulls.length
+    for (const ws of this.ctx.getWebSockets()) {
+      if (!this.closedVoice.has(ws)) count += (ws.deserializeAttachment() as Attachment | null)?.voice?.pulls.length ?? 0
+    }
+    return count
+  }
+
+  private accrueVoice(now = Date.now()) {
+    const usage = accrue(this.voiceUsage(), now, this.streams())
+    this.ctx.storage.sql.exec(
+      'INSERT OR REPLACE INTO voice_usage (id, at, month, monthBytes, day, dayBytes) VALUES (1, ?, ?, ?, ?, ?)',
+      usage.at, usage.month, usage.monthBytes, usage.day, usage.dayBytes,
+    )
+    return usage
+  }
+
+  private voiceEvent() {
+    const members: VoiceMember[] = this.voiceSockets().map(({ a, voice }) => ({
+      id: voice.id, name: a.name, from: a.from, muted: voice.muted,
+    }))
+    const now = Date.now()
+    const estimate = this.voiceUsage()
+    const measured = this.measuredVoiceUsage()
+    // Et tomt rom kan hente en fersk måling når den første prøver å bli med.
+    const budget = !members.length && measurementStale(measured, now) ? overBudget(estimate, now) : voiceBudget(estimate, measured, now)
+    const open = !!this.sfu && !!this.analytics && !budget
+    return { type: 'voice', members, open } as const
+  }
+
+  private broadcastVoice(except?: WebSocket) {
+    const event = this.voiceEvent()
+    this.lastVoiceOpen = event.open
+    this.broadcast(event, except)
+  }
+
+  private broadcastVoiceIfChanged(except?: WebSocket) {
+    const event = this.voiceEvent()
+    if (this.lastVoiceOpen !== event.open) this.broadcast(event, except)
+    this.lastVoiceOpen = event.open
+  }
+
+  private async ensureVoiceAlarm() {
+    const { sql } = this.ctx.storage
+    if (!this.voiceSockets().length && !this.closingVoice.size
+      && !sql.exec('SELECT 1 FROM voice_sessions LIMIT 1').toArray().length
+      && !sql.exec('SELECT 1 FROM voice_orphans LIMIT 1').toArray().length) return
+    // Behold fristen selv om rommet får mange meldinger mellom alarmene.
+    if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Date.now() + VOICE_TICK_MS)
+  }
+
+  private voiceBudgetReached(now = Date.now()) {
+    return !!voiceBudget(this.accrueVoice(now), this.measuredVoiceUsage(), now)
+  }
+
+  private async handleVoice(ws: WebSocket, event: VoiceClientEvent) {
+    const a = this.voiceAttachment(ws)
+    if (!a) return
+    if (event.type === 'voice-join') return this.joinVoice(ws, event)
+    const voice = a.voice
+    if (!voice) return
+    switch (event.type) {
+      case 'voice-mute':
+        if (typeof event.muted !== 'boolean' || event.muted === voice.muted) return
+        ws.serializeAttachment({ ...a, voice: { ...voice, muted: event.muted } } satisfies Attachment)
+        this.broadcastVoice()
+        return
+      case 'voice-alive':
+        ws.serializeAttachment({ ...a, voice: { ...voice, alive: Date.now() } } satisfies Attachment)
+        return
+      case 'voice-leave':
+        return this.closeVoiceTracks(this.detachVoice([{ ws, voice }], 'leave'))
+      case 'voice-sync':
+        if (!this.sfu || !this.analytics) return this.send(ws, { type: 'error', reason: 'voice-off' })
+        if (this.voiceBudgetReached()) return this.send(ws, { type: 'error', reason: 'voice-budget' })
+        if (voice.awaiting) return this.send(ws, { type: 'error', reason: 'voice-busy' })
+        if (!Array.isArray(event.want)) return this.send(ws, { type: 'error', reason: 'voice-error' })
+        break
+      case 'voice-answer':
+        if (!voice.awaiting || !voice.sub) return
+        if (!this.sfu || !this.analytics) return this.send(ws, { type: 'error', reason: 'voice-off' })
+        if (this.voiceBudgetReached()) return this.send(ws, { type: 'error', reason: 'voice-budget' })
+        if (!isSdp(event.sdp)) return this.send(ws, { type: 'error', reason: 'voice-error' })
+        break
+    }
+    try {
+      if (!this.sfu) throw new Error('Talekanalen er av')
+      if (event.type === 'voice-sync') await this.syncVoice(ws, voice.id, event.want, this.sfu)
+      else if (voice.sub) {
+        await this.sfu.renegotiate(voice.sub, event.sdp)
+        const current = this.voiceAttachment(ws)
+        if (current?.voice?.id !== voice.id) return
+        ws.serializeAttachment({ ...current, voice: { ...current.voice, awaiting: false } } satisfies Attachment)
+        this.send(ws, { type: 'voice-synced', tracks: current.voice.pulls })
+      }
+    } catch {
+      const current = this.voiceAttachment(ws)
+      if (current?.voice?.id !== voice.id) return
+      this.send(ws, { type: 'error', reason: 'voice-error' })
+      await this.closeVoiceTracks(this.detachVoice([{ ws, voice: current.voice }], 'error'))
+    }
+  }
+
+  private async joinVoice(ws: WebSocket, { sdp, mid }: Extract<VoiceClientEvent, { type: 'voice-join' }>) {
+    if (!this.sfu || !this.analytics) return this.send(ws, { type: 'error', reason: 'voice-off' })
+    if (!isAudioOffer(sdp) || typeof mid !== 'string' || !mid || mid.length > 16) {
+      return this.send(ws, { type: 'error', reason: 'voice-error' })
+    }
+    const a = this.voiceAttachment(ws)
+    if (!a) return
+    if (measurementStale(this.measuredVoiceUsage(), Date.now())) await this.measureVoice()
+    if (!this.voiceAttachment(ws)) return
+    if (this.voiceBudgetReached()) return this.send(ws, { type: 'error', reason: 'voice-budget' })
+    const now = Date.now()
+    const recent = within(this.joinsByIp.get(a.ip) ?? [], now, VOICE_JOIN_WINDOW_MS)
+    if (recent.length >= VOICE_JOIN_LIMIT) return this.send(ws, { type: 'error', reason: 'voice-limit' })
+    this.joinsByIp.set(a.ip, [...recent, now])
+    const members = this.voiceSockets()
+    const replaced = members.filter((member) => member.a.name === a.name)
+    if (members.length - replaced.length >= MAX_VOICE) return this.send(ws, { type: 'error', reason: 'voice-full' })
+
+    let closes: VoiceClose[] = []
+    try {
+      await this.closeVoiceTracks(this.detachVoice(replaced, 'replaced', ws))
+      const ready = this.voiceAttachment(ws)
+      if (!ready || ready.voice) return
+      if (this.voiceBudgetReached()) return this.send(ws, { type: 'error', reason: 'voice-budget' })
+      const pub = await this.createVoiceSession(this.sfu)
+      const connected = this.voiceAttachment(ws)
+      if (!connected || connected.voice) return
+      if (this.voiceBudgetReached()) return this.send(ws, { type: 'error', reason: 'voice-budget' })
+      closes = [{ session: pub, mids: [mid] }]
+      const answer = tunePublisherAnswer(await this.sfu.publish(pub, sdp, mid))
+      const current = this.voiceAttachment(ws)
+      if (current && !current.voice) {
+        if (this.voiceBudgetReached()) this.send(ws, { type: 'error', reason: 'voice-budget' })
+        else {
+          const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('')
+          ws.serializeAttachment({ ...current, voice: { id, pub, mid, pulls: [], muted: false, alive: Date.now() } } satisfies Attachment)
+          this.send(ws, { type: 'voice-joined', id, sdp: answer })
+          this.broadcastVoice()
+          return
+        }
+      }
+    } catch {
+      if (this.voiceAttachment(ws)) this.send(ws, { type: 'error', reason: 'voice-error' })
+    }
+    if (closes.length) {
+      this.accrueVoice()
+      this.stageVoiceCloses(closes)
+      await this.closeVoiceTracks(closes)
+    }
+  }
+
+  private async syncVoice(ws: WebSocket, id: string, want: string[], sfu: Sfu) {
+    let current = this.voiceAttachment(ws)
+    if (current?.voice?.id !== id) return
+    let voice = current.voice
+    let targets = new Map(this.voiceSockets().map(({ voice }) => [voice.id, voice.pub]))
+    const { remove, add } = planPulls(want, voice.pulls, new Set(targets.keys()), id)
+    let sub = voice.sub
+    if (sub) {
+      const pending = this.ctx.storage.sql.exec<{ mid: string }>('SELECT mid FROM voice_orphans WHERE session = ?', sub).toArray()
+      const mids = [...pending.map(({ mid }) => mid), ...remove]
+      if (mids.length) {
+        this.accrueVoice()
+        const closes = [{ session: sub, mids }]
+        this.stageVoiceCloses(closes)
+        ws.serializeAttachment({ ...current, voice: { ...voice, pulls: voice.pulls.filter((track) => !remove.includes(track.mid)) } } satisfies Attachment)
+        await this.closeVoiceTracks(closes)
+        current = this.voiceAttachment(ws)
+        if (current?.voice?.id !== id) return
+        voice = current.voice
+        if (this.ctx.storage.sql.exec('SELECT 1 FROM voice_orphans WHERE session = ? LIMIT 1', sub).toArray().length) {
+          throw new Error('Mottaksøkten har spor som ikke kunne lukkes')
+        }
+      }
+    }
+    if (this.voiceBudgetReached()) return this.send(ws, { type: 'error', reason: 'voice-budget' })
+    if (!add.length) return this.send(ws, { type: 'voice-synced', tracks: voice.pulls })
+
+    if (!sub) {
+      sub = await this.createVoiceSession(sfu)
+      current = this.voiceAttachment(ws)
+      if (current?.voice?.id !== id) return
+      voice = { ...current.voice, sub }
+      ws.serializeAttachment({ ...current, voice } satisfies Attachment)
+    }
+    // En utgiver kan ha koblet fra mens vi ventet på SFU.
+    targets = new Map(this.voiceSockets().map(({ voice }) => [voice.id, voice.pub]))
+    const ids = add.filter((id) => targets.has(id))
+    if (this.voiceBudgetReached()) return this.send(ws, { type: 'error', reason: 'voice-budget' })
+    if (!ids.length) return this.send(ws, { type: 'voice-synced', tracks: voice.pulls })
+    const items = ids.map((id) => ({ sessionId: targets.get(id)!, trackName: 'mic' as const }))
+    let result
+    try {
+      result = await sfu.pull(sub, items)
+    } catch (error) {
+      const retained = new Set(voice.pulls.map(({ mid }) => mid))
+      if (error instanceof SfuPullError && error.mids.length) {
+        const mids = error.mids.filter((mid) => !retained.has(mid))
+        if (mids.length) {
+          this.accrueVoice()
+          const closes = [{ session: sub, mids }]
+          this.stageVoiceCloses(closes)
+          await this.closeVoiceTracks(closes)
+        }
+      } else {
+        // SFU kan ha opprettet spor selv om svaret gikk tapt.
+        await this.reconcileVoiceSession(sfu, sub, retained)
+      }
+      throw error
+    }
+    current = this.voiceAttachment(ws)
+    const added = result.tracks.flatMap(({ mid, error }, i) => mid && !error ? [{ mid, id: ids[i] }] : [])
+    const active = new Set(this.voiceSockets().map(({ voice }) => voice.id))
+    const keep = current?.voice?.id === id ? added.filter((track) => active.has(track.id)) : []
+    const retainedMids = new Set([...voice.pulls, ...keep].map(({ mid }) => mid))
+    const drop = [...new Set(result.tracks.flatMap(({ mid }) => mid && !retainedMids.has(mid) ? [mid] : []))]
+    const budget = this.voiceBudgetReached()
+    const closes = drop.length ? [{ session: sub, mids: drop }] : []
+    this.stageVoiceCloses(closes)
+    if (current?.voice?.id === id) {
+      const tracks = [...current.voice.pulls, ...keep]
+      const awaiting = result.requiresImmediateRenegotiation
+      ws.serializeAttachment({ ...current, voice: { ...current.voice, pulls: tracks, awaiting } } satisfies Attachment)
+      if (budget) this.send(ws, { type: 'error', reason: 'voice-budget' })
+      else if (!awaiting) this.send(ws, { type: 'voice-synced', tracks })
+      else if (result.sdp) this.send(ws, { type: 'voice-offer', sdp: result.sdp, tracks })
+    }
+    await this.closeVoiceTracks(closes)
+    if (!budget && result.requiresImmediateRenegotiation && !result.sdp) throw new Error('SFU mangler lydtilbud')
+  }
+
+  private disconnectVoice(ws: WebSocket) {
+    if (this.closedVoice.has(ws)) return
+    const a = ws.deserializeAttachment() as Attachment | null
+    this.closedVoice.add(ws)
+    const voice = a?.voice
+    if (!voice) return
+    // Behold mottatte spor i tellingen selv om socketen forsvinner fra getWebSockets().
+    this.closingVoice.set(ws, voice)
+    return this.queueVoice(() => this.closeVoiceTracks(this.detachVoice([{ ws, voice }])))
+  }
+
+  private detachVoice(members: Pick<VoiceSocket, 'ws' | 'voice'>[], reason?: VoiceLeft, silent?: WebSocket): VoiceClose[] {
+    if (!members.length) return []
+    this.accrueVoice()
+    const ids = new Set(members.map(({ voice }) => voice.id))
+    const others = this.voiceSockets().filter(({ voice }) => !ids.has(voice.id))
+    const closes: VoiceClose[] = []
+    for (const { voice } of members) {
+      closes.push({ session: voice.pub, mids: [voice.mid] })
+      if (voice.sub && voice.pulls.length) closes.push({ session: voice.sub, mids: voice.pulls.map(({ mid }) => mid) })
+    }
+    for (const { voice } of others) {
+      const mids = voice.pulls.filter(({ id }) => ids.has(id)).map(({ mid }) => mid)
+      if (voice.sub && mids.length) closes.push({ session: voice.sub, mids })
+    }
+    // Sporene føres som foreldreløse før de fjernes fra vedleggene, så de aldri faller ut av tellingen.
+    this.stageVoiceCloses(closes)
+    for (const { ws, voice } of members) {
+      const a = this.voiceAttachment(ws)
+      if (a?.voice?.id === voice.id) {
+        ws.serializeAttachment({ ...a, voice: undefined } satisfies Attachment)
+        if (reason && ws !== silent) this.send(ws, { type: 'voice-left', reason })
+      } else if (this.closingVoice.get(ws)?.id === voice.id) {
+        this.closingVoice.delete(ws)
+      }
+    }
+    for (const { ws, a, voice } of others) {
+      if (voice.pulls.some(({ id }) => ids.has(id))) {
+        ws.serializeAttachment({ ...a, voice: { ...voice, pulls: voice.pulls.filter(({ id }) => !ids.has(id)) } } satisfies Attachment)
+      }
+    }
+    this.broadcastVoice()
+    return closes
+  }
+
+  private stageVoiceCloses(closes: VoiceClose[]) {
+    // Vedlegg og SQL oppdateres uten await, så ingen spor faller ut av tellingen under et kall.
+    for (const { session, mids } of closes) {
+      for (const mid of mids) this.ctx.storage.sql.exec('INSERT OR IGNORE INTO voice_orphans (session, mid) VALUES (?, ?)', session, mid)
+    }
+  }
+
+  private rememberVoiceSession(session: string) {
+    this.ctx.storage.sql.exec('INSERT OR IGNORE INTO voice_sessions (session, at) VALUES (?, ?)', session, Date.now())
+  }
+
+  private async createVoiceSession(sfu: Sfu) {
+    const session = await sfu.createSession()
+    // Registrer økten og armer oppryddingen før SFU får opprette spor.
+    this.rememberVoiceSession(session)
+    await this.ensureVoiceAlarm()
+    return session
+  }
+
+  private async sweepVoiceSessions() {
+    const sfu = this.sfu
+    if (!sfu) return
+    const retained = new Map<string, Set<string>>()
+    for (const voice of [...this.voiceSockets().map(({ voice }) => voice), ...this.closingVoice.values()]) {
+      retained.set(voice.pub, new Set([voice.mid]))
+      if (voice.sub) retained.set(voice.sub, new Set(voice.pulls.map(({ mid }) => mid)))
+    }
+    const { sql } = this.ctx.storage
+    // Eldste forsøk først, så vedvarende feil ikke blokkerer nyere økter.
+    const sessions = sql.exec<{ session: string }>(`
+      SELECT session FROM voice_sessions
+      WHERE session NOT IN (SELECT value FROM json_each(?))
+        OR EXISTS (SELECT 1 FROM voice_orphans WHERE voice_orphans.session = voice_sessions.session)
+      ORDER BY at, session LIMIT 20
+    `, JSON.stringify([...retained.keys()])).toArray()
+    for (let i = 0; i < sessions.length; i += 5) {
+      await Promise.all(sessions.slice(i, i + 5).map(({ session }) => {
+        sql.exec('UPDATE voice_sessions SET at = ? WHERE session = ?', Date.now(), session)
+        return this.reconcileVoiceSession(sfu, session, retained.get(session))
+      }))
+    }
+  }
+
+  private async reconcileVoiceSession(sfu: Sfu, session: string, retained?: ReadonlySet<string>) {
+    const state = await sfu.getSession(session).catch(() => null)
+    const { sql } = this.ctx.storage
+    const pending = sql.exec<{ mid: string }>('SELECT mid FROM voice_orphans WHERE session = ?', session).toArray()
+    if (!state) {
+      // Prøv fortsatt å lukke kjente spor når oppslaget feiler.
+      if (pending.length) await this.closeVoiceTracks([{ session, mids: pending.map(({ mid }) => mid) }], false)
+      return
+    }
+    const active = new Set('gone' in state ? [] : state.tracks.filter(({ status }) => status === 'active').map(({ mid }) => mid))
+    this.accrueVoice()
+    if (!active.size) {
+      sql.exec('DELETE FROM voice_orphans WHERE session = ?', session)
+      if (!retained) sql.exec('DELETE FROM voice_sessions WHERE session = ?', session)
+      return
+    }
+    const mids = new Set([...active].filter((mid) => !retained?.has(mid)))
+    for (const { mid } of pending) {
+      if (active.has(mid)) mids.add(mid)
+      else sql.exec('DELETE FROM voice_orphans WHERE session = ? AND mid = ?', session, mid)
+    }
+    if (mids.size) {
+      const closes = [{ session, mids: [...mids] }]
+      this.stageVoiceCloses(closes)
+      await this.closeVoiceTracks(closes, false)
+    }
+  }
+
+  private async closeVoiceTracks(closes: VoiceClose[], arm = true) {
+    const sfu = this.sfu
+    if (!sfu || !closes.length) return
+    if (arm) await this.ensureVoiceAlarm()
+    // Lukk uavhengige økter parallelt innenfor Workers' tilkoblingsgrense.
+    for (let i = 0; i < closes.length; i += 5) {
+      await Promise.all(closes.slice(i, i + 5).map(async ({ session, mids }) => {
+        const closed = await sfu.close(session, mids).catch(() => [])
+        if (!closed.length) return
+        this.accrueVoice()
+        for (const mid of closed) this.ctx.storage.sql.exec('DELETE FROM voice_orphans WHERE session = ? AND mid = ?', session, mid)
+      }))
+    }
   }
 
   private addSnapshot(ws: WebSocket, input: unknown) {
@@ -195,7 +697,7 @@ export class ChatRoom extends DurableObject {
   private broadcast(event: ServerEvent, except?: WebSocket) {
     const data = JSON.stringify(event)
     for (const ws of this.ctx.getWebSockets()) {
-      if (ws === except) continue
+      if (ws === except || (event.type === 'voice' && (ws.readyState !== WebSocket.OPEN || this.closedVoice.has(ws)))) continue
       try {
         ws.send(data)
       } catch {}

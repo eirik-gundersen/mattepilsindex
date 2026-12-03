@@ -441,6 +441,12 @@ a.anat:visited { color: var(--ink); }
   box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win); }
 .lc-tab:hover { background: var(--win); }
 .lc-tab:active { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--win), inset 2px 2px var(--lo); }
+/* Talekanalen: Windows-knapper, og den minimerte linja ser ut som fanen ved siden av. */
+.lc-v-bar { border: 0; background: var(--win); min-height: 32px; padding: 2px 3px;
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win); }
+.lc-v-button { border: 0; border-radius: 0; background: var(--win); color: var(--ink);
+  box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--win); }
+.lc-v-button:active, .lc-v-button[aria-pressed='true'] { box-shadow: inset -1px -1px var(--hi), inset 1px 1px var(--dk), inset -2px -2px var(--win), inset 2px 2px var(--lo); }
 .lc-badge { border-radius: 0; background: var(--hot); font-family: var(--pixel); font-size: 1rem; line-height: 1.25rem; }
 .lc-dot { border-radius: 0; }
 
