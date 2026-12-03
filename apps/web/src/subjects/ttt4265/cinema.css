@@ -1,9 +1,15 @@
-/* Spilleren vokser ut i sidemargene og skyver resten av siden nedover. */
+/* Spilleren vokser ut i sidemargene og skyver resten av siden nedover. Den holder seg innenfor plassen
+   mellom chatten og notatpanelet, og blir ikke høyere enn at hele videoen får plass under headeren. */
 .cinema-stage {
-  --cinema-width: max(100%, calc(100vw - 2rem - var(--notes, 0rem)));
+  --cinema-free: calc(100vw - 4rem - var(--notes, 0rem) - var(--chat, 0rem));
+  --cinema-width: max(100%, min(var(--cinema-free), calc((100dvh - 9rem) * 16 / 9)));
   width: 100%;
   margin-left: 0;
   transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Fra 1100px er chatten en kolonne til venstre (chat.css og styles.css). */
+@media (min-width: 1100px) {
+  html[data-chat='open'] { --chat: var(--lc-w); }
 }
 .cinema-stage.is-cinema { width: var(--cinema-width); margin-left: calc((100% - var(--cinema-width)) / 2); }
 .cinema-toolbar { display: flex; justify-content: flex-end; }
