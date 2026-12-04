@@ -81,3 +81,12 @@ test('kopien til chatbot har lenke, sitat og notat, eldste først', () => {
   const md = notesToPrompt([n('b', 2, 'andre'), n('a', 1, 'første', '$x$')], 'https://ttt4265.mattepils.no', () => '4. Tema')
   expect(md).toContain('## 4. Tema\n\nhttps://ttt4265.mattepils.no/tema/4.md\n\n> $x$\n\nførste\n\n---\n\nandre')
 })
+
+test('et tema henter notatene fra videoene sine', async () => {
+  const { relatedPages } = await import('./noteLabel')
+  const { topics } = await import('../data/topics')
+  const t = topics.find((x) => x.videos.length)!
+  expect(relatedPages(`/tema/${t.id}`)).toEqual(t.videos.map((v) => `/video/${v}`))
+  expect(relatedPages('/tema/finnes-ikke')).toEqual([])
+  expect(relatedPages(`/video/${t.videos[0]}`)).toEqual([])
+})

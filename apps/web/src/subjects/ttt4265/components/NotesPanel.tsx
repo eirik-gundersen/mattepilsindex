@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type TextareaHTMLAttri
 import { Tex } from '#/shared/components/Tex'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { quoteToHtml, noteToHtml } from '../lib/noteFormat'
-import { noteLabel } from '../lib/noteLabel'
+import { noteLabel, relatedPages } from '../lib/noteLabel'
 import { addNote, editNote, EMPTY_DRAFT, MAX_NOTE, notesToPrompt, removeNote, restoreNote, setNoteDone, type Draft, type SideNote } from '../lib/notes'
 import { store } from '../lib/store'
 import { Icon } from './Icon'
@@ -46,11 +46,14 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
     if (active) document.getElementById(`notat-${active}`)?.scrollIntoView({ block: 'nearest' })
   }, [active])
 
-  const here = notes.filter((n) => n.page === page)
+  // På et tema vises også notatene fra videoene til temaet, under hver sin overskrift. Ikke i en runde uten hjelpemidler.
+  const related = locked ? [] : relatedPages(page)
+  const here = notes.filter((n) => n.page === page || related.includes(n.page))
   const list = view === 'her' ? here : notes
   const open = list.filter((n) => !n.done)
   const done = list.filter((n) => n.done)
-  const groups = view === 'her' ? [{ page, notes: open }] : [...new Set(open.map((n) => n.page))].map((p) => ({ page: p, notes: open.filter((n) => n.page === p) }))
+  const byPage = (p: string) => ({ page: p, notes: open.filter((n) => n.page === p) })
+  const groups = view === 'her' ? [byPage(page), ...related.map(byPage).filter((g) => g.notes.length)] : [...new Set(open.map((n) => n.page))].map(byPage)
 
   function save() {
     if (!addNote(draft, page)) return
@@ -140,9 +143,9 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
         )}
         {groups.map((g) => (
           <section key={g.page}>
-            {view === 'alle' && (
+            {(view === 'alle' || g.page !== page) && (
               <h2 className="sn-group">
-                <Tex>{noteLabel(g.page)}</Tex>
+                <Tex>{view === 'her' ? `Fra videoen: ${noteLabel(g.page)}` : noteLabel(g.page)}</Tex>
               </h2>
             )}
             <ul>{g.notes.map(item)}</ul>
