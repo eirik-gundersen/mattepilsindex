@@ -10,6 +10,7 @@ import { addNote, editNote, EMPTY_DRAFT, MAX_NOTE, notesToPrompt, removeNote, re
 import { store, type Comment } from '../lib/store'
 import { formatTime } from '../lib/time'
 import { Icon } from './Icon'
+import { noSuggestions } from '#/shared/noSuggestions'
 
 type Props = {
   notes: SideNote[]
@@ -317,7 +318,7 @@ function VideoComment({ comment: c }: { comment: Row<Comment> }) {
 function Grow({ ref, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: React.Ref<HTMLTextAreaElement> }) {
   return (
     <div className="sn-grow" data-value={props.value}>
-      <textarea ref={ref} rows={1} {...props} />
+      <textarea ref={ref} rows={1} {...noSuggestions} {...props} />
     </div>
   )
 }

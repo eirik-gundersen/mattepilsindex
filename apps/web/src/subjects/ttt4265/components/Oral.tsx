@@ -13,6 +13,7 @@ import { Answer, Questions } from './Answer'
 import { Icon } from './Icon'
 import { LevelPicker } from './Level'
 import { Prompt } from './Prompt'
+import { noSuggestions } from '#/shared/noSuggestions'
 
 function useNow(running: boolean) {
   const [now, setNow] = useState(() => Date.now())
@@ -245,7 +246,7 @@ function Review({ round, topic, setRound, onSaved }: RoundProps) {
           </div>
         ))}
         <div className="field">
-          <textarea id="forsok-notat" aria-label="Notat" placeholder="Notat" className="input" rows={2} value={round.note} onChange={(e) => setRound({ ...round, note: e.target.value })} />
+          <textarea {...noSuggestions} id="forsok-notat" aria-label="Notat" placeholder="Notat" className="input" rows={2} value={round.note} onChange={(e) => setRound({ ...round, note: e.target.value })} />
         </div>
         <div>
           <strong>Temaet</strong>

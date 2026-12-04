@@ -14,6 +14,7 @@ import { schema, type NotesEditor } from './schema'
 import { SnapshotTooLargeError, snapshotOf } from './snapshot'
 import { splitMath } from './splitMath'
 import { useDark } from './useDark'
+import { noSuggestions } from '#/shared/noSuggestions'
 
 const SAVE_MS = 400
 
@@ -43,6 +44,7 @@ export default function Editor({ page, notebook, links, onFirstWrite, onInsertDr
   const editor = useCreateBlockNote({
     schema,
     dictionary,
+    domAttributes: { editor: noSuggestions },
     initialContent: page.blocks.length ? (page.blocks as NotesEditor['document']) : undefined,
     uploadFile: (file) => files.save(file, file.name),
     resolveFileUrl: (url) => files.url(url),
@@ -190,6 +192,7 @@ function Title({ page, onChange, onEnter }: { page: NotePage; onChange: (title: 
     <textarea
       ref={ref}
       className="nb-title"
+      {...noSuggestions}
       rows={1}
       value={title}
       placeholder={UNTITLED}

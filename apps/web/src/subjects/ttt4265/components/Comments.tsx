@@ -6,6 +6,7 @@ import { formatTime, parseTime } from '../lib/time'
 import { Icon } from './Icon'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { useHydrated } from '#/shared/state/store'
+import { noSuggestions } from '#/shared/noSuggestions'
 
 /** `onSeek` mangler når videoen ikke kan spilles av her. Da er tidspunktet bare tekst. */
 export function Comments({ video, onSeek, getCurrentTime }: { video: string; onSeek?: (seconds: number) => void; getCurrentTime?: () => number | undefined }) {
@@ -111,6 +112,7 @@ function CommentForm({ initial, submit, onSubmit, onCancel, getCurrentTime }: Fo
           aria-label={initial ? 'Rediger kommentar' : 'Ny kommentar'}
           placeholder={initial ? undefined : 'Kommentar. Formler: $x^2$'}
           className="input"
+          {...noSuggestions}
           rows={3} value={text} onChange={(e) => write(e.target.value)} disabled={!hydrated} />
       </div>
       <div className="row">
