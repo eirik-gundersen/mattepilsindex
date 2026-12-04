@@ -153,13 +153,44 @@ describe('SwipeDetector', () => {
     expect(out).toEqual(['right'])
   })
 
-  test('uten hånd lenge starter alt på nytt', () => {
+  test('hånda som kommer inn igjen etter en sveip ut av bildet, gir ikke motsatt retning', () => {
     const [d, t] = ready([0.3, 0.5])
     expect(move(d, [0.3, 0.5], [0.6, 0.5], 200, t)).toEqual(['right'])
-    // Ut av bildet, inn igjen ytterst til høyre: venstre er ikke sperret lenger.
-    for (let i = 1; i <= 12; i++) d.push(null, t + 200 + i * FRAME)
-    const t2 = hold(d, [0.6, 0.5], 300, t + 650)
-    expect(move(d, [0.6, 0.5], [0.3, 0.5], 200, t2)).toEqual(['left'])
+    // Ut av bildet, inn igjen ytterst til høyre og tilbake mot midten.
+    for (let i = 1; i <= 15; i++) d.push(null, t + 200 + i * FRAME)
+    const t2 = hold(d, [0.65, 0.5], 300, t + 750)
+    expect(move(d, [0.65, 0.5], [0.35, 0.5], 200, t2)).toEqual([])
+  })
+
+  test('lukket hånd gir ingen sveip', () => {
+    const d = new SwipeDetector()
+    let t = 0
+    for (; t <= 300; t += FRAME) d.push({ x: 0.3, y: 0.5, open: false }, t)
+    const out: string[] = []
+    for (let i = 0; i <= 6; i++) {
+      const s = d.push({ x: 0.3 + 0.05 * i, y: 0.5, open: false }, t + i * FRAME)
+      if (s) out.push(s)
+    }
+    expect(out).toEqual([])
+  })
+
+  test('åpen hånd ved start holder selv om fingrene bøyes underveis', () => {
+    const d = new SwipeDetector()
+    let t = 0
+    for (; t <= 300; t += FRAME) d.push({ x: 0.3, y: 0.5, open: true }, t)
+    const out: string[] = []
+    for (let i = 1; i <= 6; i++) {
+      const s = d.push({ x: 0.3 + 0.05 * i, y: 0.5, open: i < 2 }, t + i * FRAME)
+      if (s) out.push(s)
+    }
+    expect(out).toEqual(['right'])
+  })
+
+  test('rask sveip der hånda er borte (uskarp) i midten, teller', () => {
+    const [d, t] = ready([0.3, 0.5])
+    const xs = [0.3, 0.32, null, null, null, null, 0.6, 0.62]
+    const out = xs.map((x, i) => d.push(x === null ? null : { x, y: 0.5 }, t + i * FRAME)).filter(Boolean)
+    expect(out).toEqual(['right'])
   })
 
   test('et hopp i deteksjonen er ingen sveip', () => {

@@ -413,7 +413,7 @@ function DeckView({ deck, setDeck, onNew, onSetup }: DeckProps) {
       </div>
       {handsOn && (
         <div className="flash-swipe-help small muted">
-          <p>← Kan ikke · ↑ Svar · Kan →</p>
+          <p>Åpen hånd, sveip: ← Kan ikke · ↑ Svar · Kan →</p>
           <p role="status">{handStatus === 'feil' && <span className="error">Fikk ikke tilgang til kameraet</span>}</p>
         </div>
       )}

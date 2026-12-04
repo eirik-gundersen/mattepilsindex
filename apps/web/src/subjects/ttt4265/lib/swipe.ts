@@ -6,23 +6,25 @@
 // likt nært og langt fra kameraet. Uten er den DIST av bildebredden.
 //
 // Feilsveip som stoppes:
+// - Sveipen må starte med åpen hånd (`open`), så det ikke blir sveip når man tar hånda til tastaturet o.l.
 // - Hånda må stå rolig et øyeblikk før første sveip, så det ikke blir en sveip når den kommer inn i bildet.
-// - Tilbakebevegelsen: motsatt retning er sperret til hånda er tilbake ved start og står rolig,
-//   til den har vært ute av bildet, eller til LOCK_MS har gått.
+// - Tilbakebevegelsen: motsatt retning er sperret til hånda er tilbake ved start og står rolig, eller
+//   til LOCK_MS har gått. Sperren holder også når hånda er ute av bildet en stund.
 // - Resten av samme bevegelse: i REFRACT ms etter en sveip skjer ingenting, og bare punkter etter det teller.
-// - Hopp i deteksjonen: ett enkelt steg kan ikke stå for mer enn JUMP av bevegelsen.
+// - Hopp i deteksjonen: ett enkelt steg mellom to bilder rett etter hverandre kan ikke stå for mer enn
+//   JUMP av bevegelsen. Et steg over et hull (hånda var uskarp) er greit, det er vanlig i en rask sveip.
 
 export type Swipe = 'left' | 'right' | 'up' | 'down'
 
-/** Håndflata i ett bilde. `scale` er håndstørrelsen i samme enhet, om den er kjent. */
-export type Palm = { x: number; y: number; scale?: number }
+/** Håndflata i ett bilde. `scale` er håndstørrelsen i samme enhet, om den er kjent. `open`: fingrene er strukket. */
+export type Palm = { x: number; y: number; scale?: number; open?: boolean }
 
-type Sample = { x: number; y: number; t: number }
+type Sample = { x: number; y: number; t: number; open: boolean }
 type Lock = { dir: Swipe; ox: number; oy: number; ex: number; ey: number; until: number }
 
-const WINDOW = 350
+const WINDOW = 400
 const DIST = 0.2
-const PALMS = 1.4
+const PALMS = 1.2
 const MIN_DIST = 0.1
 const MAX_DIST = 0.32
 const AXIS = 1.6
@@ -32,7 +34,9 @@ const LOCK_MS = 3000
 const STILL = 0.2 // andel av dist, men minst MIN_STILL (støyen i deteksjonen)
 const MIN_STILL = 0.025
 const STILL_MS = 150
-const LOST_MS = 250
+const LOST_MS = 400
+// To bilder med mindre mellomrom enn dette ligger rett etter hverandre (ingen tapte bilder mellom).
+const NEXT_FRAME = 55
 const OPPOSITE: Record<Swipe, Swipe> = { left: 'right', right: 'left', up: 'down', down: 'up' }
 
 export class SwipeDetector {
@@ -51,7 +55,7 @@ export class SwipeDetector {
     this.lastSeen = t
     if (p.scale && p.scale > 0) this.scale = this.scale === null ? p.scale : this.scale + (p.scale - this.scale) * 0.15
 
-    this.samples.push({ x: p.x, y: p.y, t })
+    this.samples.push({ x: p.x, y: p.y, t, open: p.open !== false })
     while (t - this.samples[0].t > WINDOW) this.samples.shift()
 
     const dist = this.dist()
@@ -81,11 +85,11 @@ export class SwipeDetector {
     this.samples = this.samples.slice(-1)
   }
 
+  // Sperren mot tilbakebevegelsen beholdes: hånda som kommer inn igjen, er ofte på vei tilbake.
   private reset() {
     this.samples = []
     this.settled = false
     this.scale = null
-    this.lock = null
   }
 
   /** Hvor langt hånda må flytte seg. */
@@ -116,7 +120,7 @@ export class SwipeDetector {
     // Eldste punkt først, så hele bevegelsen måles. Minst to steg, og ingen punkter fra før pausen.
     for (let i = 0; i < s.length - 2; i++) {
       const from = s[i]
-      if (from.t < this.quietUntil) continue
+      if (from.t < this.quietUntil || !from.open) continue
       const dx = p.x - from.x
       const dy = p.y - from.y
       const ax = Math.abs(dx)
@@ -126,7 +130,10 @@ export class SwipeDetector {
       else if (ay >= dist - 1e-9 && ay >= AXIS * ax) dir = dy > 0 ? 'down' : 'up'
       if (!dir || dir === this.lock?.dir) continue
       let step = 0
-      for (let j = i + 1; j < s.length; j++) step = Math.max(step, Math.hypot(s[j].x - s[j - 1].x, s[j].y - s[j - 1].y))
+      for (let j = i + 1; j < s.length; j++) {
+        if (s[j].t - s[j - 1].t > NEXT_FRAME) continue
+        step = Math.max(step, Math.hypot(s[j].x - s[j - 1].x, s[j].y - s[j - 1].y))
+      }
       if (step > JUMP * Math.hypot(dx, dy)) continue
       return { dir, from }
     }

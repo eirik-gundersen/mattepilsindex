@@ -82,6 +82,9 @@ export function useHandSwipe(on: boolean, onSwipe: (s: Swipe) => void, card?: st
         baseOptions: { modelAssetPath: MODEL, delegate: d },
         runningMode: 'VIDEO',
         numHands: 1,
+        // Lavere enn standard (0,5), så sporingen holder på hånda når den er uskarp midt i en sveip.
+        minHandPresenceConfidence: 0.4,
+        minTrackingConfidence: 0.3,
       })
       if (stopped) return made.close()
       landmarker?.close()
@@ -142,8 +145,9 @@ export function useHandSwipe(on: boolean, onSwipe: (s: Swipe) => void, card?: st
         return
       }
       const p = hand ? palm(hand, video.videoHeight / video.videoWidth || 0.75) : null
-      if (!!p !== seen) {
-        seen = !!p
+      // «hand» betyr åpen hånd i bildet, altså klar til å sveipe.
+      if (!!p?.open !== seen) {
+        seen = !!p?.open
         setStatus(seen ? 'hand' : 'klar')
       }
       const swipe = detector.push(p, ts)
@@ -166,7 +170,21 @@ function palm(hand: NormalizedLandmark[], aspect: number): Palm {
   const y = avg(PALM.map((i) => hand[i].y)) * aspect
   // Håndledd til midterste knoke.
   const scale = Math.hypot(hand[0].x - hand[9].x, (hand[0].y - hand[9].y) * aspect)
-  return { x, y, scale }
+  return { x, y, scale, open: isOpen(hand) }
+}
+
+// Fingertupp og leddet under (PIP) for pekefinger, langfinger, ringfinger og lillefinger.
+const FINGERS = [
+  [8, 6],
+  [12, 10],
+  [16, 14],
+  [20, 18],
+] as const
+
+/** Åpen hånd: minst tre av fire fingre er strukket, altså tuppen lenger fra håndleddet enn leddet under. */
+function isOpen(hand: NormalizedLandmark[]) {
+  const d = (i: number) => Math.hypot(hand[i].x - hand[0].x, hand[i].y - hand[0].y)
+  return FINGERS.filter(([tip, pip]) => d(tip) > 1.1 * d(pip)).length >= 3
 }
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
