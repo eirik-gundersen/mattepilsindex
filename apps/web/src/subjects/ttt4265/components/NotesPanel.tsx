@@ -1,12 +1,14 @@
 // Panelet med sidenotatene. Tilstanden (åpen, aktivt notat, utkast) eies av SideNotes.
 import { Link } from '@tanstack/react-router'
+import type { Row } from '#/shared/state/store'
 import { useEffect, useRef, useState, type KeyboardEvent, type TextareaHTMLAttributes } from 'react'
 import { Tex } from '#/shared/components/Tex'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { quoteToHtml, noteToHtml } from '../lib/noteFormat'
-import { noteLabel, relatedPages } from '../lib/noteLabel'
+import { noteLabel, relatedVideos } from '../lib/noteLabel'
 import { addNote, editNote, EMPTY_DRAFT, MAX_NOTE, notesToPrompt, removeNote, restoreNote, setNoteDone, type Draft, type SideNote } from '../lib/notes'
-import { store } from '../lib/store'
+import { store, type Comment } from '../lib/store'
+import { formatTime } from '../lib/time'
 import { Icon } from './Icon'
 
 type Props = {
@@ -46,14 +48,24 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
     if (active) document.getElementById(`notat-${active}`)?.scrollIntoView({ block: 'nearest' })
   }, [active])
 
-  // På et tema vises også notatene fra videoene til temaet, under hver sin overskrift. Ikke i en runde uten hjelpemidler.
-  const related = locked ? [] : relatedPages(page)
+  // På et tema vises også det man har notert i videoene til temaet: kommentarene under videoen og sidenotater på
+  // videosiden, under hver sin overskrift. Ikke i en runde uten hjelpemidler.
+  const comments = store.useRows<Comment>('comments')
+  const videoIds = locked ? [] : relatedVideos(page)
+  const related = videoIds.map((v) => `/video/${v}`)
   const here = notes.filter((n) => n.page === page || related.includes(n.page))
   const list = view === 'her' ? here : notes
   const open = list.filter((n) => !n.done)
   const done = list.filter((n) => n.done)
-  const byPage = (p: string) => ({ page: p, notes: open.filter((n) => n.page === p) })
-  const groups = view === 'her' ? [byPage(page), ...related.map(byPage).filter((g) => g.notes.length)] : [...new Set(open.map((n) => n.page))].map(byPage)
+  const byPage = (p: string) => ({ page: p, notes: open.filter((n) => n.page === p), comments: [] as Row<Comment>[] })
+  const byVideo = (v: string) => ({
+    ...byPage(`/video/${v}`),
+    comments: comments.filter((c) => c.video === v && c.text.trim()).sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || a.createdAt - b.createdAt),
+  })
+  const videoComments = videoIds.reduce((sum, v) => sum + comments.filter((c) => c.video === v && c.text.trim()).length, 0)
+  const fromVideos = view === 'her' ? videoIds.map(byVideo).filter((g) => g.notes.length || g.comments.length) : []
+  const groups = view === 'her' ? [byPage(page), ...fromVideos] : [...new Set(open.map((n) => n.page))].map(byPage)
+  const hereCount = here.filter((n) => !n.done).length + videoComments
 
   function save() {
     if (!addNote(draft, page)) return
@@ -82,7 +94,7 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
       <header className="sn-head">
         <div className="sn-views" role="group" aria-label="Hvilke notater">
           <button type="button" aria-pressed={view === 'her'} onClick={() => setView('her')}>
-            Her <span className="sn-n">{here.filter((n) => !n.done).length}</span>
+            Her <span className="sn-n">{hereCount}</span>
           </button>
           <button type="button" aria-pressed={view === 'alle'} onClick={() => setView('alle')}>
             Alle <span className="sn-n">{notes.filter((n) => !n.done).length}</span>
@@ -139,7 +151,7 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
             <Icon name="lock" /> Uten hjelpemidler: notatene om temaet kommer tilbake sammen med fasiten.
           </p>
         ) : (
-          !list.length && <p className="sn-empty">{view === 'her' ? 'Ingen notater her ennå. Marker tekst på siden og trykk N.' : 'Ingen notater ennå.'}</p>
+          !list.length && !fromVideos.length && <p className="sn-empty">{view === 'her' ? 'Ingen notater her ennå. Marker tekst på siden og trykk N.' : 'Ingen notater ennå.'}</p>
         )}
         {groups.map((g) => (
           <section key={g.page}>
@@ -148,7 +160,12 @@ export default function NotesPanel({ notes, page, locked, draft, setDraft, activ
                 <Tex>{view === 'her' ? `Fra videoen: ${noteLabel(g.page)}` : noteLabel(g.page)}</Tex>
               </h2>
             )}
-            <ul>{g.notes.map(item)}</ul>
+            <ul>
+              {g.notes.map(item)}
+              {g.comments.map((c) => (
+                <VideoComment key={c.id} comment={c} />
+              ))}
+            </ul>
           </section>
         ))}
         {done.length > 0 && (
@@ -274,6 +291,22 @@ function NoteItem({ note: n, active, lost, here, onGoTo, onHover, onRemove }: It
               <Icon name="trash" />
             </button>
           </span>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+/** Et notat fra under en video. Det redigeres på videosiden; her er det en lenke til tidspunktet. */
+function VideoComment({ comment: c }: { comment: Row<Comment> }) {
+  return (
+    <li className="sn-note">
+      <div className="sn-body">
+        <div className="sn-noted" dangerouslySetInnerHTML={{ __html: noteToHtml(c.text) }} />
+        <div className="sn-meta">
+          <Link to="/ttt4265/video/$id" params={{ id: c.video }} search={c.at === undefined ? {} : { t: Math.floor(c.at) }} className="sn-text">
+            {c.at === undefined ? 'Gå til videoen' : `Gå til ${formatTime(c.at)}`}
+          </Link>
         </div>
       </div>
     </li>

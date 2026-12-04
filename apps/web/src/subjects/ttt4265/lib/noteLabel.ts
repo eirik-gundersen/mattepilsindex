@@ -20,8 +20,8 @@ export function noteLabel(page: string, section?: string): string {
   return fixed[page] ?? page
 }
 
-/** Sidene med notater som også hører hjemme på denne: på et tema er det videoene til temaet. */
-export function relatedPages(page: string): string[] {
+/** Videoene med notater som også hører hjemme på siden: på et tema er det videoene til temaet. */
+export function relatedVideos(page: string): string[] {
   const [, kind, id = ''] = page.split('/')
-  return kind === 'tema' ? (getTopic(id)?.videos ?? []).map((v) => `/video/${v}`) : []
+  return kind === 'tema' ? (getTopic(id)?.videos ?? []) : []
 }

@@ -83,10 +83,10 @@ test('kopien til chatbot har lenke, sitat og notat, eldste først', () => {
 })
 
 test('et tema henter notatene fra videoene sine', async () => {
-  const { relatedPages } = await import('./noteLabel')
+  const { relatedVideos } = await import('./noteLabel')
   const { topics } = await import('../data/topics')
   const t = topics.find((x) => x.videos.length)!
-  expect(relatedPages(`/tema/${t.id}`)).toEqual(t.videos.map((v) => `/video/${v}`))
-  expect(relatedPages('/tema/finnes-ikke')).toEqual([])
-  expect(relatedPages(`/video/${t.videos[0]}`)).toEqual([])
+  expect(relatedVideos(`/tema/${t.id}`)).toEqual(t.videos)
+  expect(relatedVideos('/tema/finnes-ikke')).toEqual([])
+  expect(relatedVideos(`/video/${t.videos[0]}`)).toEqual([])
 })
