@@ -1,8 +1,14 @@
 import { expect, test } from 'bun:test'
 import { riscvExample } from '../../data/riscv-example'
+import { instructionNames } from './assembler'
+import { instructionDocs } from './docs'
 import { assemble, AssemblyError, RuntimeError, simulate, type RunOptions } from './index'
 
 const run = (source: string, options?: RunOptions) => simulate(assemble(source.trim()), options)
+
+test('editor documentation covers exactly the instructions accepted by the assembler', () => {
+  expect(Object.keys(instructionDocs).sort()).toEqual([...instructionNames].sort())
+})
 
 test('the editor example runs from address zero and prints the sum', () => {
   const result = run(riscvExample)

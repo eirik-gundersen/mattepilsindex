@@ -15,9 +15,18 @@ const dataWidths = new Map([
 ])
 const loadOps = new Set(['lb', 'lbu', 'lh', 'lhu', 'lw'])
 const storeOps = new Set(['sb', 'sh', 'sw'])
+const strings = new Set(['.string', '.ascii', '.asciz'])
+const spaces = new Set(['.zero', '.space'])
+const alignments = new Set(['.align', '.p2align', '.balign'])
+const globals = new Set(['.globl', '.global'])
+const constantDirectives = new Set(['.equ', '.set'])
+
+export const directives = [
+  ...Object.keys(sectionStarts), ...dataWidths.keys(), ...strings, ...spaces, ...alignments, ...globals, ...constantDirectives,
+]
 
 // Operand indexes in pseudo expansions are numeric; fixed operands are strings.
-const aliases = new Map<string, [number, string, ...Array<number | string>]>([
+export const aliases = new Map<string, [number, string, ...Array<number | string>]>([
   ['nop', [0, 'addi', 'zero', 'zero', '0']],
   ['mv', [2, 'addi', 0, 1, '0']],
   ['neg', [2, 'sub', 0, 'zero', 1]],
@@ -40,6 +49,10 @@ const aliases = new Map<string, [number, string, ...Array<number | string>]>([
   ['bgtu', [3, 'bltu', 1, 0, 2]],
   ['bleu', [3, 'bgeu', 1, 0, 2]],
 ])
+
+const loadImmediate = 'li'
+const addressPseudos = new Set(['la', 'call', 'tail'])
+export const instructionNames = [...operations.keys(), ...aliases.keys(), loadImmediate, ...addressPseudos]
 
 function count(line: SourceLine, min: number, max = min) {
   if (line.args.length < min || line.args.length > max) {
@@ -173,7 +186,7 @@ function prepareInstruction(source: SourceLine, pc: number, constant: Resolve): 
     return regular(base, fields.map((field) => typeof field === 'number' ? args[field] : field))
   }
   if (op === 'jalr' && args.length === 1) return regular(op, ['ra', args[0], '0'])
-  if (op === 'li') {
+  if (op === loadImmediate) {
     count(source, 2)
     const rd = reg(args[0], line)
     const value = uint(fit(constant(args[1]).value, 32, line))
@@ -191,7 +204,7 @@ function prepareInstruction(source: SourceLine, pc: number, constant: Resolve): 
   const symbolicLoad = loadOps.has(op) && args.length === 2 && !memoryOperand(args[1])
   const symbolicStore = storeOps.has(op) && args.length === 3 && !memoryOperand(args[1]) &&
     !/^[+-]?(?:\d+|0[xX][0-9a-fA-F]+|0[bB][01]+)$/.test(args[1])
-  if (op === 'la' || op === 'call' || op === 'tail' || symbolicLoad || symbolicStore) {
+  if (addressPseudos.has(op) || symbolicLoad || symbolicStore) {
     count(source, op === 'call' || op === 'tail' ? 1 : symbolicStore ? 3 : 2)
     const base = op === 'call' ? 1 : op === 'tail' ? 6 : reg(args[symbolicStore ? 2 : 0], line)
     const target = args[op === 'call' || op === 'tail' ? 0 : 1]
@@ -249,7 +262,7 @@ export function assemble(source: string): Program {
   }
 
   for (const item of input) {
-    if (item.op !== '.equ' && item.op !== '.set') continue
+    if (!constantDirectives.has(item.op)) continue
     count(item, 2)
     const [name, expression] = item.args
     if (!symbolPattern.test(name) || constants.has(name)) {
@@ -272,7 +285,7 @@ export function assemble(source: string): Program {
         symbols.set(label, pc)
       }
     }
-    if (!op || op === '.equ' || op === '.set' || op === '.globl' || op === '.global') continue
+    if (!op || constantDirectives.has(op) || globals.has(op)) continue
     if (op === '.text' || op === '.data' || op === '.bss') {
       count(item, 0)
       section = op
@@ -301,17 +314,17 @@ export function assemble(source: string): Program {
           }
         })
       })
-    } else if (op === '.string' || op === '.asciz' || op === '.ascii') {
+    } else if (strings.has(op)) {
       count(item, 1)
       if (!/^"(?:\\.|[^"\\])*"$/.test(args[0])) throw new AssemblyError('Forventet en streng i doble anførselstegn.', line)
       const bytes = utf8.encode(args[0].replace(/\\n/g, '\n').replace(/"/g, ''))
       reserve(bytes.length + (op === '.ascii' ? 0 : 1), (view) => {
         new Uint8Array(view.buffer, view.byteOffset, bytes.length).set(bytes)
       })
-    } else if (op === '.zero' || op === '.space') {
+    } else if (spaces.has(op)) {
       count(item, 1)
       reserve(Number(constant(args[0]).value))
-    } else if (op === '.align' || op === '.p2align' || op === '.balign') {
+    } else if (alignments.has(op)) {
       count(item, 1, 3)
       const boundary = Number(constant(args[0]).value)
       const fill = args[1] ? Number(constant(args[1]).value) : 0

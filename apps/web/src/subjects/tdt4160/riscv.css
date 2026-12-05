@@ -1,5 +1,74 @@
-.riscv-editor, .riscv-output, .riscv-registers { font-family: ui-monospace, monospace; }
-.riscv-editor { width: 100%; resize: vertical; tab-size: 4; }
+.riscv-output, .riscv-registers { font-family: var(--mono); }
+
+.riscv-editor {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+}
+.riscv-editor:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.riscv-editor .cm-editor { height: 23rem; }
+.riscv-editor .cm-editor.cm-focused { outline: none; }
+.riscv-editor .cm-scroller { font: 0.875rem/1.55 var(--mono); }
+.riscv-editor .cm-content { padding-block: 0.5rem; caret-color: var(--ink); }
+.riscv-editor .cm-line { padding-inline: 0.55rem; }
+.riscv-editor .cm-gutters {
+  background: var(--well);
+  color: var(--muted);
+  border-color: var(--line);
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+}
+.riscv-editor .cm-editor .cm-gutter-lint { width: 1rem; }
+.riscv-editor .cm-gutter-lint .cm-gutterElement { display: grid; place-items: center; }
+.riscv-editor .cm-diagnostic-error { border-color: var(--nei); }
+.riscv-editor .cm-editor .cm-lint-marker-error {
+  content: normal;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--nei);
+}
+.riscv-editor .cm-lintRange-error {
+  background: none;
+  text-decoration: underline wavy var(--nei);
+  text-underline-offset: 0.15em;
+}
+
+.riscv-editor .rv-op { color: var(--link); font-weight: 600; }
+.riscv-editor .rv-register { color: var(--focus); }
+.riscv-editor .rv-number { color: var(--usikker); }
+.riscv-editor .rv-string { color: var(--green); }
+.riscv-editor .rv-comment { color: var(--muted); }
+.riscv-editor .rv-directive { color: var(--visited); font-weight: 600; }
+.riscv-editor .rv-label { color: var(--green); }
+.riscv-editor .rv-definition { font-weight: 600; }
+
+.riscv-editor .cm-editor .cm-tooltip {
+  background: var(--paper);
+  border: 1px solid var(--frame);
+  border-radius: var(--r-sm);
+  box-shadow: var(--win-sh);
+  color: var(--ink);
+  font: 0.8125rem/1.45 var(--font);
+  max-width: min(23rem, calc(100vw - 2rem));
+  overflow-wrap: anywhere;
+}
+.riscv-editor .cm-editor .cm-tooltip-autocomplete > ul {
+  font: 0.8125rem/1.45 var(--mono);
+  max-width: 100%;
+}
+.riscv-editor .cm-editor .cm-tooltip-autocomplete > ul > li { padding: 0.25rem 0.55rem; }
+.riscv-editor .cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--btn-on); color: var(--ink); }
+.riscv-editor .cm-completionIcon { display: none; }
+.riscv-editor .cm-completionDetail { color: var(--muted); font-style: normal; }
+.riscv-help { padding: 0.45rem 0.6rem; }
+.riscv-help strong, .riscv-help code { font-family: var(--mono); }
+.riscv-help code { display: block; margin-top: 0.25rem; }
+.riscv-help dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.55rem; margin: 0.35rem 0 0; }
+.riscv-help dt { font-family: var(--mono); }
+.riscv-help dd { margin: 0; }
+
 .riscv-output { margin: 0; min-height: 3rem; max-height: 18rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .riscv-registers { width: fit-content; max-width: 100%; max-height: 19rem; overflow: auto; }
 .riscv-registers th, .riscv-registers td { padding: 0.15rem 0.5rem; text-align: left; }

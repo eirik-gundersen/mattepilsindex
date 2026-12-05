@@ -1,22 +1,29 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Annotation, Transaction } from '@codemirror/state'
+import { EditorView } from '@codemirror/view'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { riscvExample } from '../data/riscv-example'
+import { markRuntimeError, riscvEditorExtensions } from '../lib/riscv/editor'
 import { registerNames } from '../lib/riscv/isa'
 import { hex } from '../lib/riscv/model'
 import type { RunnerMessage } from '../lib/riscv/worker'
 import { store } from '../lib/store'
 import { Win } from './ui'
 
+const fromStore = Annotation.define<boolean>()
+
 export function RiscV() {
   const [source, setSource] = store.useStored('ui:riscv-source', riscvExample)
   const [response, setResponse] = useState<RunnerMessage | null>(null)
   const [running, setRunning] = useState(false)
   const worker = useRef<Worker | null>(null)
-  const leaveEditor = useRef(false)
+  const editorHost = useRef<HTMLDivElement>(null)
+  const editor = useRef<EditorView>(null)
+  const initialSource = useRef(source)
+  const revision = useRef(0)
 
-  useEffect(() => () => worker.current?.terminate(), [])
-
-  function run() {
+  const run = useCallback((view: EditorView) => {
     if (worker.current) return
+    const runRevision = revision.current
     const unavailable = () => setResponse({ kind: 'error', message: 'Kunne ikke starte simulatoren.', line: null })
     try {
       const runner = new Worker(new URL('../lib/riscv/worker.ts', import.meta.url), { type: 'module' })
@@ -31,39 +38,60 @@ export function RiscV() {
       }
       runner.onmessage = (event: MessageEvent<RunnerMessage>) => {
         setResponse(event.data)
+        const error = event.data.kind === 'result' ? event.data.error : null
+        if (error && error.line !== null && revision.current === runRevision) {
+          markRuntimeError(view, { line: error.line, message: error.message })
+        }
         finish()
       }
       runner.onerror = () => {
         unavailable()
         finish()
       }
-      runner.postMessage(source)
+      runner.postMessage(view.state.doc.toString())
     } catch {
       worker.current?.terminate()
       worker.current = null
       setRunning(false)
       unavailable()
     }
-  }
+  }, [])
 
-  function handleEditorKey(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault()
-      run()
+  useEffect(() => {
+    const view = new EditorView({
+      parent: editorHost.current!,
+      doc: initialSource.current,
+      extensions: [
+        ...riscvEditorExtensions(run),
+        EditorView.updateListener.of((update) => {
+          if (!update.docChanged) return
+          revision.current++
+          if (!update.transactions.some((tr) => tr.annotation(fromStore))) {
+            setSource(update.state.doc.toString())
+          }
+        }),
+      ],
+    })
+    editor.current = view
+    return () => {
+      worker.current?.terminate()
+      worker.current = null
+      editor.current = null
+      view.destroy()
     }
-    if (event.key === 'Escape') {
-      leaveEditor.current = true
-      return
+  }, [run, setSource])
+
+  useEffect(() => {
+    const view = editor.current
+    if (!view) return
+    const doc = view.state.toText(source)
+    if (!doc.eq(view.state.doc)) {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: doc },
+        annotations: [fromStore.of(true), Transaction.addToHistory.of(false)],
+      })
     }
-    const tabLeaves = leaveEditor.current
-    leaveEditor.current = false
-    if (event.key === 'Tab' && !(tabLeaves || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey)) {
-      event.preventDefault()
-      const editor = event.currentTarget
-      editor.setRangeText('    ', editor.selectionStart, editor.selectionEnd, 'end')
-      setSource(editor.value)
-    }
-  }
+  }, [source])
 
   const result = response?.kind === 'result' ? response.result : null
   const error = response?.kind === 'error' ? response : response?.error
@@ -72,23 +100,10 @@ export function RiscV() {
     <>
       <Win title="Kjør RISC-V-kode" icon="computer" as="h1">
         <div className="stack">
-          <label htmlFor="riscv-source">Assemblerkode (RV32IM)</label>
-          <textarea
-            id="riscv-source"
-            className="sunken riscv-editor"
-            value={source}
-            onChange={(event) => setSource(event.target.value)}
-            onKeyDown={handleEditorKey}
-            onBlur={() => { leaveEditor.current = false }}
-            aria-describedby="riscv-keys"
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            wrap="off"
-            rows={16}
-          />
+          <div id="riscv-label">Assemblerkode (RV32IM)</div>
+          <div ref={editorHost} className="riscv-editor" />
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={run} disabled={running}>Kjør</button>
+            <button type="button" className="btn btn-primary" onClick={() => editor.current && run(editor.current)} disabled={running}>Kjør</button>
             <small id="riscv-keys">Ctrl/⌘ + Enter kjører. Esc, så Tab flytter fokus.</small>
           </div>
         </div>

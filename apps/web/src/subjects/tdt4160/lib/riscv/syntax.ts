@@ -4,14 +4,12 @@ const quoted = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/
 const token = new RegExp(`${quoted.source}|#[^\\n]*|[^"'#\\s,()]+|[^\\s]`, 'g')
 const symbol = '[A-Za-z_.$][A-Za-z_.$0-9]*'
 export const symbolPattern = new RegExp(`^${symbol}$`)
-const labelPattern = new RegExp(`^(${symbol}|[0-9]+)\\s*:\\s*`)
+export const labelPattern = new RegExp(`^(${symbol}|[0-9]+)\\s*:\\s*`)
 
 export type SourceLine = { line: number; labels: string[]; op: string; args: string[] }
 
-export function parseLine(source: string, line: number): SourceLine {
-  // Strip comments outside literals before splitting operands.
-  const comment = [...source.matchAll(token)].find(([part]) => part.startsWith('#'))
-  let rest = source.slice(0, comment?.index).trim()
+export function splitLabels(source: string) {
+  let rest = source.trimStart()
   const labels: string[] = []
   let match: RegExpExecArray | null
   while ((match = labelPattern.exec(rest))) {
@@ -19,6 +17,13 @@ export function parseLine(source: string, line: number): SourceLine {
     rest = rest.slice(match[0].length)
   }
 
+  return { labels, rest }
+}
+
+export function parseLine(source: string, line: number): SourceLine {
+  // Strip comments outside literals before splitting operands.
+  const comment = [...source.matchAll(token)].find(([part]) => part.startsWith('#'))
+  const { labels, rest } = splitLabels(source.slice(0, comment?.index).trimEnd())
   const [, op = '', operands = ''] = /^(\S+)\s*(.*)$/.exec(rest) ?? []
   const commas: string[] = []
   const spaces: string[] = []

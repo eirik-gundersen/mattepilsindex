@@ -1,5 +1,5 @@
 import { decode, signExtend } from './isa'
-import { hex, initialGp, initialSp, RuntimeError, sectionStarts, type Program, type RuntimeErrorCode } from './model'
+import { ecallNumbers, hex, initialGp, initialSp, RuntimeError, sectionStarts, type Program, type RuntimeErrorCode } from './model'
 
 export type RunOptions = {
   stepLimit?: number
@@ -124,15 +124,15 @@ export function simulate(program: Program, options: RunOptions = {}): RunResult 
     const arg = regs[10]
     const unsigned = arg >>> 0
     switch (regs[17] >>> 0) {
-      case 1: writeOutput(String(arg)); break
-      case 4: printString(unsigned); break
-      case 10: exitCode = 0; break
-      case 11: writeOutput(String.fromCharCode(arg & 0xff)); break
-      case 34: writeOutput(`0x${unsigned.toString(16).padStart(4, '0')}`); break
-      case 35: writeOutput(`0b${unsigned.toString(2).padStart(32, '0')}`); break
-      case 36: writeOutput(String(unsigned)); break
-      case 93: exitCode = unsigned; break
-      case 214:
+      case ecallNumbers.printInt: writeOutput(String(arg)); break
+      case ecallNumbers.printString: printString(unsigned); break
+      case ecallNumbers.exit: exitCode = 0; break
+      case ecallNumbers.printChar: writeOutput(String.fromCharCode(arg & 0xff)); break
+      case ecallNumbers.printHex: writeOutput(`0x${unsigned.toString(16).padStart(4, '0')}`); break
+      case ecallNumbers.printBinary: writeOutput(`0b${unsigned.toString(2).padStart(32, '0')}`); break
+      case ecallNumbers.printUnsigned: writeOutput(String(unsigned)); break
+      case ecallNumbers.exitWithCode: exitCode = unsigned; break
+      case ecallNumbers.brk:
         if (unsigned >= initialBreak && unsigned !== 0) {
           if (unsigned < (regs[2] >>> 0)) programBreak = unsigned
           else writeOutput('Error: Attempted to allocate memory overlapping stack segment\n')

@@ -9,6 +9,17 @@
 export const sectionStarts = { '.text': 0, '.data': 0x10000000, '.bss': 0x11000000 } as const
 export const initialSp = 0x7ffffff0
 export const initialGp = 0x10000000
+export const ecallNumbers = {
+  printInt: 1,
+  printString: 4,
+  exit: 10,
+  printChar: 11,
+  printHex: 34,
+  printBinary: 35,
+  printUnsigned: 36,
+  exitWithCode: 93,
+  brk: 214,
+} as const
 export type Section = keyof typeof sectionStarts
 
 export type Program = {
