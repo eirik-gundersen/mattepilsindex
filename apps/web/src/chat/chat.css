@@ -163,6 +163,20 @@ button.lc-v-person-row:hover, .lc-v-person-row[aria-pressed='true'] { background
 [data-speaking] > .lc-v-person-row { border-color: color-mix(in srgb, #2fb344 65%, var(--line)); background: var(--paper); }
 [data-speaking] .lc-v-light { background: #2fb344; box-shadow: 0 0 0 2px color-mix(in srgb, #2fb344 35%, transparent); }
 
+/* På nett: under talekanalen. Fire rader, resten bak «Vis alle». Fagene du ikke er på, er dempet. */
+.lc-p { flex: none; min-width: 0; padding: 0.375rem 0.75rem 0.5rem; border-bottom: 1.5px solid var(--line); }
+.lc-p-head { display: flex; align-items: center; gap: 0.5rem; min-height: 1.5rem; font-size: 0.875rem; }
+.lc-p-list { margin: 0.125rem 0 0; padding: 0; list-style: none; max-height: 14rem; overflow-y: auto; overscroll-behavior: contain; }
+.lc-p-person { display: flex; align-items: center; gap: 0.5rem; min-height: 1.75rem; min-width: 0; }
+.lc-p-person .lc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-p-dot { flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: #2fb344; }
+.lc-p-subjects { display: flex; gap: 0.25rem; margin-left: auto; flex: none; }
+.lc-p-subjects .lc-from { margin-left: 0; opacity: 0.7; }
+.lc-p-subjects .lc-p-here { opacity: 1; color: var(--ink); }
+.lc-p-more { margin-top: 0.25rem; padding: 0.125rem 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8125rem; text-decoration: underline; cursor: pointer; }
+.lc-p-more:hover { color: var(--ink); }
+.lc-p-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 .lc-v-controls { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding: 0.375rem 0.625rem 0.5rem; border-top: 1px solid var(--line); }
 .lc-v-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 1.875rem;

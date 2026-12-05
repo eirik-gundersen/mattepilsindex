@@ -28,11 +28,14 @@ export type ChatMessage = { id: number; name: string; text: string; at: number; 
 /** Fagkoder, som i src/subjects.ts. */
 export const SUBJECT_PATTERN = /^[a-z]{2,4}\d{4}$/
 
+/** Én person som er koblet til, med fagene de har åpne (samme navn i flere faner blir én person). */
+export type Person = { name: string; from: string[] }
+
 /** Fra server til nettleser. */
 export type ServerEvent =
-  | { type: 'hello'; name: string; messages: ChatMessage[]; online: number }
+  | { type: 'hello'; name: string; messages: ChatMessage[]; online: number; people?: Person[] }
   | { type: 'msg'; message: ChatMessage }
-  | { type: 'online'; online: number }
+  | { type: 'online'; online: number; people?: Person[] }
   | { type: 'snapshot'; id: number; page: SnapshotPage | null }
   | { type: 'error'; reason: 'limit' | 'invalid' | 'duplicate' | 'too-big' | 'bot-busy' | 'bot-limit' | 'bot-empty' | 'bot-error' | VoiceError }
   | VoiceServerEvent

@@ -8,9 +8,10 @@ import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { layoutRows } from './layout'
 import { BOT_NAME, completeMention, fixMentions, mentionAt, mentionsBot, splitMention, suggestsBot } from './pilsbot'
-import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type ServerEvent } from './rules'
+import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type Person, type ServerEvent } from './rules'
 import { readSharedSeed, writeSharedSeed } from './identity'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
+import { Participants } from './Participants'
 import { VoiceChannel, VoiceTab } from './VoiceChannel'
 import { useVoice } from './useVoice'
 import type { VoiceClientEvent, VoiceError } from './voice'
@@ -91,6 +92,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
 
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [online, setOnline] = useState(0)
+  const [people, setPeople] = useState<Person[]>([])
   const [status, setStatus] = useState<Status>('kobler')
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState('')
@@ -184,11 +186,15 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
         if (ev.type === 'hello') {
           setMessages(ev.messages)
           setOnline(ev.online)
+          setPeople(ev.people ?? [])
         } else if (ev.type === 'msg') {
           setMessages((m) => [...m.slice(-199), ev.message])
           // Ny melding fra noen andre mens chatten er lukket: fanen hopper én gang.
           if (!openRef.current && ev.message.name !== nameFromSeed(seed)) bounce(tab.current)
-        } else if (ev.type === 'online') setOnline(ev.online)
+        } else if (ev.type === 'online') {
+          setOnline(ev.online)
+          setPeople(ev.people ?? [])
+        }
         else if (ev.type === 'snapshot') {
           pages.current.set(ev.id, ev.page)
           if (viewingRef.current?.id === ev.id) setViewing({ ...viewingRef.current, page: ev.page })
@@ -340,6 +346,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
         </button>
       </div>
       <VoiceChannel voice={voice} subject={store.code} />
+      {status === 'tilkoblet' && <Participants people={people} me={me} subject={store.code} />}
       <ol
         className="lc-log"
         ref={log}

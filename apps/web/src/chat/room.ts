@@ -26,6 +26,7 @@ import {
   within,
   type ChatMessage,
   type ClientEvent,
+  type Person,
   type ServerEvent,
 } from './rules'
 import { run } from '#/ai/budget'
@@ -109,11 +110,11 @@ export class ChatRoom extends DurableObject {
     const name = nameFromSeed(seed)
     const from = SUBJECT_PATTERN.test(fra) ? fra : undefined
     server.serializeAttachment({ name, ip: ipKey(request.headers.get('cf-connecting-ip') ?? 'ukjent'), from, sent: [] } satisfies Attachment)
-    this.send(server, { type: 'hello', name, messages: this.history(), online: this.online() })
+    this.send(server, { type: 'hello', name, messages: this.history(), ...this.presence() })
     const voice = this.voiceEvent()
     this.send(server, voice)
     this.broadcastVoiceIfChanged(server)
-    this.broadcast({ type: 'online', online: this.online() })
+    this.broadcast({ type: 'online', ...this.presence() })
     return new Response(null, { status: 101, webSocket: client })
   }
 
@@ -166,12 +167,12 @@ export class ChatRoom extends DurableObject {
   }
 
   async webSocketClose(ws: WebSocket) {
-    this.broadcast({ type: 'online', online: this.online(ws) }, ws)
+    this.broadcast({ type: 'online', ...this.presence(ws) }, ws)
     await this.disconnectVoice(ws)
   }
 
   async webSocketError(ws: WebSocket) {
-    this.broadcast({ type: 'online', online: this.online(ws) }, ws)
+    this.broadcast({ type: 'online', ...this.presence(ws) }, ws)
     await this.disconnectVoice(ws)
   }
 
@@ -681,11 +682,18 @@ export class ChatRoom extends DurableObject {
       .map((r) => ({ id: r.id, name: r.name, text: r.text, at: r.at, ...(r.src && { from: r.src }), ...(r.snap_id != null && { snap: { id: r.snap_id, title: r.snap_title ?? 'Uten tittel' } }) }))
   }
 
-  /** Antall forskjellige navn som er koblet til (samme person i to faner teller én gang). */
-  private online(closing?: WebSocket) {
-    const names = new Set<string>()
-    for (const ws of this.ctx.getWebSockets()) if (ws !== closing) names.add((ws.deserializeAttachment() as Attachment).name)
-    return names.size
+  /** Hvem som er koblet til, og fra hvilke fag. Samme navn i flere faner teller én gang. Bare navn og fagkode, aldri IP. */
+  private presence(closing?: WebSocket): { online: number; people: Person[] } {
+    const byName = new Map<string, Set<string>>()
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws === closing) continue
+      const a = ws.deserializeAttachment() as Attachment
+      const from = byName.get(a.name) ?? new Set<string>()
+      if (a.from) from.add(a.from)
+      byName.set(a.name, from)
+    }
+    const people = [...byName].map(([name, from]) => ({ name, from: [...from].sort() })).sort((a, b) => a.name.localeCompare(b.name, 'nb'))
+    return { online: people.length, people }
   }
 
   private send(ws: WebSocket, event: ServerEvent) {
