@@ -1,12 +1,12 @@
 // Forsiden: oppgavetypene rangert etter hvor ofte og hvor tungt de kommer på eksamen (som TTK4115),
 // med hvordan eksamen er bygget opp. Markdown-versjonen står i src/subjects/tdt4160/context.ts ('/').
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
 import { Icon } from '#/subjects/tdt4160/components/Icon'
-import { Dot, Progress, Win } from '#/subjects/tdt4160/components/ui'
+import { Dot, Win } from '#/subjects/tdt4160/components/ui'
 import { exams, problemAnchor, problems } from '#/subjects/tdt4160/data/exams'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import { topicNames, topicIds } from '#/subjects/tdt4160/data/topics'
@@ -86,13 +86,7 @@ function Prioritert() {
 
       <div className="cols">
         <div className="stack">
-          <Win title="Oppgavetyper" icon="star">
-            <Progress done={done.size} total={taskTypes.length} label="Oppgavetyper gjort" />
-            <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
-              <input type="checkbox" checked={hydrated && hideDone} onChange={(e) => setHideDone(e.target.checked)} />
-              Skjul gjort
-            </label>
-          </Win>
+          <Register done={done} hydrated={hydrated} hideDone={hideDone} setHideDone={setHideDone} />
 
           {!taskTypes.length && <p className="empty">Oppgavetypene lastes inn …</p>}
           {tiers.map((tier) => {
@@ -101,6 +95,7 @@ function Prioritert() {
             return (
               <Win
                 key={tier}
+                id={`niva-${tier}`}
                 title={`Nivå ${tier} · ${tierInfo[tier].name}`}
                 icon={tier === 1 ? 'star' : 'chip'}
                 dim={tier > 2}
@@ -149,6 +144,132 @@ function Prioritert() {
         </div>
       </div>
     </>
+  )
+}
+
+/** Poengene oppgavetypen har gitt i settene med dagens pensum. Summen over alle typene er alle poengene i de settene. */
+const recentPoints = (t: TaskType) => occurrences(t).filter((r) => r.exam.relevance === 1).reduce((n, r) => n + (r.problem.points ?? 0), 0)
+const plain = (tex: string) => tex.replace(/\$/g, '')
+
+/**
+ * Oppgavetypene som et register: én bit per type, med nivåene som felt (som instruksjonsformatene på Reference Card).
+ * Mest signifikante bit er den viktigste typen. Gjort = 1. Ved lasting skrives registeret bit for bit.
+ */
+function Register({ done, hydrated, hideDone, setHideDone }: { done: Set<string>; hydrated: boolean; hideDone: boolean; setHideDone: (v: boolean) => void }) {
+  const [boot, setBoot] = useState(true)
+  useEffect(() => {
+    if (!hydrated) return
+    const id = window.setTimeout(() => setBoot(false), 1600)
+    return () => window.clearTimeout(id)
+  }, [hydrated])
+
+  const n = taskTypes.length
+  if (!n) return null
+  const tiers = ([1, 2, 3, 4] as Tier[]).map((tier) => taskTypes.filter((t) => t.tier === tier)).filter((list) => list.length)
+  const pts = new Map(taskTypes.map((t) => [t.id, recentPoints(t)]))
+  const sum = (list: TaskType[]) => list.reduce((s, t) => s + (pts.get(t.id) ?? 0), 0)
+  const totalPts = sum(taskTypes)
+  const donePts = sum(taskTypes.filter((t) => done.has(t.id)))
+  const pct = totalPts ? Math.round((donePts / totalPts) * 100) : 0
+  const sets = exams.filter((e) => e.relevance === 1).length
+
+  // Registerverdien i hex: første type er bit n−1.
+  const bits = taskTypes.map((t) => (done.has(t.id) ? '1' : '0')).join('')
+  const padded = bits.padStart(Math.ceil(n / 4) * 4, '0')
+  const hex = padded.replace(/[01]{4}/g, (b) => parseInt(b, 2).toString(16).toUpperCase())
+
+  const open = tiers.find((list) => list.some((t) => !done.has(t.id)))
+  const openLeft = open ? sum(open.filter((t) => !done.has(t.id))) : 0
+  const widest = Math.max(...tiers.map((l) => l.length))
+
+  return (
+    <Win title="Oppgavetyper" icon="chip">
+      <div className="reg-lcd" aria-live="polite">
+        <span className="reg-hex">
+          <span className="reg-name">x{n}</span> = 0x{hex}
+        </span>
+        <span className="reg-pct">
+          <strong>{pct}&nbsp;%</strong> av poengene
+        </span>
+      </div>
+
+      <div
+        className={`reg ${hydrated ? 'live' : ''} ${hydrated && boot ? 'boot' : ''}`}
+        style={{ '--tpl': tiers.map((l) => `minmax(4.5rem, ${l.length}fr)`).join(' '), '--cols-sm': widest } as CSSProperties}
+      >
+        {tiers.map((list) => {
+          const tier = list[0].tier
+          const first = taskTypes.indexOf(list[0])
+          const d = list.filter((t) => done.has(t.id)).length
+          const full = d === list.length
+          const label = `Nivå ${tier} ${tierInfo[tier].name}`
+          const hidden = hideDone && full
+          return (
+            <div
+              key={tier}
+              className={`reg-field ${full ? 'full' : ''}`}
+              style={{ '--span': list.length } as CSSProperties}
+              role="group"
+              aria-label={`${label}: ${d} av ${list.length} gjort, ${sum(list)} poeng`}
+            >
+              <span className="reg-idx" aria-hidden>
+                <span>{n - 1 - first}</span>
+                {list.length > 1 && <span>{n - first - list.length}</span>}
+              </span>
+              <span className="reg-bits">
+                {list.map((t, j) => {
+                  const on = done.has(t.id)
+                  const i = first + j
+                  return (
+                    <a
+                      key={t.id}
+                      href={`#t-${t.id}`}
+                      className={`reg-bit ${on ? 'on' : ''}`}
+                      style={{ '--i': i } as CSSProperties}
+                      title={`${plain(t.title)} (${pts.get(t.id)} p)`}
+                      aria-label={`${plain(t.title)}, ${on ? 'gjort' : 'ikke gjort'}`}
+                      onClick={(event) => {
+                        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+                        openTaskType(`t-${t.id}`)
+                      }}
+                    >
+                      <span key={on ? 1 : 0} className="reg-face">
+                        {on ? 1 : 0}
+                      </span>
+                    </a>
+                  )
+                })}
+              </span>
+              {hidden ? (
+                <span className="reg-label">
+                  {tierInfo[tier].name} <span className="reg-count">{d}/{list.length}</span>
+                </span>
+              ) : (
+                <a className="reg-label" href={`#niva-${tier}`}>
+                  {tierInfo[tier].name} <span className="reg-count">{d}/{list.length}</span>
+                </a>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="reg-foot">
+        <span className="muted">
+          {open ? (
+            <>
+              {openLeft} p igjen i nivå {open[0].tier}. Poengene er fra de {sets} siste settene.
+            </>
+          ) : (
+            <>Alle {n} sitter. Det er alle poengene i de {sets} siste settene.</>
+          )}
+        </span>
+        <label className="row" style={{ gap: 6 }}>
+          <input type="checkbox" checked={hydrated && hideDone} onChange={(e) => setHideDone(e.target.checked)} />
+          Skjul gjort
+        </label>
+      </div>
+    </Win>
   )
 }
 
