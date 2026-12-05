@@ -3,6 +3,7 @@
 import { defineContext, type ContextTools } from '#/shared/context/context'
 import { examPoints, exams, getExam } from './data/exams'
 import { deckCount, decks } from './data/flashcards'
+import { riscvExample } from './data/riscv-example'
 import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
 import { getTopic, topics } from './data/topics'
@@ -172,13 +173,13 @@ export const context = defineContext({
     {
       path: '/ov',
       title: 'Øv',
-      summary: 'Tilfeldige eksamensoppgaver, kontrollspørsmål som kort, og drill som lager nye oppgaver.',
+      summary: 'Tilfeldige eksamensoppgaver, flashkort og drill som lager nye oppgaver.',
       render: (_, { link }) =>
         join(
-          'Siden har tre moduser. Oppgavene og spørsmålene velges tilfeldig, oftest blant dem studenten har vurdert som «kan ikke» eller «usikker».',
+          'Siden har tre moduser. Oppgavene og kortene velges tilfeldig, oftest blant dem studenten har vurdert som «kan ikke» eller «usikker».',
           bullets([
             `Eksamensoppgaver: én oppgave om gangen fra eksamenene, kan filtreres på oppgavetype og tema. Oppgavene står på ${link('eksamenssidene', '/eksamen')}.`,
-            `Kontrollspørsmål: spørsmålene fra ${link('temaene', '/tema')}.`,
+            `Flashkort: ett kort om gangen, laget av innholdet på de andre sidene. Foran står et spørsmål eller en oppgave, bak står svaret. Bunkene: ${decks.map((d) => `${d.name} (${deckCount(d.id)} kort): ${d.about}`).join(' ')} Kildene er ${link('temaene', '/tema')}, ${link('formelarket', '/formelark')} og ${link('forsiden', '/')}. Vurderingen av kontrollspørsmål deles med temasidene.`,
             `Drill: nye, tilfeldige oppgaver med fasit og fremgangsmåte: ${Object.values(drills)
               .map((d) => `${d.title} (${d.blurb})`)
               .join('; ')}.`,
@@ -189,14 +190,8 @@ export const context = defineContext({
     {
       path: '/flashkort',
       title: 'Flashkort',
-      summary: 'Ett kort om gangen fra kontrollspørsmålene, formlene, fallgruvene og oppgavetypene.',
-      render: (_, { link }) =>
-        join(
-          'Siden lager kort av innholdet som allerede står på de andre sidene. Foran står et spørsmål eller en oppgave, bak står svaret. Vurderingen styrer hvilke kort som kommer oftest: «kan ikke» og «usikker» trekkes oftere enn «kan».',
-          bullets(decks.map((d) => `${d.name} (${deckCount(d.id)} kort): ${d.about}`)),
-          `Kildene er ${link('temaene', '/tema')} (spørsmål, formler og fallgruver), ${link('formelarket', '/formelark')} (formlene) og ${link('forsiden', '/')} (oppgavetypene).`,
-          'Vurderingen av kontrollspørsmål deles med temasidene. Formler, fallgruver og oppgavetyper lagres på egne kort.',
-        ),
+      summary: 'Flyttet: flashkortene er en modus på Øv-siden.',
+      render: (_, { link }) => `Flashkortene ligger nå på ${link('Øv-siden', '/ov')}, under modusen Flashkort. Adressen /flashkort sender dit.`,
     },
     {
       path: '/formelark',
@@ -207,6 +202,18 @@ export const context = defineContext({
           'På eksamen får man RISC-V Reference Card og ordlisten, ikke dette arket.',
           ...sheet.map((s) => section(s.title, s.body.trim())),
           ...topics.map((t) => section(`T${t.id} ${t.title}`, t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n'))),
+        ),
+    },
+    {
+      path: '/riscv',
+      title: 'RISC-V',
+      summary: 'Kjør assemblerkode, se konsollutskrift og inspiser registrene.',
+      render: (_, { link }) =>
+        join(
+          'Lim inn RISC-V-assemblerkode og trykk «Kjør» eller Ctrl/⌘ + Enter. Koden lagres og kjøres lokalt i nettleseren. Siden viser konsollutskrift, sluttkode ved exit, antall steg og registerverdier.',
+          `Simulatoren støtter RV32I og M, med pseudoinstruksjoner som li, la, mv, call, ret og bnez. Den støtter .text, .data, .bss, .string, .asciz, .byte, .half, .word, .zero, .align og .equ. Se også ${link('formelarket', '/formelark')}.`,
+          'Ripes-ecalls bruker a7 til nummeret og a0 til argumentet. 1 skriver heltall, 4 skriver en nullterminert UTF-8-streng, 11 skriver et tegn, 34–36 skriver hex, binært og heltall uten fortegn. 10 avslutter med kode 0, 93 avslutter med a0 som kode, og 214 leser eller flytter slutten på heapen.',
+          section('Eksempel', `\`\`\`asm\n${riscvExample.trimEnd()}\n\`\`\``),
         ),
     },
     {

@@ -153,14 +153,14 @@ function ExamPage({ exam }: { exam: Exam }) {
       <div className="prevnext">
         {newer ? (
           <Link to="/tdt4160/eksamen/$id" params={{ id: newer.id }} className="btn">
-            ◄ {newer.id.toUpperCase()} {newer.title}
+            ← {newer.id.toUpperCase()} {newer.title}
           </Link>
         ) : (
           <span />
         )}
         {older && (
           <Link to="/tdt4160/eksamen/$id" params={{ id: older.id }} className="btn">
-            {older.id.toUpperCase()} {older.title} ►
+            {older.id.toUpperCase()} {older.title} →
           </Link>
         )}
       </div>

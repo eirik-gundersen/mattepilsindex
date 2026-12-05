@@ -1,7 +1,8 @@
 /* Brukervennlighet (filtre, snarveier, fortsett-kort). Bruker de felles klassene og tokenene i styles.css,
-   så det virker i begge utseendene (Windows 98 og macOS). */
+   og klebrige ting holder seg under toppstripa på PC. */
 
-:root[data-skin='macos'] { --ux-sticky-top: 28px; }
+:root { --ux-sticky-top: var(--bar-h, 0px); }
+@media (max-width: 43.99rem) { :root { --ux-sticky-top: 0px; } }
 
 .ux-anchor { scroll-margin-top: calc(var(--ux-sticky-top, 0px) + 12px); }
 .ux-exam .ux-anchor,
@@ -17,7 +18,8 @@
   padding: 8px;
   background: var(--win);
   color: var(--ink);
-  border: 1px solid var(--lo);
+  border: 1px solid var(--dk);
+  border-radius: var(--r-sm, 4px);
 }
 .ux-exam-jump { max-width: min(100%, 21rem); }
 .ux-filter { font-size: 0.875rem; }

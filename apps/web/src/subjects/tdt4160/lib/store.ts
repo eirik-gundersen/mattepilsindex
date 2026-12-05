@@ -9,7 +9,6 @@
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
 //  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
 //  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'card', 'choice', 'tasktype' og 'drill'
-//  visits                  number         antall besøk (teller én gang per sidelasting)
 //  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
 //  sync:*                 online lagring sin egen tilstand, synkes ikke
@@ -72,10 +71,3 @@ export function setTaskTypeDone(id: string, done: boolean) {
   store.log<TaskTypeEvent>('tasktype', { ref: id, done })
 }
 
-let counted = false
-/** Teller besøket én gang per sidelasting (til besøkstelleren nederst). */
-export function countVisit() {
-  if (counted) return
-  counted = true
-  store.update<number>('visits', 0, (n) => n + 1)
-}

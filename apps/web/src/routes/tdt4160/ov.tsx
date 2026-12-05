@@ -1,4 +1,4 @@
-// Øv: tilfeldige eksamensoppgaver, kontrollspørsmål som kort, og drill som lager nye oppgaver.
+// Øv: tilfeldige eksamensoppgaver, flashkort og drill som lager nye oppgaver.
 // Modus og utvalg ligger i adressen, så de kan lenkes til. Markdown-versjonen står i src/subjects/tdt4160/context.ts ('/ov').
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -6,26 +6,30 @@ import { Md } from '#/shared/components/Md'
 import { useHydrated } from '#/shared/state/store'
 import { PracticeKeys } from '#/subjects/tdt4160/components/PracticeKeys'
 import { ProblemCard, SectionContext } from '#/subjects/tdt4160/components/Problem'
-import { QuestionItem } from '#/subjects/tdt4160/components/Question'
+import { Flashcards, isDeck } from '#/subjects/tdt4160/components/Flashcards'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { problemAnchor, problems, type ProblemRef } from '#/subjects/tdt4160/data/exams'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
-import { topicIds, topicNames, topics } from '#/subjects/tdt4160/data/topics'
+import { topicIds, topicNames } from '#/subjects/tdt4160/data/topics'
+import type { DeckId } from '#/subjects/tdt4160/data/flashcards'
 import type { DrillId, TopicId } from '#/subjects/tdt4160/data/types'
 import { drills, seeded, type DrillTask } from '#/subjects/tdt4160/lib/drill'
 import { occurrences } from '#/subjects/tdt4160/lib/exams'
 import { pickWeighted } from '#/subjects/tdt4160/lib/pick'
-import { questionKey, store, useLevels, type DrillEvent, type Level } from '#/subjects/tdt4160/lib/store'
+import { store, useLevels, type DrillEvent, type Level } from '#/subjects/tdt4160/lib/store'
 
-type Modus = 'oppgaver' | 'sporsmal' | 'drill'
-type Search = { modus?: Modus; type?: string; tema?: TopicId; vurdering?: 'repeter' }
+type Modus = 'oppgaver' | 'flashkort' | 'drill'
+type Search = { modus?: Modus; type?: string; tema?: TopicId; bunke?: DeckId; vurdering?: 'repeter' }
 
 const drillIds = Object.keys(drills) as DrillId[]
 const isTopic = (v: unknown): v is TopicId => typeof v === 'string' && (topicIds as string[]).includes(v)
 
 export const Route = createFileRoute('/tdt4160/ov')({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    ...((s.modus === 'sporsmal' || s.modus === 'drill' || s.modus === 'oppgaver') && { modus: s.modus }),
+    ...((s.modus === 'flashkort' || s.modus === 'drill' || s.modus === 'oppgaver') && { modus: s.modus }),
+    // «sporsmal» var en egen modus før flashkortene kom hit. Gamle lenker får kontrollspørsmålsbunken.
+    ...(s.modus === 'sporsmal' && { modus: 'flashkort' as const, bunke: 'sporsmal' as const }),
+    ...(isDeck(s.bunke) && { bunke: s.bunke }),
     ...(typeof s.type === 'string' && s.type && { type: s.type }),
     ...(isTopic(s.tema) && { tema: s.tema }),
     ...(s.vurdering === 'repeter' && { vurdering: s.vurdering }),
@@ -35,7 +39,8 @@ export const Route = createFileRoute('/tdt4160/ov')({
 })
 
 function Practice() {
-  const { modus = 'oppgaver', type, tema, vurdering } = Route.useSearch()
+  const { modus = 'oppgaver', type, tema, bunke, vurdering } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const drill = drillIds.find((id) => id === type) ?? 'koding'
   return (
     <div className="stack" style={{ gap: 0 }}>
@@ -44,15 +49,16 @@ function Practice() {
         {(
           [
             ['oppgaver', 'Eksamensoppgaver'],
-            ['sporsmal', 'Kontrollspørsmål'],
+            ['flashkort', 'Flashkort'],
             ['drill', 'Drill'],
           ] as const
         ).map(([m, text]) => (
           <Link
             key={m}
             to="/tdt4160/ov"
-            search={m === 'oppgaver' ? {} : { modus: m }}
-            activeProps={{ 'aria-current': modus === m ? 'page' : undefined, className: '' }}
+            // Eksplisitt modus også for oppgavene: et tomt søk matcher alle moduser, og da merker ruteren flere faner som aktive.
+            search={{ modus: m }}
+            activeProps={{ className: '' }}
             inactiveProps={{ 'aria-current': modus === m ? 'page' : undefined }}
           >
             {text}
@@ -62,8 +68,8 @@ function Practice() {
       <div className="tab-panel">
         {modus === 'drill' ? (
           <Drill key={drill} type={drill} />
-        ) : modus === 'sporsmal' ? (
-          <Cards tema={tema} />
+        ) : modus === 'flashkort' ? (
+          <Flashcards bunke={bunke} tema={tema} onChange={(f) => navigate({ search: { modus: 'flashkort', ...f }, replace: true, resetScroll: false })} />
         ) : (
           <Problems type={type} tema={tema} review={vurdering === 'repeter'} />
         )}
@@ -171,62 +177,10 @@ function Problems({ type, tema, review }: { type?: string; tema?: TopicId; revie
           </div>
           <div className="row">
             <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
-              Neste ►
+              Neste
             </button>
           </div>
         </>
-      )}
-    </>
-  )
-}
-
-function Cards({ tema }: { tema?: TopicId }) {
-  const navigate = Route.useNavigate()
-  const levels = useLevels('questions')
-  const pool = useMemo(() => topics.filter((t) => !tema || t.id === tema).flatMap((t) => t.questions.map((q) => ({ t, q, key: questionKey(t.id, q.id) }))), [tema])
-  const { hydrated, current, round, next, card, nextButton, focusNext } = usePracticeDeck(pool, levels)
-
-  return (
-    <>
-      <div className="row">
-        <label className="row" style={{ gap: 6, fontSize: '0.875rem' }}>
-          Tema
-          <select
-            className="select"
-            value={tema ?? ''}
-            onChange={(e) => navigate({ search: { modus: 'sporsmal', tema: isTopic(e.target.value) ? e.target.value : undefined }, replace: true, resetScroll: false })}
-          >
-            <option value="">Alle</option>
-            {topicIds.map((id) => (
-              <option key={id} value={id}>
-                T{id} {topicNames[id]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span className="muted" style={{ fontSize: '0.8125rem' }}>
-          {pool.length} spørsmål · {hydrated ? pool.filter((c) => levels[c.key] === 2).length : 0} kan
-        </span>
-      </div>
-      {current ? (
-        <>
-          <PracticeKeys answer="svar" />
-          <div className="sunken ux-anchor" key={`${current.key}-${round}`} ref={card} tabIndex={-1} role="group" aria-label="Kontrollspørsmål">
-            <p className="muted" style={{ fontSize: '0.8125rem', marginBottom: 6 }}>
-              <Link to="/tdt4160/tema/$id" params={{ id: current.t.id }}>
-                T{current.t.id} {current.t.title}
-              </Link>
-            </p>
-            <QuestionItem topic={current.t.id} q={current.q} n={current.t.questions.indexOf(current.q) + 1} onNext={next} onRated={focusNext} />
-          </div>
-          <div className="row">
-            <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
-              Neste ►
-            </button>
-          </div>
-        </>
-      ) : (
-        <p className="empty">{hydrated ? 'Ingen spørsmål.' : 'Laster …'}</p>
       )}
     </>
   )

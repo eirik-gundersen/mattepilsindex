@@ -54,7 +54,7 @@ function TopicPage({ topic }: { topic: Topic }) {
           <div className="chips" aria-label="Oppgavetyper i temaet">
             {types.map((t) => (
               <Link key={t.id} to="/tdt4160" hash={`t-${t.id}`} className="chip">
-                <span className="tier-badge" style={{ width: 18, height: 18, fontSize: '1rem' }}>
+                <span className="tier-badge" style={{ width: 18, height: 18, fontSize: '0.6875rem' }}>
                   {t.tier}
                 </span>
                 {t.title}
@@ -78,11 +78,8 @@ function TopicPage({ topic }: { topic: Topic }) {
               ))}
             </div>
             <div className="row">
-              <Link to="/tdt4160/ov" search={{ modus: 'sporsmal', tema: topic.id }} className="btn">
-                Øv
-              </Link>
-              <Link to="/tdt4160/flashkort" search={{ tema: topic.id }} className="btn">
-                Flashkort
+              <Link to="/tdt4160/ov" search={{ modus: 'flashkort', bunke: 'sporsmal', tema: topic.id }} className="btn">
+                Øv som flashkort
               </Link>
             </div>
           </Win>
@@ -162,14 +159,14 @@ function TopicPage({ topic }: { topic: Topic }) {
       <div className="prevnext">
         {prev ? (
           <Link to="/tdt4160/tema/$id" params={{ id: prev.id }} className="btn">
-            ◄ T{prev.id} {prev.title}
+            ← T{prev.id} {prev.title}
           </Link>
         ) : (
           <span />
         )}
         {next && (
           <Link to="/tdt4160/tema/$id" params={{ id: next.id }} className="btn">
-            T{next.id} {next.title} ►
+            T{next.id} {next.title} →
           </Link>
         )}
       </div>

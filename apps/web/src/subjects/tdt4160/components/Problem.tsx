@@ -145,7 +145,7 @@ export function SectionContext({ section }: { section: Section }) {
   if (!section.context) return null
   return (
     <div className="groupbox figure-win">
-      <span className="legend">figur.txt</span>
+      <span className="legend">Figur</span>
       <Md>{section.context}</Md>
     </div>
   )

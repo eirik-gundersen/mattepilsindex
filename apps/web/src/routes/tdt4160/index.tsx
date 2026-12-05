@@ -51,9 +51,11 @@ function Prioritert() {
   return (
     <>
       <h1 className="sr-only">TDT4160 Datamaskiner</h1>
-      <div className="ticker" aria-hidden="true">
-        <span>{news.map((n) => `★ ${n} `).join('  ')}</span>
-      </div>
+      <ul className="news" aria-label="Nytt">
+        {news.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
 
       <Win title="Fortsett" icon="star">
         <div className="row">
@@ -134,6 +136,12 @@ function Prioritert() {
                 <Link to="/tdt4160/ov" search={{ modus: 'drill', type: 'cache' }} className="icon-tile">
                   <Icon name="chip" large />
                   <span className="icon-name">Cache</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/tdt4160/riscv" className="icon-tile">
+                  <Icon name="computer" large />
+                  <span className="icon-name">Kjør RISC-V</span>
                 </Link>
               </li>
             </ul>

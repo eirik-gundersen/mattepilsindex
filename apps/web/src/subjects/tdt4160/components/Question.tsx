@@ -21,7 +21,7 @@ export function QuestionItem({ topic, q, n, onNext, onRated }: { topic: string; 
   return (
     <div className="qa" id={`q-${q.id}`}>
       <div className="qa-q">
-        <span className="pixel" style={{ fontSize: '1.25rem', lineHeight: 1.2 }}>
+        <span className="qa-num">
           {n}.
         </span>
         <Md>{q.q}</Md>

@@ -1,235 +1,87 @@
-// Pikselikoner, 16 × 16. Hvert ikon er tegnet som rader med tegn; hvert tegn er en farge fra paletten, «.» er gjennomsiktig.
-const palette: Record<string, string> = {
-  k: '#000000',
-  w: '#ffffff',
-  g: '#c0c0c0',
-  G: '#808080',
-  y: '#ffd800',
-  Y: '#c89600',
-  b: '#0030c0',
-  c: '#00a8a8',
-  r: '#e00000',
-  l: '#00d000',
-  m: '#ff00ff',
-}
+// Ikoner, 24 × 24. Tofarget: streken følger tekstfargen, flatene (klassen «f») får ikonets aksentfarge fra CSS
+// (.ico-<navn> setter --ico-c i styles.css). «p» er papirfarge og «k» er fylt med tekstfargen.
+import type { ReactNode } from 'react'
 
 const icons = {
-  folder: [
-    '................',
-    '................',
-    '..kkkkk.........',
-    '.kyyyyyk........',
-    '.kyyyyyykkkkkkk.',
-    '.kywwwwwwwwwwwyk',
-    '.kwyyyyyyyyyyyyk',
-    '.kwyyyyyyyyyyyyk',
-    '.kwyyyyyyyyyyyyk',
-    '.kwyyyyyyyyyyyyk',
-    '.kwyyyyyyyyyyyyk',
-    '.kYYYYYYYYYYYYYk',
-    '.kkkkkkkkkkkkkkk',
-    '................',
-    '................',
-    '................',
-  ],
-  floppy: [
-    '................',
-    '.kkkkkkkkkkkkkk.',
-    '.kbbwwwwwwwwbbk.',
-    '.kbbwwwwwwwwbbk.',
-    '.kbbwwwwwwwwbbk.',
-    '.kbbwwwwwwwwbbk.',
-    '.kbbbbbbbbbbbbk.',
-    '.kbbbbbbbbbbbbk.',
-    '.kbbggggggggbbk.',
-    '.kbbggkkggggbbk.',
-    '.kbbggkkggggbbk.',
-    '.kbbggggggggbbk.',
-    '.kkkkkkkkkkkkkk.',
-    '................',
-    '................',
-    '................',
-  ],
-  star: [
-    '................',
-    '.......kk.......',
-    '......kyyk......',
-    '......kyyk......',
-    '.....kyyyyk.....',
-    'kkkkkkyyyykkkkkk',
-    'kyyyyyyyyyyyyyyk',
-    '.kyyyyyyyyyyyyk.',
-    '..kyyyyyyyyyyk..',
-    '...kyyyyyyyyk...',
-    '...kyyyyyyyyk...',
-    '..kyyyykkyyyyk..',
-    '..kyyk....kyyk..',
-    '.kyk........kyk.',
-    '.kk..........kk.',
-    '................',
-  ],
-  joystick: [
-    '................',
-    '.......kk.......',
-    '......krrk......',
-    '......krrk......',
-    '.......kk.......',
-    '.......kk.......',
-    '.......kk.......',
-    '.......kk.......',
-    '..kkkkkkkkkkkk..',
-    '.kggggggggggggk.',
-    '.kgrrggggggggGk.',
-    '.kgrrggggggggGk.',
-    '.kGGGGGGGGGGGGk.',
-    '.kkkkkkkkkkkkkk.',
-    '................',
-    '................',
-  ],
-  notepad: [
-    '................',
-    '..kkkkkkkkkkk...',
-    '..kwwwwwwwwwk...',
-    '..kwkkkkkkkwk...',
-    '..kwwwwwwwwwk...',
-    '..kwkkkkkwwwk...',
-    '..kwwwwwwwwwk...',
-    '..kwkkkkkkkwk...',
-    '..kwwwwwwwwwk...',
-    '..kwkkkkwwwwk...',
-    '..kwwwwwwwwwk...',
-    '..kwwwwwwwwwk...',
-    '..kkkkkkkkkkk...',
-    '................',
-    '................',
-    '................',
-  ],
-  pencil: [
-    '................',
-    '................',
-    '............krrk',
-    '...........krrk.',
-    '..........krrk..',
-    '.........kyYk...',
-    '........kyYk....',
-    '.......kyYk.....',
-    '......kyYk......',
-    '.....kyYk.......',
-    '....kyYk........',
-    '...kwk..........',
-    '..kwk...........',
-    '.kk.............',
-    '................',
-    '................',
-  ],
-  cards: [
-    '................',
-    '..kkkkkkkkkkk...',
-    '..kgggggggggk...',
-    '..kgkkkkkkkgk...',
-    '..kgggggggggk...',
-    '..kgkkkkkkkgk...',
-    '..kgggggggggk...',
-    '..kkkkkkkkkkk...',
-    '....kkkkkkkkkkk.',
-    '....kwwwwwwwwwk.',
-    '....kwkkkkkkkwk.',
-    '....kwwwwwwwwwk.',
-    '....kwkkkkkkkwk.',
-    '....kwwwwwwwwwk.',
-    '....kkkkkkkkkkk.',
-    '................',
-  ],
-  computer: [
-    '................',
-    '.kkkkkkkkkkkkkk.',
-    '.kggggggggggggk.',
-    '.kgkkkkkkkkkkgk.',
-    '.kgkcccccccckgk.',
-    '.kgkcccccccckgk.',
-    '.kgkcccccccckgk.',
-    '.kgkcccccccckgk.',
-    '.kgkkkkkkkkkkgk.',
-    '.kggggggggggllk.',
-    '.kkkkkkkkkkkkkk.',
-    '......kggk......',
-    '....kkkkkkkk....',
-    '...kggggggggk...',
-    '...kkkkkkkkkk...',
-    '................',
-  ],
-  chip: [
-    '................',
-    '...k.k.k.k.k....',
-    '...k.k.k.k.k....',
-    '.kkkkkkkkkkkkk..',
-    '.kGGGGGGGGGGGk..',
-    'kkGGGGGGGGGGGkk.',
-    '.kGGkkkkkkkGGk..',
-    'kkGGkllllllkGkk.',
-    '.kGGkllllllkGk..',
-    'kkGGkkkkkkkkGkk.',
-    '.kGGGGGGGGGGGk..',
-    '.kkkkkkkkkkkkk..',
-    '...k.k.k.k.k....',
-    '...k.k.k.k.k....',
-    '................',
-    '................',
-  ],
-  question: [
-    '................',
-    '.....kkkkkk.....',
-    '....kmmmmmmk....',
-    '...kmmkkkkmmk...',
-    '...kmmk..kmmk...',
-    '....kk...kmmk...',
-    '........kmmk....',
-    '.......kmmk.....',
-    '......kmmk......',
-    '......kmmk......',
-    '.......kk.......',
-    '.......kk.......',
-    '......kmmk......',
-    '......kmmk......',
-    '.......kk.......',
-    '................',
-  ],
-} satisfies Record<string, string[]>
+  star: <path className="f" d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />,
+  folder: (
+    <>
+      <path className="f" d="M3 6.5C3 5.7 3.7 5 4.5 5H9l2 2.5h8.5c.8 0 1.5.7 1.5 1.5v9.5c0 .8-.7 1.5-1.5 1.5h-15c-.8 0-1.5-.7-1.5-1.5z" />
+      <path d="M3 10h18" />
+    </>
+  ),
+  floppy: (
+    <>
+      <path className="f" d="M4 5.5C4 4.7 4.7 4 5.5 4H17l3 3v11.5c0 .8-.7 1.5-1.5 1.5h-13c-.8 0-1.5-.7-1.5-1.5z" />
+      <path className="p" d="M8 4h7.5v4.5H8z" />
+      <path className="p" d="M7 13h10v7H7z" />
+    </>
+  ),
+  joystick: (
+    <>
+      <path className="f" d="M7.5 7.5h9a4.5 4.5 0 0 1 4.5 4.5v2.8a2.7 2.7 0 0 1-4.9 1.6L14.8 14.5H9.2l-1.3 1.9A2.7 2.7 0 0 1 3 14.8V12a4.5 4.5 0 0 1 4.5-4.5z" />
+      <path d="M8 10v4M6 12h4" />
+      <circle className="k" cx="15.5" cy="11" r="1.1" />
+      <circle className="k" cx="17.8" cy="13.2" r="1.1" />
+    </>
+  ),
+  notepad: (
+    <>
+      <path className="f" d="M5.5 3H15l4 4v12.5c0 .8-.7 1.5-1.5 1.5h-12c-.8 0-1.5-.7-1.5-1.5v-15C4 3.7 4.7 3 5.5 3z" />
+      <path d="M15 3v4h4M8 11h7M8 14.5h7M8 18h4" />
+    </>
+  ),
+  pencil: (
+    <>
+      <path className="f" d="M15.5 4.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L8.5 19.5 4 20l.5-4.5z" />
+      <path d="M13.5 6.5l4 4" />
+    </>
+  ),
+  cards: (
+    <>
+      <rect className="p" x="3" y="7" width="11.5" height="14" rx="1.5" />
+      <rect className="f" x="9.5" y="3" width="11.5" height="14" rx="1.5" />
+    </>
+  ),
+  computer: (
+    <>
+      <rect className="f" x="3" y="4" width="18" height="12.5" rx="1.5" />
+      <path d="M8.5 20.5h7M12 16.5v4" />
+    </>
+  ),
+  chip: (
+    <>
+      <path d="M9 2.5V6M12 2.5V6M15 2.5V6M9 18v3.5M12 18v3.5M15 18v3.5M2.5 9H6M2.5 12H6M2.5 15H6M18 9h3.5M18 12h3.5M18 15h3.5" />
+      <rect className="f" x="6" y="6" width="12" height="12" rx="1.5" />
+      <rect className="p" x="9.5" y="9.5" width="5" height="5" rx="0.5" />
+    </>
+  ),
+  question: (
+    <>
+      <circle className="f" cx="12" cy="12" r="9" />
+      <path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4" />
+      <circle className="k" cx="12" cy="16.8" r="1.1" />
+    </>
+  ),
+} satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof icons
 
-/** Rader → rektangler, med sammenhengende piksler av samme farge slått sammen. */
-function rects(rows: string[]) {
-  const out: { x: number; y: number; w: number; fill: string }[] = []
-  rows.forEach((row, y) => {
-    let x = 0
-    while (x < row.length) {
-      const ch = row[x]
-      let w = 1
-      while (row[x + w] === ch) w++
-      if (ch !== '.') out.push({ x, y, w, fill: palette[ch] })
-      x += w
-    }
-  })
-  return out
-}
-
-const cache = new Map<IconName, ReturnType<typeof rects>>()
-
 export function Icon({ name, large, label }: { name: IconName; large?: boolean; label?: string }) {
-  let r = cache.get(name)
-  if (!r) cache.set(name, (r = rects(icons[name])))
   return (
     <svg
-      className={large ? 'ico ico-lg' : 'ico'}
-      viewBox="0 0 16 16"
+      className={`ico ico-${name}${large ? ' ico-lg' : ''}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      {r.map((p, i) => (
-        <rect key={i} x={p.x} y={p.y} width={p.w} height={1} fill={p.fill} />
-      ))}
+      {icons[name]}
     </svg>
   )
 }

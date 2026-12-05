@@ -23,7 +23,7 @@ function Exams() {
       {groups.map(({ r, list }) => (
         <div key={r} className="stack" style={{ gap: 6 }}>
           <div>
-            <h2 className="pixel" style={{ fontSize: '1.5rem', fontWeight: 400, lineHeight: 1.1 }}>
+            <h2 className="section-title">
               {relevanceInfo[r].name}
             </h2>
           </div>

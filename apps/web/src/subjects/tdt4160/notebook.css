@@ -1,16 +1,18 @@
 @import "../../shared/notebook/notebook.css";
 
+/* Notatsidene i TDT4160. Bruker tokenene fra styles.css. */
+
 .win-body.nt-layout { display: grid; grid-template-columns: minmax(13rem, 15rem) minmax(0, 1fr); align-items: start; }
 .nt-sidebar { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
 .nt-list, .nt-trash ul, .nt-previews { list-style: none; margin: 0; }
 .nt-list { width: 100%; max-height: 40vh; overflow: auto; padding: 4px; }
 .nt-list:empty { display: none; }
 .nt-list a {
-  display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+  display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: var(--r-sm);
   color: var(--ink); text-decoration: none;
 }
-.nt-list a:hover { background: color-mix(in srgb, var(--sel) 12%, var(--paper)); }
-.nt-list a[aria-current='page'] { background: var(--sel); color: var(--sel-fg); }
+.nt-list a:hover { background: var(--hover, color-mix(in srgb, var(--ink) 6%, transparent)); }
+.nt-list a[aria-current='page'] { background: var(--btn-on, var(--sel)); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--orange, var(--sel)); }
 .nt-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nt-trash { width: 100%; font-size: 0.875rem; overflow-wrap: anywhere; }
 .nt-trash ul, .nt-previews { padding: 0; }
@@ -20,18 +22,18 @@
 .nt-overview h2 { margin: 0 0 8px; font-size: 1.125rem; }
 .nt-overview input { margin-bottom: 8px; max-width: 100%; color: var(--ink); background: var(--paper); font: inherit; }
 .nt-previews p { margin: 4px 0 0; color: var(--muted); font-size: 0.875rem; }
-.nt-page { background: var(--paper); color: var(--ink); border: 1px solid var(--lo); }
-.nt-actions { padding: 8px; border-bottom: 1px solid var(--lo); background: var(--win); }
+.nt-page { background: var(--paper); color: var(--ink); border: 1px solid var(--lo); border-radius: var(--r); }
+.nt-actions { padding: 8px; border-bottom: 1px solid var(--lo); background: var(--win); border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
 
 .nb {
   --nb-border: var(--lo);
   --nb-hover: color-mix(in srgb, var(--ink) 8%, var(--paper));
   --nb-input-bg: var(--paper);
-  --nb-shadow: 1px 1px 0 var(--dk);
+  --nb-shadow: var(--sh);
 }
 .nb .bn-container.bn-container[data-color-scheme] {
   --bn-font-family: var(--font);
-  --bn-border-radius: 0;
+  --bn-border-radius: var(--r-sm);
   --bn-colors-editor-background: transparent;
   --bn-colors-editor-text: var(--ink);
   --bn-colors-menu-background: var(--paper);
@@ -58,16 +60,9 @@
   resize: none; field-sizing: content; overflow: hidden;
 }
 .nt-page .nb-title::placeholder { color: var(--muted); }
-html[data-skin='macos'] .nb { --nb-shadow: var(--shadow); }
-html[data-skin='macos'] .nb .bn-container.bn-container[data-color-scheme] { --bn-border-radius: 6px; }
-html[data-skin='macos'] .nt-page { border-radius: 8px; }
-html[data-skin='macos'] .nt-actions { border-radius: 7px 7px 0 0; }
 @media (max-width: 50rem) {
   .win-body.nt-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 34rem) {
   .nt-page .nb-title, .nt-page .bn-editor { padding-inline: 12px; }
-}
-@media (max-width: 24rem) {
-  html:root[data-skin='macos'] .taskbar .task { min-width: 0; padding-inline: 3px; }
 }

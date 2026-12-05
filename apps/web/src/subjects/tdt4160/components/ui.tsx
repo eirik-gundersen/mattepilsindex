@@ -1,9 +1,9 @@
-// Byggeklossene i retrodesignet: vindu, nivåvelger, fremdriftslinje.
+// Byggeklossene i designet: vindu, nivåvelger, fremdriftslinje.
 import type { ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import { levelNames, levelSlug, type Level } from '../lib/store'
 
-/** Et vindu med tittellinje. `as="h1"` på sidens hovedvindu. Knappene oppe til høyre er pynt. */
+/** Et vindu med tittellinje. `as="h1"` på sidens hovedvindu. */
 export function Win({
   title,
   icon,
@@ -32,11 +32,6 @@ export function Win({
       <div className="win-title">
         {icon && <Icon name={icon} />}
         <H className="title">{title}</H>
-        <span className="win-ctl" aria-hidden="true">
-          <span>_</span>
-          <span>□</span>
-          <span>×</span>
-        </span>
       </div>
       {menu && <div className="win-menu">{menu}</div>}
       <div className={`win-body ${bodyClass}`}>{children}</div>
@@ -89,17 +84,5 @@ export function Progress({ done, total, label }: { done: number; total: number; 
         {done}/{total}
       </span>
     </div>
-  )
-}
-
-/** Telleren nederst: sifre som på en gammel besøksteller. */
-export function Counter({ n }: { n: number }) {
-  const digits = String(n).padStart(6, '0').split('')
-  return (
-    <span className="counter" role="img" aria-label={`${n} besøk`}>
-      {digits.map((d, i) => (
-        <b key={i}>{d}</b>
-      ))}
-    </span>
   )
 }
