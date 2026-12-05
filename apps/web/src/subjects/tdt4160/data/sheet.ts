@@ -1,6 +1,7 @@
 // Oppslag til formelarket: RISC-V-formatene og tabellene man slår opp i hele tiden.
-// Formlene per tema står i temaene (data/topics). På eksamen får man RISC-V Reference Card, ikke dette arket.
-export type SheetPart = { id: string; title: string; body: string }
+// Formlene per tema står i temaene (data/topics). På eksamen får man RISC-V Reference Card og ordlisten, ikke dette arket.
+// `onCard` skiller det som også står på Reference Card (formater, opcode/funct, registre) fra det man må kunne selv.
+export type SheetPart = { id: string; title: string; onCard: boolean; body: string }
 
 /** Som String.raw, men \` blir `, så kode kan stå i teksten. */
 const md = (s: TemplateStringsArray, ...v: unknown[]) => String.raw(s, ...v).replace(/\\`/g, '`')
@@ -9,6 +10,7 @@ export const sheet: SheetPart[] = [
   {
     id: 'formater',
     title: 'Instruksjonsformatene (RV32I)',
+    onCard: true,
     body: md`
 Bit 31 til venstre, bit 0 til høyre. \`rd\`, \`rs1\` og \`rs2\` er 5 bit, \`funct3\` 3 bit, \`opcode\` 7 bit.
 
@@ -31,6 +33,7 @@ UJ : imm[20|10:1|11|19:12]              | rd        | opcode
   {
     id: 'opcode',
     title: 'Opcode, funct3 og funct7',
+    onCard: true,
     body: md`
 | Type | Instruksjoner | opcode |
 |---|---|---|
@@ -60,6 +63,7 @@ UJ : imm[20|10:1|11|19:12]              | rd        | opcode
   {
     id: 'registre',
     title: 'Registrene',
+    onCard: true,
     body: md`
 | Register | Navn | Bruk |
 |---|---|---|
@@ -76,6 +80,7 @@ UJ : imm[20|10:1|11|19:12]              | rd        | opcode
   {
     id: 'kontroll',
     title: 'Kontrollsignaler, enkeltsykel (P&H)',
+    onCard: false,
     body: md`
 Som i læreboka (fig. 4.22). Eksamen bruker ofte sin egen figur med andre navn og flere muxer: les signalene derfra, og bruk X (don't care) når verdien ikke betyr noe.
 
@@ -92,6 +97,7 @@ ALU-kontroll: \`0000\` AND, \`0001\` OR, \`0010\` add, \`0110\` subtract. ALUOp 
   {
     id: 'tall',
     title: 'Tall og prefikser',
+    onCard: false,
     body: md`
 - Toerkomplement med $n$ bit: $-2^{n-1} \dots 2^{n-1}-1$. Negér: inverter alle bit og legg til 1.
 - Fortegnsutvidelse: kopier øverste bit utover. Null-utvidelse: fyll med 0.
