@@ -303,6 +303,21 @@ function TaskTypeItem({ t, done, hydrated, levels }: { t: TaskType; done: boolea
             Kan denne
           </label>
         </div>
+        <nav className="row tt-go" aria-label="Gå videre">
+          {recent.length > 0 && (
+            <Link to="/tdt4160/ov" search={{ modus: 'oppgaver', type: t.id }} className="btn btn-primary">
+              Øv på oppgavene ({refs.length})
+            </Link>
+          )}
+          {t.drill && (
+            <Link to="/tdt4160/ov" search={{ modus: 'drill', type: t.drill }} className="btn">
+              Drill
+            </Link>
+          )}
+          <Link to="/tdt4160/tema/$id" params={{ id: t.topic }} className="btn">
+            Pensum: T{t.topic} {topicNames[t.topic]}
+          </Link>
+        </nav>
         <div>
           <h3>Metode</h3>
           <ol className="steps">
@@ -338,21 +353,6 @@ function TaskTypeItem({ t, done, hydrated, levels }: { t: TaskType; done: boolea
             </div>
           </div>
         )}
-        <div className="row">
-          {recent.length > 0 && (
-            <Link to="/tdt4160/ov" search={{ modus: 'oppgaver', type: t.id }} className="btn btn-sm">
-              Øv ({refs.length})
-            </Link>
-          )}
-          {t.drill && (
-            <Link to="/tdt4160/ov" search={{ modus: 'drill', type: t.drill }} className="btn btn-sm">
-              Drill
-            </Link>
-          )}
-          <Link to="/tdt4160/tema/$id" params={{ id: t.topic }} className="btn btn-sm">
-            T{t.topic} {topicNames[t.topic]}
-          </Link>
-        </div>
       </div>
     </details>
   )
