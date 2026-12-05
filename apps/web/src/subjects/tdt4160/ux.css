@@ -36,3 +36,26 @@
     white-space: nowrap;
   }
 }
+
+/* Eksamen på tid: en LCD-klokke i verktøylinja med en tynn tidslinje under. Gult blir oransje
+   når det er 30 minutter igjen og rødt ved 10. */
+.exam-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-left: auto; }
+.exam-clock-time {
+  position: relative; display: inline-block; min-width: 7.2ch; padding: 3px 10px 5px;
+  background: var(--lcd); color: var(--lcd-fg); border: 1px solid var(--frame); border-radius: var(--r-sm, 4px);
+  font-family: var(--mono); font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  text-align: center;
+}
+.exam-clock-bar { position: relative; width: 72px; height: 6px; background: var(--well); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.exam-clock-bar i { position: absolute; inset: 0 auto 0 0; background: var(--lcd-fg); transition: width 1s linear; }
+.exam-clock-plan { font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+.exam-clock.warn .exam-clock-time { color: var(--orange); }
+.exam-clock.warn .exam-clock-bar i { background: var(--orange); }
+.exam-clock.red .exam-clock-time { color: #fff; background: var(--red); }
+.exam-clock.red .exam-clock-bar i { background: var(--red); }
+.exam-clock.paused .exam-clock-time { opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) {
+  .exam-clock.red:not(.paused) .exam-clock-time { animation: exam-clock-blink 1s steps(2, jump-none) infinite; }
+}
+@keyframes exam-clock-blink { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 35%, transparent); } }
+@media (max-width: 43.99rem) { .exam-clock { margin-left: 0; width: 100%; } .exam-clock-bar { flex: 1; } }

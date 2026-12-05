@@ -2,6 +2,7 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
+import { ExamClock, duration, useExamTimer } from '#/subjects/tdt4160/components/ExamTimer'
 import { ProblemCard, SectionContext } from '#/subjects/tdt4160/components/Problem'
 import { Progress, Win } from '#/subjects/tdt4160/components/ui'
 import { examPoints, exams, getExam, problemAnchor } from '#/subjects/tdt4160/data/exams'
@@ -51,6 +52,12 @@ function ExamPage({ exam }: { exam: Exam }) {
   const i = exams.indexOf(exam)
   const newer = exams[i - 1]
   const older = exams[i + 1]
+  const timer = useExamTimer(exam)
+  const locked = timer.running
+  const handIn = () => {
+    timer.finish(true)
+    setAnswers({ open: true, overrides: {} })
+  }
 
   useEffect(() => {
     const bar = toolbar.current
@@ -77,6 +84,11 @@ function ExamPage({ exam }: { exam: Exam }) {
         status={[relevanceInfo[exam.relevance].short, `${all.length} oppgaver`, ...(points ? [`${points} poeng`] : [])]}
       >
         <p className="lede">{exam.about}</p>
+        {timer.result && !timer.running && (
+          <p className="muted">
+            Siste forsøk på tid: {duration(timer.result.seconds)}, {timer.result.completed ? 'levert' : 'tiden gikk ut'}.
+          </p>
+        )}
         <Progress done={known} total={all.length} label="Oppgaver du kan" />
         <div className="row">
           <a className="btn btn-sm" href={exam.links.questions} target="_blank" rel="noreferrer">
@@ -121,9 +133,12 @@ function ExamPage({ exam }: { exam: Exam }) {
             {Object.entries(filters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <button type="button" className="btn btn-sm" onClick={() => setAnswers({ open: !allOpen, overrides: {} })} disabled={visibleSections.length === 0}>
-          {allOpen ? 'Skjul alle fasiter' : 'Vis alle fasiter'}
-        </button>
+        {!locked && (
+          <button type="button" className="btn btn-sm" onClick={() => setAnswers({ open: !allOpen, overrides: {} })} disabled={visibleSections.length === 0}>
+            {allOpen ? 'Skjul alle fasiter' : 'Vis alle fasiter'}
+          </button>
+        )}
+        <ExamClock t={timer} onHandIn={handIn} />
       </div>
 
       {visibleSections.length === 0 && <p className="sunken" role="status">Ingen oppgaver.</p>}
@@ -141,6 +156,7 @@ function ExamPage({ exam }: { exam: Exam }) {
               key={p.id}
               p={{ key: `${exam.id}:${p.id}`, exam, section: s, problem: p }}
               hidden={!visible(p.id)}
+              locked={locked}
               answer={{
                 open: answerOpen(p.id),
                 setOpen: (open) => setAnswers((prev) => ({ ...prev, overrides: { ...prev.overrides, [p.id]: open } })),

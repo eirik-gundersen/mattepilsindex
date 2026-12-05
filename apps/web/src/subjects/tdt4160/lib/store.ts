@@ -8,7 +8,9 @@
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
 //  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
-//  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'card', 'choice', 'tasktype' og 'drill'
+//  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'card', 'choice', 'tasktype', 'drill' og 'exam'
+//  eksamen-tid             { [eksamen]: ExamTimerState }  eksamen på tid som pågår (components/ExamTimer.tsx)
+//  eksamen-resultat        { [eksamen]: ExamResult }      siste levering på tid per eksamen
 //  chat-id                 string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
 //  sync:*                 online lagring sin egen tilstand, synkes ikke

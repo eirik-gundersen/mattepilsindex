@@ -19,6 +19,7 @@ export function ProblemCard({
   answer,
   onNext,
   onRated,
+  locked,
 }: {
   p: ProblemRef
   withSource?: boolean
@@ -26,13 +27,17 @@ export function ProblemCard({
   answer?: { open: boolean; setOpen: (open: boolean) => void }
   onNext?: () => void
   onRated?: () => void
+  /** Eksamen på tid pågår: fasiten og sjekk av flervalg er låst. */
+  locked?: boolean
 }) {
   const hydrated = useHydrated()
   const row = store.useRow<ProblemState>('problems', p.key)
   const [localOpen, setLocalOpen] = useState(false)
-  const open = answer?.open ?? localOpen
+  const open = !locked && (answer?.open ?? localOpen)
   const setOpen = answer?.setOpen ?? setLocalOpen
-  const toggleAnswer = () => setOpen(!open)
+  const toggleAnswer = () => {
+    if (!locked) setOpen(!open)
+  }
   const rate = (level: Level | undefined) => {
     if (level !== row?.level) setProblemLevel(p.key, level)
     if (level !== undefined) onRated?.()
@@ -55,12 +60,16 @@ export function ProblemCard({
       </div>
 
       <Md>{problem.q}</Md>
-      {problem.kind === 'flervalg' && problem.choices && <Choices refKey={p.key} problem={problem} onCheck={() => setOpen(true)} />}
+      {problem.kind === 'flervalg' && problem.choices && <Choices refKey={p.key} problem={problem} locked={locked} onCheck={() => setOpen(true)} />}
 
       <div className="row">
-        <button type="button" className="btn" aria-expanded={open} onClick={toggleAnswer}>
-          {open ? 'Skjul fasit' : 'Vis fasit'}
-        </button>
+        {locked ? (
+          <span className="muted">Fasit når du har levert</span>
+        ) : (
+          <button type="button" className="btn" aria-expanded={open} onClick={toggleAnswer}>
+            {open ? 'Skjul fasit' : 'Vis fasit'}
+          </button>
+        )}
         <span style={{ flex: 1 }} />
         <LevelPicker
           label={`Hvor godt kan du oppgave ${problem.id}?`}
@@ -86,7 +95,7 @@ export function ProblemCard({
   )
 }
 
-function Choices({ refKey, problem, onCheck }: { refKey: string; problem: Problem; onCheck: () => void }) {
+function Choices({ refKey, problem, locked, onCheck }: { refKey: string; problem: Problem; locked?: boolean; onCheck: () => void }) {
   const choices = problem.choices ?? []
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [checked, setChecked] = useState(false)
@@ -131,9 +140,11 @@ function Choices({ refKey, problem, onCheck }: { refKey: string; problem: Proble
         })}
       </ul>
       <div className="row" style={{ marginTop: 6 }}>
-        <button type="button" className="btn btn-sm" onClick={check} disabled={!picked.size}>
-          Sjekk
-        </button>
+        {!locked && (
+          <button type="button" className="btn btn-sm" onClick={check} disabled={!picked.size}>
+            Sjekk
+          </button>
+        )}
         {multi && <span className="muted" style={{ fontSize: '0.8125rem' }}>Ett eller flere riktige</span>}
       </div>
     </fieldset>
