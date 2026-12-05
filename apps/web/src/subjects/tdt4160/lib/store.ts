@@ -14,6 +14,7 @@
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
 //  sync:*                 online lagring sin egen tilstand, synkes ikke
 //  ui:eksamen-filter       'alle' | 'nei' | 'usikker' | 'ny' for eksamenssiden
+//  ui:riscv-source         string         lokalt utkast i RISC-V-editoren
 import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
 import { createSync } from '#/shared/sync/client'
