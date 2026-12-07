@@ -24,6 +24,27 @@ const news = [
   '«Forklar» gir egne poeng',
 ]
 
+/** Kunngjøringene som ett punkt som toner over til neste hvert 5. sekund. Alle står i lista (og leses av
+ *  skjermlesere), men bare ett vises. Står stille mens man peker på det. */
+function News() {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (paused || news.length < 2) return
+    const t = setInterval(() => setI((n) => (n + 1) % news.length), 5000)
+    return () => clearInterval(t)
+  }, [paused])
+  return (
+    <ul className="news" aria-label="Nytt" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {news.map((n, k) => (
+        <li key={n} className={k === i ? 'on' : undefined}>
+          {n}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function openTaskType(anchor: string) {
   const details = document.getElementById(anchor)
   if (!(details instanceof HTMLDetailsElement)) return
@@ -53,11 +74,7 @@ function Prioritert() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-text">
           <h1 id="hero-title">TDT4160 Datamaskiner.</h1>
-          <ul className="news" aria-label="Nytt">
-            {news.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
+          <News />
         </div>
         <div className="hero-art">
           <div className="hero-card">
