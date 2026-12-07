@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { DAILY_NEURONS, estimateNeurons, neuronsFromUsage, utcDay } from '#/ai/model'
-import { BOT_NAME, MAX_OUTPUT_TOKENS, MAX_REPLY, buildMessages, cleanReply, completeMention, fixMentions, mentionAt, mentionsBot, suggestsBot, replyText, splitMention, transcript } from './pilsbot'
+import { BOT_NAME, MAX_OUTPUT_TOKENS, MAX_REPLY, buildMessages, pickMood, systemPrompt, cleanReply, completeMention, fixMentions, mentionAt, mentionsBot, suggestsBot, replyText, splitMention, transcript } from './pilsbot'
 
 test('bare @pilsbot vekker boten', () => {
   expect(mentionsBot('hei @Pilsbot, hva er en egenverdi?')).toBe(true)
@@ -62,4 +62,16 @@ test('skrivehjelp: forslag mens man skriver, og skrivefeil rettes', () => {
   expect(completeMention('@pils hva er Q', { start: 0, end: 5 })).toEqual({ text: '@pilsbot hva er Q', caret: 9 })
   expect(fixMentions('@pilsbott hva er Q? @pillsbot @Pilbot')).toBe('@pilsbot hva er Q? @pilsbot @pilsbot')
   expect(fixMentions('@per @pilsebot @pils og e-post@pilsbott.no')).toBe('@per @pilsebot @pils og e-post@pilsbott.no')
+})
+
+test('Pilsbot er snill 80 % av gangene og frekk 20 %', () => {
+  expect(pickMood(0)).toBe('frekk')
+  expect(pickMood(0.19)).toBe('frekk')
+  expect(pickMood(0.2)).toBe('snill')
+  expect(pickMood(0.99)).toBe('snill')
+  const rolls = Array.from({ length: 1000 }, (_, i) => pickMood(i / 1000))
+  expect(rolls.filter((m) => m === 'frekk')).toHaveLength(200)
+  expect(buildMessages([], 'snill')[0].content).toContain('snill og hjelpsom')
+  expect(buildMessages([], 'frekk')[0].content).toContain('frekk')
+  for (const mood of ['snill', 'frekk'] as const) expect(systemPrompt(mood)).toContain('Aldri banning')
 })
