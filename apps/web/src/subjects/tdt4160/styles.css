@@ -884,3 +884,35 @@ a.reg-label:hover { text-decoration: underline; }
   .lab-wait { height: 37rem; }
 }
 @media (prefers-reduced-motion: reduce) { .lab-bench { transition: none; } }
+
+/* ── Tilfeldig flashcard i kortet øverst ────────────────── */
+/* Et linjert registerkort, litt skjevt, som rettes opp når man snur det. Teksten scroller inne i kortet. */
+.hero-card:has(.qf) { width: min(30rem, 100%); }
+.qf { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.qf-head { display: flex; flex-direction: column; gap: 2px; }
+.qf-meta { font-size: 0.75rem; color: var(--muted); }
+.qf-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  min-height: 8.5rem; max-height: min(15rem, 40vh); overflow: auto; overscroll-behavior: contain;
+  padding: 12px 14px 12px 22px; cursor: pointer; color: var(--strong); font-size: 0.9375rem; line-height: 24px;
+  background:
+    linear-gradient(90deg, transparent 13px, color-mix(in srgb, var(--red) 45%, transparent) 13px 14px, transparent 14px) local,
+    repeating-linear-gradient(transparent 0 23px, color-mix(in srgb, var(--accent) 16%, transparent) 23px 24px) 0 11px local,
+    var(--paper);
+  border: 1.5px solid var(--pencil); border-radius: var(--r-sm); box-shadow: 3px 3px 0 var(--pencil-soft);
+  transform: rotate(-0.6deg); transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.qf-card:hover { transform: rotate(0deg) translateY(-1px); box-shadow: 4px 4px 0 var(--pencil-soft); }
+.qf-card.flipped { transform: none; }
+.qf-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.qf-card p { margin: 0; }
+.qf-front { font-weight: 500; }
+.qf-back { border-top: 1.5px dashed var(--pencil-soft); padding-top: 8px; animation: qf-in 260ms ease both; }
+.qf-label { display: block; font-family: var(--hand); font-size: 1.125rem; line-height: 1.2; color: var(--accent); }
+.qf-hint { margin-top: auto; align-self: flex-end; font-family: var(--hand); font-size: 1.125rem; color: var(--muted); }
+.qf-actions { gap: 6px; }
+.qf-actions .lvl-pick { gap: 4px; }
+a.qf-all, a.qf-all:visited { font-size: 0.8125rem; color: var(--muted); text-decoration: underline dashed var(--pencil-soft); text-underline-offset: 4px; }
+a.qf-all:hover { color: var(--strong); }
+@keyframes qf-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .qf-card, .qf-card:hover { transform: none; transition: none; } .qf-back { animation: none; } }

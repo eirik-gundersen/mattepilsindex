@@ -5,14 +5,14 @@ import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 
 import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
+import { QuickFlashcard } from '#/subjects/tdt4160/components/Flashcards'
 import { Icon } from '#/subjects/tdt4160/components/Icon'
 import { Dot, Win } from '#/subjects/tdt4160/components/ui'
-import { exams, problemAnchor, problems } from '#/subjects/tdt4160/data/exams'
+import { exams, problemAnchor } from '#/subjects/tdt4160/data/exams'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import { topicNames, topicIds } from '#/subjects/tdt4160/data/topics'
 import { tierInfo, type Exam, type TaskType, type Tier } from '#/subjects/tdt4160/data/types'
 import { usePageAnchor } from '#/subjects/tdt4160/lib/anchor'
-import { drills } from '#/subjects/tdt4160/lib/drill'
 import { knownOf, occurrences } from '#/subjects/tdt4160/lib/exams'
 import riscvCss from '#/subjects/tdt4160/riscv.css?url'
 import { setTaskTypeDone, store, useLevels, type Level, type TaskTypeState } from '#/subjects/tdt4160/lib/store'
@@ -90,9 +90,6 @@ function Prioritert() {
   const levels = useLevels('problems')
   const [hideDone, setHideDone] = store.useStored<boolean>('ui:skjul-gjort', false)
   const done = new Set(hydrated ? rows.filter((r) => r.done).map((r) => r.id) : [])
-  const next = taskTypes.find((t) => !done.has(t.id))
-  const drill = next?.drill ?? 'koding'
-  const reviewCount = hydrated ? problems.filter((p) => levels[p.key] === 0 || levels[p.key] === 1).length : 0
   const tiers = [1, 2, 3, 4] as Tier[]
   const recent = exams.filter((e) => e.relevance === 1)
 
@@ -109,31 +106,7 @@ function Prioritert() {
         </div>
         <div className="hero-art">
           <div className="hero-card">
-            <p className="hero-card-title">Fortsett</p>
-            <div className="row hero-actions">
-              {next ? (
-                <a
-                  href={`#t-${next.id}`}
-                  className="btn btn-primary"
-                  onClick={(event) => {
-                    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-                    openTaskType(`t-${next.id}`)
-                  }}
-                >
-                  Neste: {next.title}
-                </a>
-              ) : (
-                <span>Alt krysset av.</span>
-              )}
-              {reviewCount > 0 && (
-                <Link to="/tdt4160/ov" search={{ modus: 'oppgaver', vurdering: 'repeter' }} className="btn">
-                  Repeter ({reviewCount})
-                </Link>
-              )}
-              <Link to="/tdt4160/ov" search={{ modus: 'drill', type: drill }} className="btn">
-                Drill: {drills[drill].title}
-              </Link>
-            </div>
+            <QuickFlashcard />
           </div>
         </div>
       </section>

@@ -148,3 +148,103 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
     </>
   )
 }
+
+/**
+ * Ett tilfeldig kort fra alle bunkene, til kortet øverst på forsiden. Samme vekting og egenvurdering som i Øv,
+ * så kort man ikke kan kommer oftere. Teksten scroller inne i kortet, så det ikke vokser ut av bildet.
+ */
+export function QuickFlashcard() {
+  const hydrated = useHydrated()
+  const qLevels = useLevels('questions')
+  const cLevels = useLevels('cards')
+  const [current, setCurrent] = useState<Flashcard>()
+  const [revealed, setRevealed] = useState(false)
+  const levelOf = (c: Flashcard): Level | undefined =>
+    c.question ? qLevels[questionKey(c.question.topic, c.question.id)] : cLevels[c.id]
+
+  useEffect(() => {
+    if (hydrated) setCurrent(pickWeighted(flashcards, levelOf))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated])
+
+  const next = () => {
+    setRevealed(false)
+    setCurrent((prev) => pickWeighted(flashcards, levelOf, prev))
+  }
+  const rate = (level: Level) => {
+    if (!current) return
+    if (current.question) setQuestionLevel(questionKey(current.question.topic, current.question.id), level)
+    else setCardLevel(current.id, level)
+    next()
+  }
+  const deck = decks.find((d) => d.id === current?.deck)
+  const flip = () => current && setRevealed((v) => !v)
+
+  return (
+    <div className="qf">
+      <div className="qf-head">
+        <p className="hero-card-title">Tilfeldig flashcard</p>
+        {current && (
+          <span className="qf-meta">
+            {deck?.name} · T{current.topic} {topicNames[current.topic]}
+          </span>
+        )}
+      </div>
+      <div
+        className={`qf-card ${revealed ? 'flipped' : ''}`}
+        role="button"
+        tabIndex={0}
+        aria-expanded={revealed}
+        aria-label={revealed ? 'Skjul svaret' : 'Vis svaret'}
+        onClick={flip}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            flip()
+          }
+        }}
+      >
+        {!current ? (
+          <p className="muted">Trekker et kort …</p>
+        ) : (
+          <>
+            <div className="qf-front">
+              <Md>{current.front}</Md>
+            </div>
+            {revealed ? (
+              <div className="qf-back" aria-live="polite">
+                <span className="qf-label">Svar</span>
+                <Md>{current.back}</Md>
+              </div>
+            ) : (
+              <span className="qf-hint">trykk for svar</span>
+            )}
+          </>
+        )}
+      </div>
+      <div className="row qf-actions">
+        {revealed && current ? (
+          <div className="lvl-pick" role="group" aria-label="Vurder kortet">
+            {([0, 1, 2] as Level[]).map((l) => (
+              <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)}>
+                <Dot level={l} />
+                {levelNames[l]}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setRevealed(true)} disabled={!current}>
+            Vis svar
+          </button>
+        )}
+        <button type="button" className="btn btn-sm" onClick={next} disabled={!current}>
+          Nytt kort
+        </button>
+        <span style={{ flex: 1 }} />
+        <Link to="/tdt4160/ov" search={{ modus: 'flashkort' }} className="qf-all">
+          Alle kort →
+        </Link>
+      </div>
+    </div>
+  )
+}
