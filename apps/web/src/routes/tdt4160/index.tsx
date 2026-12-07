@@ -1,7 +1,7 @@
 // Forsiden: oppgavetypene rangert etter hvor ofte og hvor tungt de kommer på eksamen (som TTK4115),
 // med hvordan eksamen er bygget opp. Markdown-versjonen står i src/subjects/tdt4160/context.ts ('/').
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
@@ -14,9 +14,40 @@ import { tierInfo, type Exam, type TaskType, type Tier } from '#/subjects/tdt416
 import { usePageAnchor } from '#/subjects/tdt4160/lib/anchor'
 import { drills } from '#/subjects/tdt4160/lib/drill'
 import { knownOf, occurrences } from '#/subjects/tdt4160/lib/exams'
+import riscvCss from '#/subjects/tdt4160/riscv.css?url'
 import { setTaskTypeDone, store, useLevels, type Level, type TaskTypeState } from '#/subjects/tdt4160/lib/store'
 
-export const Route = createFileRoute('/tdt4160/')({ component: Prioritert })
+export const Route = createFileRoute('/tdt4160/')({
+  head: () => ({ links: [{ rel: 'stylesheet', href: riscvCss }] }),
+  component: Prioritert,
+})
+
+// Editoren (CodeMirror) og simulatoren hentes først når man nærmer seg verkstedet.
+const RiscVLab = lazy(() => import('#/subjects/tdt4160/components/RiscV').then((m) => ({ default: m.RiscVLab })))
+
+/** Verkstedet nederst på forsiden: skriv og kjør RISC-V uten å gå til en egen side. */
+function Lab() {
+  const ref = useRef<HTMLElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || near) return
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: '600px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near])
+  const waiting = <div className="lab-bench lab-wait" aria-hidden="true" />
+  return (
+    <section ref={ref} className="lab" aria-labelledby="lab-title">
+      <header className="lab-head">
+        <p className="lab-kicker">Verksted</p>
+        <h2 id="lab-title">Kjør RISC-V rett her</h2>
+        <p className="lab-sub">RV32IM med ecall for utskrift. Koden lagres og er den samme som på RISC-V-siden.</p>
+      </header>
+      {near ? <Suspense fallback={waiting}><RiscVLab /></Suspense> : waiting}
+    </section>
+  )
+}
 
 const news = [
   'Spørretime 14. des. 13:15 i F1',
@@ -168,6 +199,8 @@ function Prioritert() {
           </div>
         </div>
       </div>
+
+      <Lab />
     </>
   )
 }
