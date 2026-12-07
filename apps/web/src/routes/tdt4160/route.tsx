@@ -3,6 +3,7 @@
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { LiveChat } from '#/chat/LiveChat'
+import { RenameButton } from '#/chat/RenameButton'
 import { notebookSnapshots } from '#/shared/notebook/client'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { RestoreButton } from '#/shared/sync/RestoreButton'
@@ -119,6 +120,9 @@ function Layout() {
                 </li>
                 <li>
                   <RestoreButton sync={sync} />
+                </li>
+                <li>
+                  <RenameButton />
                 </li>
                 <li>
                   <FeedbackButton from="TDT4160" />

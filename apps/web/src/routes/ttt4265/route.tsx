@@ -1,6 +1,7 @@
 // Layout for TTT4265: tittel, CSS og ramme rundt alle sidene i faget.
 import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { LiveChat } from '#/chat/LiveChat'
+import { RenameButton } from '#/chat/RenameButton'
 import { notebookSnapshots } from '#/shared/notebook/client'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { RestoreButton } from '#/shared/sync/RestoreButton'
@@ -88,6 +89,7 @@ function Layout() {
           <SwitchSubject />
           <a href="/llms.txt">llms.txt</a>
           <FeedbackButton from="TTT4265" />
+          <RenameButton />
           <RestoreButton sync={sync} />
           <SyncButton sync={sync} />
         </div>

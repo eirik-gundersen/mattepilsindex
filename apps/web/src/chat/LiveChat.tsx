@@ -13,6 +13,7 @@ import { BOT_NAME, completeMention, fixMentions, mentionAt } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type Person, type ServerEvent } from './rules'
 import { MAX_NAME, checkUsername, fixTags, splitTags, suggestTags, tagsUser, userMap, type NameError } from './usernames'
 import { pulseScreen } from './pulse'
+import { onRenameRequest } from './RenameButton'
 import { readSharedSeed, writeSharedSeed } from './identity'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
 import { Participants } from './Participants'
@@ -120,7 +121,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const [username, setUsername] = useState<string | null>(null)
   const [nextChange, setNextChange] = useState<number | null>(null)
   const [users, setUsers] = useState<string[]>([])
-  /** Skjemaet for å bytte brukernavn i chatten. Uten brukernavn er det en dialog man ikke kan lukke (NameDialog). */
+  /** Dialogen for å bytte brukernavn, åpnet fra «Bytt brukernavn» i bunnteksten (RenameButton). */
   const [naming, setNaming] = useState(false)
   const [nameError, setNameError] = useState('')
   const ws = useRef<WebSocket | null>(null)
@@ -354,12 +355,14 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
     button?.focus()
   }, [open])
 
-  useEffect(() => {
-    if (!open) {
-      setNaming(false)
-      setNameError('')
-    }
-  }, [open])
+  useEffect(
+    () =>
+      onRenameRequest(() => {
+        setNameError('')
+        setNaming(true)
+      }),
+    [],
+  )
 
   useEffect(() => {
     if (!notice) return
@@ -391,7 +394,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
 
   // Alle må ha brukernavn: uten ett dekker en dialog hele siden, enten chatten er åpen eller ikke.
   const mustName = status === 'tilkoblet' && named !== null && !username
-  const renaming = status === 'tilkoblet' && naming && !!username
+  const renaming = naming && !!username
   const saveName = (name: string) => {
     const checked = checkUsername(name)
     if (!checked.ok) return setNameError(nameErrors[checked.reason])
@@ -402,7 +405,20 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   }
 
   const unreadLabel = unread === 1 ? ', 1 ny melding' : unread > 1 ? `, ${unread} nye meldinger` : ''
-  const nameDialog = mustName && <NameDialog error={nameError} onSave={saveName} />
+  const nameDialog = mustName ? (
+    <NameDialog error={nameError} onSave={saveName} />
+  ) : renaming ? (
+    <NameDialog
+      current={username}
+      nextChange={nextChange}
+      error={nameError}
+      onSave={saveName}
+      onCancel={() => {
+        setNaming(false)
+        setNameError('')
+      }}
+    />
+  ) : null
   if (!open)
     return (
       <>
@@ -491,18 +507,6 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
         ))}
       </ol>
       {nameDialog}
-      {renaming ? (
-        <NameForm
-          current={username}
-          nextChange={nextChange}
-          error={nameError}
-          onSave={saveName}
-          onCancel={() => {
-            setNaming(false)
-            setNameError('')
-          }}
-        />
-      ) : (
       <form
         className="lc-form"
         onSubmit={(e) => {
@@ -512,11 +516,6 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
       >
         <p className="lc-who" id="lc-who">
           Du er <b style={{ '--lc-hue': nameHue(me) } as CSSProperties}>{username ? `@${me}` : me}</b>
-          {status === 'tilkoblet' && username && (
-            <button type="button" className="lc-rename" onClick={() => setNaming(true)}>
-              bytt navn
-            </button>
-          )}
           <span className="lc-hint"> · spør @pilsbot</span>
         </p>
         <div className="lc-row">
@@ -541,7 +540,6 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           {notice}
         </p>
       </form>
-      )}
       {viewing && <SnapshotDialog viewing={viewing} tools={snapshots} onClose={() => setViewing(null)} />}
     </aside>
   )
@@ -716,24 +714,33 @@ function MentionInput({ value, onChange, users, known, online, me, ...rest }: Me
 
 /** Velg eller bytt brukernavn. Vises i stedet for skrivefeltet. */
 /**
- * Alle må ha et brukernavn. Uten ett dekker denne dialogen hele siden, og den kan ikke lukkes før navnet er lagret.
- * Escape gjør ingenting, og lukker nettleseren den likevel, åpnes den igjen.
+ * Dialogen for brukernavn. Uten `onCancel` må man velge et: den dekker hele siden, Escape gjør ingenting, og lukker
+ * nettleseren den likevel, åpnes den igjen. Med `onCancel` (bytte navn) kan den lukkes som vanlig.
  */
-function NameDialog({ error, onSave }: { error: string; onSave: (name: string) => void }) {
+function NameDialog({ current = null, nextChange = null, error, onSave, onCancel }: { current?: string | null; nextChange?: number | null; error: string; onSave: (name: string) => void; onCancel?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const cancel = useRef(onCancel)
+  cancel.current = onCancel
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    const show = () => {
-      if (!d.open && d.isConnected) d.showModal()
+    const closed = () => {
+      if (cancel.current) cancel.current()
+      else if (!d.open && d.isConnected) d.showModal()
     }
-    show()
-    d.addEventListener('close', show)
-    return () => d.removeEventListener('close', show)
+    if (!d.open) d.showModal()
+    d.addEventListener('close', closed)
+    return () => d.removeEventListener('close', closed)
   }, [])
   return (
-    <dialog ref={ref} className="lc-dialog lc-name-dialog" aria-labelledby="lc-name-title" onCancel={(e) => e.preventDefault()}>
-      <NameForm current={null} nextChange={null} error={error} onSave={onSave} />
+    <dialog
+      ref={ref}
+      className="lc-dialog lc-name-dialog"
+      aria-labelledby="lc-name-title"
+      onCancel={(e) => !onCancel && e.preventDefault()}
+      onClick={(e) => onCancel && e.target === ref.current && ref.current?.close()}
+    >
+      <NameForm current={current} nextChange={nextChange} error={error} onSave={onSave} onCancel={onCancel && (() => ref.current?.close())} />
     </dialog>
   )
 }

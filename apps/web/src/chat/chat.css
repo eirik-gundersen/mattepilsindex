@@ -108,7 +108,7 @@
 .lc-at-field .lc-input { flex: 1; padding-left: 1.375rem; }
 .lc-later { align-self: flex-start; margin-left: 0; font-size: 0.75rem; }
 /* Dialogen alle uten brukernavn får, uansett hvor på siden de er. */
-.lc-name-dialog { width: min(26rem, calc(100vw - 2rem)); font-size: 0.875rem; }
+.lc-dialog.lc-name-dialog { width: min(26rem, calc(100vw - 2rem)); font-size: 0.875rem; }
 .lc-name-dialog .lc-form { padding: 1.25rem; border-top: 0; gap: 0.625rem; }
 .lc-name-dialog .lc-name-title { font-size: 1.125rem; }
 .lc-name-dialog .lc-who { font-size: 0.8125rem; line-height: 1.45; }
