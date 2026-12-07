@@ -1,7 +1,6 @@
 // Layout for TDT4160: skrivebordet med vinduene, oppgavelinja (øverst på PC og nederst på mobil)
 // sidefoten med overskrift, lenker, tilbakemelding og online lagring, og det graverte landskapet under.
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
 import { LiveChat } from '#/chat/LiveChat'
 import { RenameButton } from '#/chat/RenameButton'
 import { notebookSnapshots } from '#/shared/notebook/client'
@@ -74,7 +73,6 @@ function Layout() {
         </nav>
         <div className="tray">
           <AskChatbot className="btn btn-sm" />
-          <Clock />
         </div>
       </div>
       <div id="innhold" className="desk">
@@ -143,16 +141,6 @@ function Layout() {
       <LiveChat store={store} snapshots={snapshots} />
     </>
   )
-}
-
-function Clock() {
-  const [now, setNow] = useState<Date | null>(null)
-  useEffect(() => {
-    setNow(new Date())
-    const t = setInterval(() => setNow(new Date()), 15_000)
-    return () => clearInterval(t)
-  }, [])
-  return <span className="tray-clock">{now ? now.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }) : '--:--'}</span>
 }
 
 function NotFound() {

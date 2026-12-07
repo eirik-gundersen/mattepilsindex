@@ -293,8 +293,6 @@ a.btn, a.btn:visited { color: var(--ink); }
 .tray { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-left: 8px; font-size: 0.8125rem; white-space: nowrap; }
 .tray .btn { min-height: 30px; background: var(--accent); border-color: var(--accent); color: var(--on-primary); font-weight: 500; }
 .tray .btn:hover { background: var(--accent-hi); }
-.tray-clock { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-@media (max-width: 62rem) { .tray-clock { display: none; } }
 
 /* ── Toppen av forsiden: tekst til venstre, et innrammet kunstverk til høyre med et tilfeldig flashcard over ── */
 .hero {
