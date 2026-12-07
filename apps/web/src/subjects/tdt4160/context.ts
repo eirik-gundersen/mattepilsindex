@@ -4,6 +4,7 @@ import { defineContext, type ContextTools } from '#/shared/context/context'
 import { examPoints, exams, getExam } from './data/exams'
 import { deckCount, decks } from './data/flashcards'
 import { riscvExample } from './data/riscv-example'
+import { refcardMarkdown } from './data/refcard'
 import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
 import { getTopic, topics } from './data/topics'
@@ -196,18 +197,18 @@ export const context = defineContext({
     {
       path: '/formelark',
       title: 'Formelark',
-      summary: 'Delt i det man får på eksamen (RISC-V Reference Card) og det man må kunne selv: kontrollsignaler, tall og formlene fra alle temaene.',
+      summary: 'RISC-V Reference Card slik det ligger ved eksamen, og det man må kunne selv: opcodes, kontrollsignaler, tall og formlene fra alle temaene.',
       render: () =>
         join(
           'På eksamen får man RISC-V Reference Card og en engelsk-norsk ordliste. Egne formelark er ikke tillatt. Siden er derfor delt i to.',
           section(
             'Får du på eksamen (RISC-V Reference Card)',
-            join('Det samme står på kortet. Lær deg å finne fram i det.', ...sheet.filter((s) => s.onCard).map((s) => `### ${s.title}\n\n${s.body.trim()}`)),
+            join('Kortet ligger ved oppgavesettet. Her er det skrevet av, med kortets engelske tekst.', refcardMarkdown()),
           ),
           section(
             'Ikke lov på eksamen: må kunne selv',
             join(
-              ...sheet.filter((s) => !s.onCard).map((s) => `### ${s.title}\n\n${s.body.trim()}`),
+              ...sheet.map((s) => `### ${s.title}\n\n${s.body.trim()}`),
               ...topics.filter((t) => t.formulas.length).map((t) => `### T${t.id} ${t.title}\n\n${t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')}`),
             ),
           ),

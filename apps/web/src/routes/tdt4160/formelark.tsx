@@ -1,9 +1,23 @@
-// Formelark, delt i to ark: det man får på eksamen (RISC-V Reference Card, satt opp som et trykt kort)
+// Formelark, delt i to ark: RISC-V Reference Card slik det ligger ved eksamen (data/refcard.ts)
 // og det man må kunne selv (på linjert papir, som egne notater). Markdown-versjonen står i src/subjects/tdt4160/context.ts ('/formelark').
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
-import { sheet, type SheetPart } from '#/subjects/tdt4160/data/sheet'
+import {
+  formats,
+  pseudo,
+  pseudoNote,
+  refcardSubtitle,
+  registers,
+  registersNote,
+  rv32i,
+  rv32iOmitted,
+  rv32iShiftNote,
+  rv32m,
+  wordNote,
+  type Instr,
+} from '#/subjects/tdt4160/data/refcard'
+import { sheet } from '#/subjects/tdt4160/data/sheet'
 import { topics } from '#/subjects/tdt4160/data/topics'
 
 export const Route = createFileRoute('/tdt4160/formelark')({
@@ -11,67 +25,153 @@ export const Route = createFileRoute('/tdt4160/formelark')({
   component: Sheet,
 })
 
-const onCard = sheet.filter((s) => s.onCard)
-const notOnCard = sheet.filter((s) => !s.onCard)
-
-/** Feltene i hvert format, fra bit 31 og nedover: [navn, høyeste bit, laveste bit]. */
-const formats: [string, [string, number, number][]][] = [
-  ['R', [['funct7', 31, 25], ['rs2', 24, 20], ['rs1', 19, 15], ['funct3', 14, 12], ['rd', 11, 7], ['opcode', 6, 0]]],
-  ['I', [['imm[11:0]', 31, 20], ['rs1', 19, 15], ['funct3', 14, 12], ['rd', 11, 7], ['opcode', 6, 0]]],
-  ['S', [['imm[11:5]', 31, 25], ['rs2', 24, 20], ['rs1', 19, 15], ['funct3', 14, 12], ['imm[4:0]', 11, 7], ['opcode', 6, 0]]],
-  ['SB', [['imm[12|10:5]', 31, 25], ['rs2', 24, 20], ['rs1', 19, 15], ['funct3', 14, 12], ['imm[4:1|11]', 11, 7], ['opcode', 6, 0]]],
-  ['U', [['imm[31:12]', 31, 12], ['rd', 11, 7], ['opcode', 6, 0]]],
-  ['UJ', [['imm[20|10:1|11|19:12]', 31, 12], ['rd', 11, 7], ['opcode', 6, 0]]],
-]
-const edges = [31, 25, 24, 20, 19, 15, 14, 12, 11, 7, 6, 0]
-
-/** Formatene som et bitfelt-diagram: 32 kolonner, ett felt per rute. */
-function Formats() {
+/** Kortets innebygde formatering: `kode` blir skrivemaskinskrift, _tekst_ blir senket, $TeX$ settes med KaTeX og † heves. */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`|_[^_]+_|\$[^$]+\$|†)/g).filter(Boolean)
   return (
-    <div className="rc-formats" role="table" aria-label="Instruksjonsformatene, bit 31 til venstre">
-      <div className="rc-bits" role="row" aria-hidden="true">
-        <span />
-        {Array.from({ length: 32 }, (_, i) => 31 - i).map((b) => (
-          <span key={b} className={edges.includes(b) ? 'on' : undefined}>
-            {edges.includes(b) ? b : ''}
-          </span>
+    <>
+      {parts.map((p, i) =>
+        p === '†' ? (
+          <sup key={i}>†</sup>
+        ) : p.startsWith('`') ? (
+          <code key={i}>{p.slice(1, -1)}</code>
+        ) : p.startsWith('_') ? (
+          <sub key={i}>{p.slice(1, -1)}</sub>
+        ) : p.startsWith('$') ? (
+          <Tex key={i}>{p}</Tex>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  )
+}
+
+function InstrTable({ title, version, groups, head = true }: { title: string; version: string; groups: Instr[][]; head?: boolean }) {
+  return (
+    <section className="ref-block">
+      <h3 className="ref-h ref-h-left">
+        {title} <small>{version}</small>
+      </h3>
+      <table className="ref-t ref-instr">
+        {head && (
+          <thead>
+            <tr><th>Name</th><th colSpan={2}>Mnemonic</th><th className="ref-fmt">Fmt</th></tr>
+          </thead>
+        )}
+        {groups.map((g, i) => (
+          <tbody key={i}>
+            {g.map((r) => (
+              <tr key={r.op}>
+                <td><Rich text={r.name} /></td>
+                <td className="ref-mono">{r.op}</td>
+                <td className="ref-mono">{r.args}</td>
+                <td className="ref-fmt">{r.fmt}</td>
+              </tr>
+            ))}
+          </tbody>
         ))}
-      </div>
-      {formats.map(([name, fields]) => (
-        <div key={name} className="rc-format" role="row">
-          <span className="rc-fmt" role="rowheader">{name}</span>
-          {fields.map(([f, hi, lo]) => (
-            <span
-              key={f}
-              role="cell"
-              className={`rc-field ${f.startsWith('imm') ? 'imm' : ''} ${f === 'opcode' ? 'op' : ''}`}
-              style={{ gridColumn: `${33 - hi} / ${34 - lo}` }}
-              title={`bit ${hi}–${lo}`}
-            >
-              {f}
-            </span>
+      </table>
+    </section>
+  )
+}
+
+/** Rutene i bitdiagrammet: et felt dekker alle rutene mellom sine to bitnumre. */
+const segments: [number, number][] = [[31, 31], [30, 25], [24, 21], [20, 20], [19, 15], [14, 12], [11, 8], [7, 7], [6, 0]]
+const span = (hi: number, lo: number) => segments.filter(([h, l]) => h <= hi && l >= lo).length
+
+function FormatTable() {
+  return (
+    <div className="ref-formats-wrap">
+      <table className="ref-formats">
+        <thead>
+          <tr>
+            <th />
+            {segments.map(([h, l]) => (
+              <th key={h} className={h === l ? 'one' : undefined}>
+                {h === l ? <span>{h}</span> : <><span>{h}</span><span>{l}</span></>}
+              </th>
+            ))}
+            <th className="ref-fmt">Fmt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {formats.map((f) => (
+            <tr key={f.fmt}>
+              <td className="ref-aka">{f.aka && `(aka. ${f.aka})`}</td>
+              {f.fields.map(([name, hi, lo]) => (
+                <td key={name} colSpan={span(hi, lo)} className="ref-field">{name}</td>
+              ))}
+              <td className="ref-fmt">{f.fmt}</td>
+            </tr>
           ))}
-        </div>
-      ))}
+        </tbody>
+      </table>
     </div>
   )
 }
 
-/** Én blokk på kortet: nummerert stripe øverst og tettpakket innhold under. */
-function CardPart({ s, n }: { s: SheetPart; n: number }) {
-  // Formatene tegnes som diagram. ASCII-versjonen står igjen i dataene for markdown-versjonen.
-  const body = s.id === 'formater' ? s.body.replace(/```[\s\S]*?```/, '') : s.body
+/** RISC-V Reference Card slik det ligger ved eksamen: samme oppsett, tabeller og skrift som kortet. */
+function RefCard() {
   return (
-    <section className={`rc-part rc-${s.id}`} id={s.id} aria-labelledby={`${s.id}-h`}>
-      <h3 className="rc-h" id={`${s.id}-h`}>
-        <span className="rc-n">{n}</span>
-        {s.title}
-      </h3>
-      {s.id === 'formater' && <Formats />}
-      <div className="rc-body">
-        <Md>{body}</Md>
+    <article className="ref" aria-labelledby="kort">
+      <div className="ref-cols">
+        <div className="ref-col">
+          <header className="ref-top">
+            <h2 id="kort"><b className="ref-logo">RISC-V</b> Reference Card</h2>
+            <p>{refcardSubtitle}</p>
+          </header>
+
+          <section className="ref-block">
+            <h3 className="ref-h">Integer Registers</h3>
+            <table className="ref-t">
+              <thead><tr><th>HW</th><th>ABI</th><th className="ref-c">Preserved</th><th>Comment</th></tr></thead>
+              <tbody>
+                {registers.map((r) => (
+                  <tr key={r.hw + r.abi}>
+                    <td className="ref-mono">{r.hw}</td>
+                    <td className="ref-mono">{r.abi}</td>
+                    <td className="ref-c">{r.preserved}</td>
+                    <td>{r.comment}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="ref-small">{registersNote}</p>
+          </section>
+          <p className="ref-p">{wordNote.map((l) => <span key={l}>{l} </span>)}</p>
+
+          <section className="ref-block">
+            <h3 className="ref-h">Common Pseudoinstructions</h3>
+            <table className="ref-t ref-pseudo">
+              {pseudo.map((g) => (
+                <tbody key={g.title}>
+                  <tr><th colSpan={3} className="ref-group">{g.title}</th></tr>
+                  {g.rows.map((r, i) =>
+                    r.to.map((line, j) => (
+                      <tr key={`${i}-${j}`}>
+                        <td className="ref-mono">{j === 0 ? r.from : ''}</td>
+                        <td className="ref-arrow">{j === 0 ? '→' : ''}</td>
+                        <td className="ref-mono">{line}</td>
+                      </tr>
+                    )),
+                  )}
+                </tbody>
+              ))}
+            </table>
+          </section>
+          <p className="ref-p">{pseudoNote.map((l) => <span key={l}><Rich text={l} /> </span>)}</p>
+        </div>
+
+        <div className="ref-col">
+          <InstrTable title="Base Integer Instruction Set (RV32I)" version="v2.1" groups={rv32i} />
+          <p className="ref-small ref-after"><Rich text={rv32iOmitted} /></p>
+          <p className="ref-small ref-foot"><Rich text={rv32iShiftNote} /></p>
+          <InstrTable title="Integer Multiplication and Division (M)" version="v2.0" groups={rv32m} head={false} />
+        </div>
       </div>
-    </section>
+      <FormatTable />
+    </article>
   )
 }
 
@@ -91,24 +191,7 @@ function Sheet() {
         </nav>
       </header>
 
-      <article className="rc-sheet" aria-labelledby="kort">
-        <header className="rc-top">
-          <div>
-            <p className="rc-eyebrow">Får du på eksamen</p>
-            <h2 id="kort">RISC-V Reference Card</h2>
-          </div>
-          <p className="rc-note">Det samme står på kortet. Øv på å finne det her, så går det fort på eksamen.</p>
-        </header>
-        <div className="rc-grid">
-          {onCard.map((s, i) => (
-            <CardPart key={s.id} s={s} n={i + 1} />
-          ))}
-        </div>
-        <footer className="rc-foot">
-          <span>TDT4160 Datamaskiner</span>
-          <span>RV32I · side 1</span>
-        </footer>
-      </article>
+      <RefCard />
 
       <article className="nb-sheet" aria-labelledby="selv">
         <header className="nb-top">
@@ -116,7 +199,7 @@ function Sheet() {
           <p>Står ikke på kortet, og eget ark er ikke lov. Dette må sitte.</p>
         </header>
         <div className="nb-grid">
-          {notOnCard.map((s) => (
+          {sheet.map((s) => (
             <section key={s.id} className="nb-part" id={s.id} aria-labelledby={`${s.id}-h`}>
               <h3 id={`${s.id}-h`}>{s.title}</h3>
               <Md>{s.body}</Md>

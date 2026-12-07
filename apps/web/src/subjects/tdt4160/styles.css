@@ -920,9 +920,7 @@ a.qf-all:hover { color: var(--strong); }
 /* ── Formelark: trykt kort og egne notater ──────────────── */
 /* Ark 1 ligner kortet man får på eksamen: hvitt ark, nummererte striper og tette, linjerte tabeller.
    Ark 2 er linjert papir med håndskrevne overskrifter, fordi det er det man må ha i hodet selv. */
-.fs { --rc: #2f6f5e; --rc-soft: #e5f0ec; --rc-rule: #c9ddd5; --sheet: #ffffff; display: flex; flex-direction: column; gap: 44px; padding: 34px var(--gut) 56px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .fs { --rc: #7cc4ad; --rc-soft: #1f2d2a; --rc-rule: #2f4540; --sheet: #1c1f27; } }
-:root[data-theme='dark'] .fs { --rc: #7cc4ad; --rc-soft: #1f2d2a; --rc-rule: #2f4540; --sheet: #1c1f27; }
+.fs { display: flex; flex-direction: column; gap: 44px; padding: 34px var(--gut) 56px; }
 
 .fs-intro { display: flex; flex-direction: column; gap: 4px; max-width: 44rem; }
 .fs-kicker { margin: 0; font-family: var(--hand); font-size: 1.375rem; color: var(--accent); }
@@ -930,51 +928,70 @@ a.qf-all:hover { color: var(--strong); }
 .fs-lede { margin: 6px 0 0; color: var(--muted); }
 .fs-jump { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 0.875rem; }
 
-/* Ark 1: kortet */
-.rc-sheet {
-  position: relative; background: var(--sheet); color: var(--ink);
-  border: 1px solid var(--pencil); border-top: 6px solid var(--rc); border-radius: 2px;
-  padding: 22px clamp(14px, 3vw, 32px) 16px; box-shadow: 0 1px 0 var(--pencil-soft), 0 18px 40px -24px rgb(20 24 48 / 0.35);
+/* Ark 1: RISC-V Reference Card som på eksamen. Kortet er satt i LaTeX, så det bruker Computer Modern
+   (KaTeX-fontene, som allerede er lastet), booktabs-streker og sentrerte overskrifter. */
+.ref {
+  --ref-bg: #ffffff; --ref-ink: #111111; --ref-rule: #111111; --ref-muted: #333333;
+  position: relative; width: 100%; max-width: 62rem; margin: 0 auto; padding: clamp(18px, 3.4vw, 40px) clamp(14px, 3.4vw, 44px);
+  background: var(--ref-bg); color: var(--ref-ink); border: 1px solid var(--pencil);
+  font-family: KaTeX_Main, 'Latin Modern Roman', 'Computer Modern Serif', Georgia, serif; font-size: 0.875rem; line-height: 1.25;
+  box-shadow: 0 18px 40px -24px rgb(20 24 48 / 0.35);
 }
-.rc-sheet::after { content: ''; position: absolute; inset: 10px -10px -10px 10px; z-index: -1; background: var(--hatch); }
-.rc-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; padding-bottom: 12px; border-bottom: 2px solid var(--rc); }
-.rc-eyebrow { margin: 0; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc); }
-.rc-top h2 { margin: 2px 0 0; font-family: var(--font); font-weight: 800; font-size: clamp(1.375rem, 2.6vw, 1.75rem); letter-spacing: -0.01em; text-transform: uppercase; color: var(--strong); }
-.rc-note { margin: 0; max-width: 24rem; font-size: 0.8125rem; color: var(--muted); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .ref { --ref-bg: #1c1e26; --ref-ink: #ecebf2; --ref-rule: #ecebf2; --ref-muted: #c2c1cc; } }
+:root[data-theme='dark'] .ref { --ref-bg: #1c1e26; --ref-ink: #ecebf2; --ref-rule: #ecebf2; --ref-muted: #c2c1cc; }
+.ref::after { content: ''; position: absolute; inset: 10px -10px -10px 10px; z-index: -1; background: var(--hatch); }
+.ref code, .ref .ref-mono { font-family: KaTeX_Typewriter, 'Latin Modern Mono', 'Courier New', monospace; font-size: 1em; white-space: pre; background: none; padding: 0; color: inherit; }
+.ref sup { font-size: 0.7em; line-height: 0; }
+.ref .katex { font-size: 1em; }
+.ref sub { font-size: 0.7em; vertical-align: -0.35em; }
 
-.rc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 26px; padding-top: 16px; }
-@media (min-width: 62rem) {
-  .rc-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-  .rc-formater { grid-column: 1 / -1; }
+.ref-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 0 clamp(16px, 2.6vw, 30px); align-items: start; }
+.ref-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ref-top { text-align: center; }
+.ref-top h2 { margin: 0; font-family: inherit; font-weight: 400; font-size: 1.75rem; line-height: 1.1; color: var(--ref-ink); }
+.ref-logo { font-family: var(--font); font-weight: 800; letter-spacing: 0.02em; font-size: 0.95em; }
+.ref-top p { margin: 0; font-size: 0.8125rem; }
+.ref-block { display: flex; flex-direction: column; min-width: 0; overflow-x: auto; }
+.ref-h { margin: 8px 0 3px; font-family: inherit; font-weight: 400; font-size: 1.3125rem; line-height: 1.2; text-align: center; color: var(--ref-ink); }
+.ref-h-left { text-align: left; }
+.ref-h small { font-size: 0.6em; }
+.ref-p { margin: 0; font-size: 0.8125rem; }
+/* Linjene i avsnittene brytes der kortet bryter dem. */
+.ref-p > span { display: block; }
+.ref-small { margin: 3px 0 0; font-size: 0.6875rem; }
+.ref-col > .ref-after { margin-top: -10px; font-size: 0.8125rem; }
+.ref-col > .ref-after + .ref-foot { margin-top: -12px; }
+.ref-foot { margin-top: -2px; padding-top: 3px; border-top: 0.5px solid var(--ref-rule); }
+
+/* Tabellene: tykk strek over og under, tynn under overskriften og mellom gruppene. */
+.ref-t { width: 100%; border-collapse: collapse; border-top: 1.5px solid var(--ref-rule); border-bottom: 1.5px solid var(--ref-rule); }
+.ref-t th, .ref-t td { padding: 0.5px 5px; text-align: left; vertical-align: baseline; white-space: nowrap; font-weight: 400; }
+.ref-t th:first-child, .ref-t td:first-child { padding-left: 2px; }
+.ref-t thead th { font-weight: 700; padding-top: 2px; padding-bottom: 2px; border-bottom: 0.8px solid var(--ref-rule); }
+.ref-t tbody + tbody tr:first-child > * { border-top: 0.6px solid var(--ref-rule); }
+.ref-t tbody tr:first-child > * { padding-top: 3px; }
+.ref-t tbody tr:last-child > * { padding-bottom: 3px; }
+.ref-c, .ref-fmt { text-align: center !important; }
+.ref-instr td:nth-child(2) { padding-right: 1ch; }
+.ref-pseudo .ref-group { text-align: left; font-weight: 400; }
+.ref-arrow { text-align: center; padding-inline: 2px !important; }
+
+/* Bitdiagrammet nederst: rutenett med bitnumrene over, «aka» til venstre og formatet til høyre. */
+.ref-formats-wrap { overflow-x: auto; margin-top: 16px; }
+.ref-formats { margin: 0 auto; border-collapse: collapse; }
+.ref-formats th, .ref-formats td { padding: 1px 8px; text-align: center; white-space: nowrap; font-weight: 400; }
+.ref-formats thead th { padding-bottom: 2px; }
+.ref-formats thead th:not(.one):not(:first-child):not(:last-child) span { display: inline-block; min-width: 1.4em; }
+.ref-formats thead th:not(.one) { text-align: justify; text-align-last: justify; }
+.ref-formats thead th:not(.one) span:first-child { margin-right: 1.2em; }
+.ref-field { border: 0.8px solid var(--ref-rule); }
+.ref-aka { font-size: 0.75rem; text-align: right !important; padding-right: 6px !important; }
+.ref-formats .ref-fmt { padding-left: 10px; }
+.ref-formats thead .ref-fmt { font-weight: 700; }
+
+@media (max-width: 52rem) {
+  .ref-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
-.rc-part { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.rc-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 10px 4px 4px; background: var(--rc); color: var(--sheet); font-family: var(--font); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-.rc-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sheet); color: var(--rc); font-size: 0.75rem; letter-spacing: 0; }
-
-/* Innholdet på kortet: små, tette tabeller med tynne linjer og fargede overskrifter. */
-.rc-body .md { font-size: 0.8125rem; line-height: 1.45; }
-.rc-body .md-p, .rc-body .md li { color: var(--ink); }
-.rc-body .md table { width: 100%; font-size: 0.78125rem; }
-.rc-body .md th, .rc-body .md td { border: 0; border-bottom: 1px solid var(--rc-rule); padding: 3px 8px; }
-.rc-body .md th { background: var(--rc-soft); color: var(--rc); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.rc-body .md tr:nth-child(even) td { background: color-mix(in srgb, var(--rc-soft) 45%, transparent); }
-.rc-body .md code { background: none; padding: 0; color: var(--strong); font-size: 0.95em; }
-.rc-body .md-table + .md-table, .rc-body .md-table + .md-p { margin-top: 10px; }
-
-/* Formatene som bitfelt */
-.rc-formats { display: flex; flex-direction: column; gap: 3px; overflow-x: auto; padding-bottom: 2px; font-family: var(--mono); }
-.rc-bits, .rc-format { display: grid; grid-template-columns: 2.6rem repeat(32, minmax(1.15rem, 1fr)); min-width: 40rem; }
-.rc-bits span { font-size: 0.625rem; color: var(--muted); text-align: center; }
-.rc-bits span.on { color: var(--rc); font-weight: 600; }
-.rc-fmt { grid-column: 1; display: grid; place-items: center start; font-size: 0.75rem; font-weight: 700; color: var(--rc); }
-.rc-field {
-  display: grid; place-items: center; min-height: 28px; padding: 0 4px; font-size: 0.75rem; color: var(--strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  border: 1px solid var(--rc-rule); margin-left: -1px; background: var(--sheet);
-}
-.rc-field.imm { background: var(--rc-soft); }
-.rc-field.op { color: var(--muted); }
-
-.rc-foot { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--rc-rule); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 
 /* Ark 2: egne notater på linjert papir */
 .nb-sheet {
@@ -1004,6 +1021,7 @@ a.qf-all:hover { color: var(--strong); }
   .desk { padding: 0; max-width: none; }
   body { background: #fff !important; }
   .fs { padding: 0; gap: 0; }
-  .rc-sheet, .nb-sheet { box-shadow: none; border-color: #999; break-after: page; }
-  .rc-sheet::after, .nb-sheet::after { display: none; }
+  .ref, .nb-sheet { box-shadow: none; border-color: #999; break-after: page; }
+  .ref::after, .nb-sheet::after { display: none; }
+  .ref { --ref-bg: #fff; --ref-ink: #000; --ref-rule: #000; border: 0; max-width: none; }
 }
