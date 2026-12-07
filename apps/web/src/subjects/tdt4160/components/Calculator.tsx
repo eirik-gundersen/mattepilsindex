@@ -1,5 +1,5 @@
 // Kalkulatoren nede til høyre, som Raycast: skriv et uttrykk og se svaret mens du skriver (regnemotoren er lib/calc.ts).
-// Hentes fram med «=» hvor som helst på siden (når du ikke skriver i et felt) eller knappen i hjørnet.
+// Hentes fram og lukkes med «=» (ikke når du skriver i et annet felt), eller med knappen i hjørnet.
 // Enter kopierer svaret og legger uttrykket i historikken, ↑/↓ blar i den, Esc lukker (også når fokus er utenfor).
 // Lagres som ui:kalk (åpen) og ui:kalk-historikk.
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -26,19 +26,25 @@ export function Calculator() {
   const ans = history[0]?.value
   const result = useMemo(() => (expr.trim() ? evaluate(expr, ans) : undefined), [expr, ans])
 
-  // «=» henter fram kalkulatoren (eller flytter fokus dit) når man ikke skriver i et felt.
+  // «=» slår kalkulatoren av og på: hvor som helst på siden (når man ikke skriver i et annet felt) og i selve feltet.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '=' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
       const t = e.target
-      if (t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, select, [role="textbox"]'))) return
+      const inCalc = t === input.current
+      if (!inCalc && t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, select, [role="textbox"]'))) return
       e.preventDefault()
-      setOpen(true)
-      requestAnimationFrame(() => input.current?.focus())
+      if (shown) {
+        setHelp(false)
+        setOpen(false)
+      } else {
+        setOpen(true)
+        requestAnimationFrame(() => input.current?.focus())
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [setOpen])
+  }, [shown, setOpen])
 
   useEffect(() => {
     if (shown) input.current?.focus()
@@ -245,7 +251,7 @@ export function Calculator() {
       )}
 
       <p className="calc-foot">
-        <kbd>↵</kbd> kopier <kbd>↑</kbd> forrige <kbd>esc</kbd> lukk <kbd>=</kbd> åpne
+        <kbd>↵</kbd> kopier <kbd>↑</kbd> forrige <kbd>=</kbd> / <kbd>esc</kbd> lukk
       </p>
     </section>
   )
