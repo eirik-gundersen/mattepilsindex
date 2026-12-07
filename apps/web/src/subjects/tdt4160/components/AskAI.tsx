@@ -83,6 +83,7 @@ export function AskAI({ prompt, label }: { prompt: string; label: string }) {
               {bots[k].name}
             </a>
           ))}
+          <span className="ask-ai-hint">Du kan bytte senere ved å høyreklikke på knappen.</span>
         </span>
       )}
     </span>
