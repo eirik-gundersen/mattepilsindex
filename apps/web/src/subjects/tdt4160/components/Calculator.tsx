@@ -1,6 +1,6 @@
 // Kalkulatoren nede til høyre, som Raycast: skriv et uttrykk og se svaret mens du skriver (regnemotoren er lib/calc.ts).
 // Hentes fram med «=» hvor som helst på siden (når du ikke skriver i et felt) eller knappen i hjørnet.
-// Enter kopierer svaret og legger uttrykket i historikken, ↑/↓ blar i den, Esc lukker.
+// Enter kopierer svaret og legger uttrykket i historikken, ↑/↓ blar i den, Esc lukker (også når fokus er utenfor). Tastene står under «?».
 // Lagres som ui:kalk (åpen) og ui:kalk-historikk.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
@@ -44,6 +44,21 @@ export function Calculator() {
     if (shown) input.current?.focus()
   }, [shown])
 
+  // Esc lukker også når fokus er et annet sted på siden, så lenge man ikke skriver i et annet felt eller har en dialog oppe.
+  useEffect(() => {
+    if (!shown) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      const t = e.target
+      if (t instanceof HTMLElement && t !== input.current && (t.isContentEditable || t.closest('input, textarea, select, [role="textbox"], dialog, [role="dialog"]'))) return
+      e.preventDefault()
+      setHelp(false)
+      setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shown, setOpen])
+
   const copy = (text: string, id: string) => {
     navigator.clipboard?.writeText(text).then(() => {
       setCopied(id)
@@ -63,10 +78,9 @@ export function Calculator() {
     if (e.key === 'Enter') {
       e.preventDefault()
       commit()
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && help) {
       e.preventDefault()
-      if (help) setHelp(false)
-      else setOpen(false)
+      setHelp(false)
     } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && history.length) {
       e.preventDefault()
       const next = Math.max(-1, Math.min(history.length - 1, cursor + (e.key === 'ArrowUp' ? 1 : -1)))
@@ -109,7 +123,6 @@ export function Calculator() {
   return (
     <section className="calc" aria-label="Kalkulator">
       <div className="calc-head">
-        <CalcGlyph />
         <span className="calc-title">Kalkulator</span>
         <button type="button" className="calc-icon-btn" aria-pressed={help} onClick={() => setHelp(!help)} title="Hva kan jeg skrive?">
           ?
@@ -126,6 +139,7 @@ export function Calculator() {
           onChange={(e) => {
             setExpr(e.target.value)
             setCursor(-1)
+            setCopied(null)
           }}
           onKeyDown={onKeyDown}
           placeholder={examples[0]}
@@ -151,7 +165,7 @@ export function Calculator() {
                 mainText
               )}
             </span>
-            <span className="calc-copied">{copied === 'main' ? 'Kopiert ✓' : 'Enter kopierer'}</span>
+            <span className="calc-copied">{copied === 'main' ? 'kopiert' : ''}</span>
           </button>
         ) : (
           <p className="calc-idle">{result && !result.ok ? result.error : 'Skriv et uttrykk'}</p>
@@ -160,8 +174,8 @@ export function Calculator() {
           <div className="calc-chips">
             {chips.map((c) => (
               <button key={c.id} type="button" className="calc-chip" onClick={() => copy(c.copyAs, c.id)} title={`Kopier ${c.copyAs}`}>
-                <span className="calc-chip-label">{copied === c.id ? 'kopiert' : c.label}</span>
                 <span className="calc-chip-val">{c.text}</span>
+                <span className="calc-chip-label">{copied === c.id ? 'kopiert' : c.label}</span>
               </button>
             ))}
           </div>
@@ -185,11 +199,13 @@ export function Calculator() {
             <dd><code>255 i hex</code> <code>0x40 i bin</code></dd>
             <dt>Forrige</dt>
             <dd><code>ans</code> og ↑ ↓</dd>
+            <dt>Taster</dt>
+            <dd>Enter kopierer, Esc lukker, = åpner</dd>
           </dl>
         </div>
       ) : history.length > 0 ? (
         <ul className="calc-history" aria-label="Tidligere">
-          {history.slice(0, 6).map((h, i) => (
+          {history.slice(0, 3).map((h, i) => (
             <li key={`${i}-${h.expr}`}>
               <button
                 type="button"
@@ -212,7 +228,7 @@ export function Calculator() {
         </ul>
       ) : (
         <ul className="calc-history calc-examples" aria-label="Eksempler">
-          {examples.slice(1).map((ex) => (
+          {examples.slice(1, 4).map((ex) => (
             <li key={ex}>
               <button
                 type="button"
@@ -229,9 +245,6 @@ export function Calculator() {
         </ul>
       )}
 
-      <p className="calc-foot">
-        <kbd>↵</kbd> kopier <kbd>↑</kbd> forrige <kbd>esc</kbd> lukk <kbd>=</kbd> åpne
-      </p>
     </section>
   )
 }
