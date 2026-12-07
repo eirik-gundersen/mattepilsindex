@@ -11,6 +11,7 @@ import { AskChatbot } from '#/shared/components/AskChatbot'
 import { ChatbotHint } from '#/shared/components/ChatbotHint'
 import { StorageWarning } from '#/shared/components/StorageWarning'
 import { SwitchSubject } from '#/shared/components/SwitchSubject'
+import { Calculator } from '#/subjects/tdt4160/components/Calculator'
 import { Icon, type IconName } from '#/subjects/tdt4160/components/Icon'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { store, sync } from '#/subjects/tdt4160/lib/store'
@@ -139,6 +140,7 @@ function Layout() {
       </div>
       <div className="scene" aria-hidden="true" />
       <LiveChat store={store} snapshots={snapshots} />
+      <Calculator />
     </>
   )
 }
