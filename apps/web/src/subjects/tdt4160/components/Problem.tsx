@@ -8,6 +8,7 @@ import { topicNames } from '../data/topics'
 import type { Problem, Section } from '../data/types'
 import { usePracticeShortcuts } from '../lib/practice-shortcuts'
 import { setProblemLevel, store, type ChoiceEvent, type Level, type ProblemState } from '../lib/store'
+import { AskAI, askPrompt } from './AskAI'
 import { LevelPicker } from './ui'
 
 const kindName = { svar: 'svar', forklar: 'forklar', flervalg: 'flervalg' } as const
@@ -70,6 +71,7 @@ export function ProblemCard({
             {open ? 'Skjul fasit' : 'Vis fasit'}
           </button>
         )}
+        {!locked && <AskAI label={`oppgave ${problem.id}`} prompt={askPrompt(`/eksamen/${exam.id}`, `oppgave ${problem.id} (${exam.title})`, problem.q)} />}
         <span style={{ flex: 1 }} />
         <LevelPicker
           label={`Hvor godt kan du oppgave ${problem.id}?`}

@@ -5,6 +5,7 @@ import { useHydrated } from '#/shared/state/store'
 import type { Question } from '../data/types'
 import { usePracticeShortcuts } from '../lib/practice-shortcuts'
 import { questionKey, setQuestionLevel, store, type Level, type QuestionState } from '../lib/store'
+import { AskAI, askPrompt } from './AskAI'
 import { LevelPicker } from './ui'
 
 export function QuestionItem({ topic, q, n, onNext, onRated }: { topic: string; q: Question; n: number; onNext?: () => void; onRated?: () => void }) {
@@ -30,6 +31,7 @@ export function QuestionItem({ topic, q, n, onNext, onRated }: { topic: string; 
         <button type="button" className="btn btn-sm" aria-expanded={open} onClick={toggleAnswer}>
           {open ? 'Skjul svar' : 'Vis svar'}
         </button>
+        <AskAI label={`spørsmål ${n}`} prompt={askPrompt(`/tema/${topic}`, `kontrollspørsmål ${n}`, q.q)} />
         <span style={{ flex: 1 }} />
         <LevelPicker label={`Hvor godt kan du spørsmål ${n}?`} level={hydrated ? row?.level : undefined} disabled={!hydrated} onChange={rate} />
       </div>

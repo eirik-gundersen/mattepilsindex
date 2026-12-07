@@ -1025,3 +1025,10 @@ a.qf-all:hover { color: var(--strong); }
   .ref::after, .nb-sheet::after { display: none; }
   .ref { --ref-bg: #fff; --ref-ink: #000; --ref-rule: #000; border: 0; max-width: none; }
 }
+
+/* Spør KI (components/AskAI.tsx) */
+.ask-ai { position: relative; display: inline-flex; }
+.ask-ai-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; display: flex; flex-direction: column; min-width: 120px; padding: 4px; background: var(--paper); border: 1px solid var(--frame); border-radius: 8px; box-shadow: var(--win-sh); }
+.ask-ai-menu a, .ask-ai-menu a:visited { padding: 6px 10px; border-radius: 5px; color: var(--ink); font-size: 0.8125rem; text-decoration: none; }
+.ask-ai-menu a:hover, .ask-ai-menu a:focus-visible { background: var(--hover); }
+.ask-ai-menu a.on { background: var(--mark); color: var(--strong); }
