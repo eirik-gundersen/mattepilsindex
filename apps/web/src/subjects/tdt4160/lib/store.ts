@@ -5,6 +5,7 @@
 //  problems/<eks>:<oppg>   ProblemState   egenvurdering av en eksamensoppgave, f.eks. problems/d25:1.1
 //  questions/<tema>.<id>   QuestionState  egenvurdering av et kontrollspørsmål
 //  cards/<id>              CardState      egenvurdering av et flashkort (formler, fallgruver, oppgavetyper)
+//  answers/<eks>:<oppg>    AnswerState    ditt eget svar på en eksamensoppgave (Md), f.eks. answers/d25:1.1
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
 //  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
@@ -38,6 +39,8 @@ export type ProblemState = { level?: Level }
 export type QuestionState = { level?: Level }
 export type CardState = { level?: Level }
 export type TaskTypeState = { done?: boolean }
+/** Det du selv har skrevet som svar på en eksamensoppgave (components/MyAnswer.tsx). */
+export type AnswerState = { text: string }
 
 /** Hendelsene. `ref` er nøkkelen til raden det gjelder. */
 export type ProblemEvent = { ref: string; level: Level | null }

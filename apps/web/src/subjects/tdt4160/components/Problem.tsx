@@ -9,6 +9,7 @@ import type { Problem, Section } from '../data/types'
 import { usePracticeShortcuts } from '../lib/practice-shortcuts'
 import { setProblemLevel, store, type ChoiceEvent, type Level, type ProblemState } from '../lib/store'
 import { AskAI, askPrompt } from './AskAI'
+import { MyAnswer, MyAnswerToggle } from './MyAnswer'
 import { LevelPicker } from './ui'
 
 const kindName = { svar: 'svar', forklar: 'forklar', flervalg: 'flervalg' } as const
@@ -34,6 +35,9 @@ export function ProblemCard({
   const hydrated = useHydrated()
   const row = store.useRow<ProblemState>('problems', p.key)
   const [localOpen, setLocalOpen] = useState(false)
+  // Hvilken oppgave skrivefeltet er åpent for, så det lukkes når øvingen bytter oppgave.
+  const [writingKey, setWritingKey] = useState<string | null>(null)
+  const writing = writingKey === p.key
   const open = !locked && (answer?.open ?? localOpen)
   const setOpen = answer?.setOpen ?? setLocalOpen
   const toggleAnswer = () => {
@@ -71,6 +75,7 @@ export function ProblemCard({
             {open ? 'Skjul fasit' : 'Vis fasit'}
           </button>
         )}
+        <MyAnswerToggle refKey={p.key} open={writing} onToggle={() => setWritingKey(writing ? null : p.key)} />
         {!locked && <AskAI label={`oppgave ${problem.id}`} prompt={askPrompt(`/eksamen/${exam.id}`, `oppgave ${problem.id} (${exam.title})`, problem.q)} />}
         <span style={{ flex: 1 }} />
         <LevelPicker
@@ -80,6 +85,8 @@ export function ProblemCard({
           onChange={rate}
         />
       </div>
+
+      <MyAnswer key={p.key} refKey={p.key} editing={writing} setEditing={(v) => setWritingKey(v ? p.key : null)} />
 
       {open && (
         <div className="answer">
