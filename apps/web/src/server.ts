@@ -15,7 +15,7 @@ import { env, waitUntil } from 'cloudflare:workers'
 import { createServerEntry, createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
 import { LEGACY_HOSTS, parseHost, subjectOfPath } from './hosts'
 import { appSubjects } from './subjects'
-import { kontoHandler } from './konto/handler'
+import { accountIdFromCookie, kontoHandler } from './konto/handler'
 import { makeTools, renderFull, renderIndex, renderPage } from './shared/context/context'
 import { contexts } from './shared/context/registry'
 import { handoffPage } from './shared/handoff'
@@ -130,6 +130,10 @@ export default createServerEntry({
         // Faget settes her, ikke av nettleseren, så ingen kan skrive «fra» et annet fag.
         const to = new URL(request.url)
         to.searchParams.set('fra', subject)
+        // Kontoen (fra cookien) settes også her, så ingen kan låne en annens brukernavn.
+        to.searchParams.delete('konto')
+        const konto = await accountIdFromCookie(request)
+        if (konto) to.searchParams.set('konto', konto)
         return env.CHAT.getByName('alle').fetch(new Request(to, request))
       }
     }

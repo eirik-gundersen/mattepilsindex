@@ -442,7 +442,7 @@ kbd { min-width: 1.25rem; border: 1.5px solid currentColor; font: inherit; font-
 .lc-day + .lc-first { margin-top: 0.375rem; }
 .lc-day::before, .lc-day::after { opacity: 0.65; }
 .lc-me { border-left-color: var(--link); }
-:root .lc .lc-name, :root .lc .lc-who b { color: hsl(var(--lc-hue, 200) 55% var(--lc-name-lightness)); }
+:root .lc .lc-name, :root .lc .lc-who b, :root .lc .lc-tag { color: hsl(var(--lc-hue, 200) 55% var(--lc-name-lightness)); }
 .lc-bot {
   padding: 0.375rem 0.5rem 0.375rem 0.375rem;
   border-left-color: color-mix(in srgb, var(--primary) 70%, var(--ink));

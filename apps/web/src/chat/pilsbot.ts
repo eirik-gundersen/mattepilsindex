@@ -21,7 +21,7 @@ const TAG = 'pilsbot'
 const exact = (w: string) => /^pilse?bot$/i.test(w)
 
 /** Levenshtein-avstanden mellom to korte ord. */
-function distance(a: string, b: string) {
+export function distance(a: string, b: string) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j)
   for (let i = 1; i <= a.length; i++) {
     const next = [i]
@@ -39,17 +39,17 @@ export const suggestsBot = (word: string) => !exact(word) && (TAG.startsWith(wor
 
 /** @-ordet markøren står i, med start og slutt i teksten. */
 export function mentionAt(text: string, caret: number): { start: number; end: number; word: string } | null {
-  const before = text.slice(0, caret).match(/(?:^|\s)@([\p{L}\d]*)$/u)
+  const before = text.slice(0, caret).match(/(?:^|\s)@([\p{L}\d_]*)$/u)
   if (!before) return null
-  const after = text.slice(caret).match(/^[\p{L}\d]*/u)![0]
+  const after = text.slice(caret).match(/^[\p{L}\d_]*/u)![0]
   const start = caret - before[1].length - 1
   return { start, end: caret + after.length, word: before[1] + after }
 }
 
-/** Bytter @-ordet med @pilsbot og et mellomrom. Gir teksten og hvor markøren skal stå. */
-export function completeMention(text: string, at: { start: number; end: number }) {
+/** Bytter @-ordet med @pilsbot (eller et brukernavn) og et mellomrom. Gir teksten og hvor markøren skal stå. */
+export function completeMention(text: string, at: { start: number; end: number }, name: string = TAG) {
   const rest = text.slice(at.end).replace(/^ /, '')
-  const head = `${text.slice(0, at.start)}@${TAG} `
+  const head = `${text.slice(0, at.start)}@${name} `
   return { text: head + rest, caret: head.length }
 }
 

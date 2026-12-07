@@ -1,14 +1,18 @@
-// Live chat til venstre på siden: alle som er inne på et fag (ett rom for alle fag), med tilfeldige navn som «Søvnig Kapybara».
+// Live chat til venstre på siden: alle som er inne på et fag (ett rom for alle fag). Alle velger et brukernavn
+// (usernames.ts); til da heter man et tilfeldig navn som «Søvnig Kapybara». @brukernavn tagger noen, og skjermen deres
+// pulserer (pulse.ts).
 // Meldinger fra andre fag merkes med fagkode.
 // Kan minimeres til en fane nederst til venstre. På brede skjermer flytter den innholdet til siden (chat.css).
 // Fagene tar den med i layouten sin og gir den lageret sitt: `chat-id` (hvem du er) og `ui:chat` (åpen eller lukket).
 import { useNavigate } from '@tanstack/react-router'
-import { Component, Fragment, Suspense, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Component, Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { layoutRows } from './layout'
-import { BOT_NAME, completeMention, fixMentions, mentionAt, mentionsBot, splitMention, suggestsBot } from './pilsbot'
+import { BOT_NAME, completeMention, fixMentions, mentionAt } from './pilsbot'
 import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type Person, type ServerEvent } from './rules'
+import { MAX_NAME, checkUsername, fixTags, splitTags, suggestTags, tagsUser, userMap, type NameError } from './usernames'
+import { pulseScreen } from './pulse'
 import { readSharedSeed, writeSharedSeed } from './identity'
 import { onShareToChat, type SnapshotPage, type SnapshotTools } from './snapshot'
 import { Participants } from './Participants'
@@ -38,6 +42,16 @@ const errors: Record<Extract<ServerEvent, { type: 'error' }>['reason'], string> 
   'voice-busy': 'Talekanalen er opptatt. Prøv igjen om litt.',
 }
 
+const nameErrors: Record<NameError, string> = {
+  'name-invalid': '3–20 tegn: bokstaver, tall og _.',
+  'name-reserved': 'Det navnet er reservert.',
+  'name-taken': 'Noen har allerede det navnet.',
+  'name-wait': 'Du kan bare bytte navn én gang i uken.',
+  'name-limit': 'For mange forsøk. Vent litt.',
+}
+
+const day = (at: number) => new Date(at).toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' })
+
 const time = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' })
 
 /** Hvis visningen ikke kan lastes (f.eks. rett etter en deploy), feiler bare dialogen, ikke hele siden. */
@@ -58,6 +72,9 @@ class ViewerBoundary extends Component<{ children: ReactNode }, { failed: boolea
     )
   }
 }
+
+/** Tagger meldingen deg? Bare brukernavn kan tagges, og ikke av deg selv. */
+const isTag = (m: ChatMessage, me: string, username?: string | null) => !!username && !m.snap && m.name !== me && tagsUser(m.text, username)
 
 /** Fanen hopper én gang (ikke hvis brukeren har slått av animasjoner). */
 function bounce(el: HTMLElement | null) {
@@ -87,6 +104,8 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const [stored, setOpen] = store.useStored<boolean | null>('ui:chat', null)
   /** Id-en til den nyeste meldingen man har sett med chatten åpen. Det som er nyere og fra andre, er ulest. */
   const [seen, setSeen] = store.useStored<number | null>('ui:chat-sett', null)
+  const seenRef = useRef(seen)
+  seenRef.current = seen
   const [wide, setWide] = useState(false)
   const open = hydrated && (stored ?? wide)
 
@@ -96,7 +115,21 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const [status, setStatus] = useState<Status>('kobler')
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState('')
+  /** Navnet i chatten (brukernavnet, eller det tilfeldige til man har valgt ett). Kommer fra serveren. */
+  const [named, setNamed] = useState<string | null>(null)
+  const [username, setUsername] = useState<string | null>(null)
+  const [nextChange, setNextChange] = useState<number | null>(null)
+  const [users, setUsers] = useState<string[]>([])
+  /** Skjemaet for brukernavn: åpent når man ikke har navn (til «Senere»), eller når man vil bytte. */
+  const [naming, setNaming] = useState(false)
+  const [later, setLater] = useState(false)
+  const [nameError, setNameError] = useState('')
   const ws = useRef<WebSocket | null>(null)
+  const usernameRef = useRef(username)
+  usernameRef.current = username
+  const meRef = useRef('')
+  /** Meldinger med høyere id enn dette kan pulsere skjermen. Starter på det man har sett. */
+  const pulsedUpTo = useRef<number | null>(null)
   const sendVoice = useCallback((event: VoiceClientEvent) => {
     const socket = ws.current
     if (socket?.readyState !== WebSocket.OPEN) return false
@@ -183,14 +216,40 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
         } catch {
           return
         }
+        if (ev.type === 'hello' || ev.type === 'me') {
+          setNamed(ev.name)
+          meRef.current = ev.name
+          setUsername(ev.username ?? null)
+          usernameRef.current = ev.username ?? null
+          setNextChange(ev.nextChange ?? null)
+        }
         if (ev.type === 'hello') {
           setMessages(ev.messages)
           setOnline(ev.online)
           setPeople(ev.people ?? [])
+          setUsers(ev.users ?? [])
+          // Tagget mens man var borte: pulser én gang.
+          if (pulsedUpTo.current === null) pulsedUpTo.current = seenRef.current
+          const after = pulsedUpTo.current
+          const tagged = after === null ? [] : ev.messages.filter((m) => m.id > after && isTag(m, ev.name, ev.username))
+          if (ev.messages.length) pulsedUpTo.current = Math.max(after ?? 0, ev.messages.at(-1)!.id)
+          if (tagged.length) pulseScreen()
+        } else if (ev.type === 'me') {
+          setNaming(false)
+          setNameError('')
+        } else if (ev.type === 'users') {
+          setUsers(ev.users)
+        } else if (ev.type === 'name-error') {
+          setNameError(ev.reason === 'name-wait' && ev.until ? `Du kan bytte navn igjen ${day(ev.until)}.` : nameErrors[ev.reason])
         } else if (ev.type === 'msg') {
           setMessages((m) => [...m.slice(-199), ev.message])
+          pulsedUpTo.current = Math.max(pulsedUpTo.current ?? 0, ev.message.id)
           // Ny melding fra noen andre mens chatten er lukket: fanen hopper én gang.
-          if (!openRef.current && ev.message.name !== nameFromSeed(seed)) bounce(tab.current)
+          if (!openRef.current && ev.message.name !== meRef.current) bounce(tab.current)
+          if (isTag(ev.message, meRef.current, usernameRef.current)) {
+            pulseScreen()
+            setNotice(`${ev.message.name} tagget deg`)
+          }
         } else if (ev.type === 'online') {
           setOnline(ev.online)
           setPeople(ev.people ?? [])
@@ -296,13 +355,25 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
     button?.focus()
   }, [open])
 
+  // «Senere» gjelder til chatten lukkes. Neste gang den åpnes, spør den igjen.
+  useEffect(() => {
+    if (!open) {
+      setLater(false)
+      setNaming(false)
+      setNameError('')
+    }
+  }, [open])
+
   useEffect(() => {
     if (!notice) return
     const t = setTimeout(() => setNotice(''), 4000)
     return () => clearTimeout(t)
   }, [notice])
 
-  const me = seed ? nameFromSeed(seed) : ''
+  const me = named ?? (seed ? nameFromSeed(seed) : '')
+  const known = useMemo(() => userMap(users), [users])
+  const onlineNames = useMemo(() => new Set(people.map((p) => p.name.toLowerCase())), [people])
+  const tagOptions = useMemo(() => users.filter((u) => u !== username), [users, username])
   const unread = open || seen === null ? 0 : messages.filter((m) => m.id > seen && m.name !== me).length
   const connection = status === 'tilkoblet' ? `${online} på nett` : status === 'kobler' ? 'Kobler til …' : 'Frakoblet'
 
@@ -312,7 +383,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   }
 
   const send = () => {
-    const text = fixMentions(draft.trim())
+    const text = fixTags(fixMentions(draft.trim()), tagOptions)
     if (!text || ws.current?.readyState !== WebSocket.OPEN) return
     ws.current.send(JSON.stringify({ type: 'send', text }))
     setDraft('')
@@ -320,6 +391,16 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   }
 
   if (!hydrated) return null
+
+  const askName = status === 'tilkoblet' && (naming || (named !== null && !username && !later))
+  const saveName = (name: string) => {
+    const checked = checkUsername(name)
+    if (!checked.ok) return setNameError(nameErrors[checked.reason])
+    if (checked.name.toLowerCase() !== username?.toLowerCase() && known.has(checked.name.toLowerCase())) return setNameError(nameErrors['name-taken'])
+    if (ws.current?.readyState !== WebSocket.OPEN) return setNameError('Chatten er ikke tilkoblet.')
+    setNameError('')
+    ws.current.send(JSON.stringify({ type: 'set-name', name: checked.name }))
+  }
 
   const unreadLabel = unread === 1 ? ', 1 ny melding' : unread > 1 ? `, ${unread} nye meldinger` : ''
   if (!open)
@@ -366,7 +447,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
               </li>
             )}
             <li
-              className={`lc-msg ${head ? 'lc-first' : 'lc-cont'}${m.name === me ? ' lc-me' : ''}${m.name === BOT_NAME ? ' lc-bot' : ''}`}
+              className={`lc-msg ${head ? 'lc-first' : 'lc-cont'}${m.name === me ? ' lc-me' : ''}${m.name === BOT_NAME ? ' lc-bot' : ''}${isTag(m, me, username) ? ' lc-tagged' : ''}`}
               title={head ? undefined : time(m.at)}
             >
               {head ? (
@@ -399,13 +480,26 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
                 </button>
               ) : (
                 <span className="lc-text">
-                  <Mentions text={m.text} />
+                  <Mentions text={m.text} users={known} me={username} />
                 </span>
               )}
             </li>
           </Fragment>
         ))}
       </ol>
+      {askName ? (
+        <NameForm
+          current={username}
+          nextChange={nextChange}
+          error={nameError}
+          onSave={saveName}
+          onCancel={() => {
+            setNaming(false)
+            setLater(true)
+            setNameError('')
+          }}
+        />
+      ) : (
       <form
         className="lc-form"
         onSubmit={(e) => {
@@ -414,7 +508,12 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
         }}
       >
         <p className="lc-who" id="lc-who">
-          Du er <b style={{ '--lc-hue': nameHue(me) } as CSSProperties}>{me}</b>
+          Du er <b style={{ '--lc-hue': nameHue(me) } as CSSProperties}>{username ? `@${me}` : me}</b>
+          {status === 'tilkoblet' && named !== null && (
+            <button type="button" className="lc-rename" onClick={() => setNaming(true)}>
+              {username ? 'bytt navn' : 'velg brukernavn'}
+            </button>
+          )}
           <span className="lc-hint"> · spør @pilsbot</span>
         </p>
         <div className="lc-row">
@@ -422,6 +521,10 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
             id="lc-input"
             aria-label="Melding"
             aria-describedby="lc-who"
+            users={tagOptions}
+            known={known}
+            online={onlineNames}
+            me={username}
             value={draft}
             maxLength={MAX_LENGTH}
             placeholder={status === 'tilkoblet' ? 'Skriv en melding …' : 'Venter på tilkobling …'}
@@ -435,14 +538,25 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           {notice}
         </p>
       </form>
+      )}
       {viewing && <SnapshotDialog viewing={viewing} tools={snapshots} onClose={() => setViewing(null)} />}
     </aside>
   )
 }
 
-/** Teksten med @pilsbot fremhevet: fet, i Pilsbots farge, og bokstavene går i en bølge. */
-function Mentions({ text }: { text: string }) {
-  return splitMention(text).map((p, i) => (p.bot ? <Wave key={i} text={p.text} /> : p.text))
+/** Teksten med taggene fremhevet: @pilsbot i gull med en bølge, brukernavn i sin farge, og deg selv markert. */
+function Mentions({ text, users, me }: { text: string; users: ReadonlyMap<string, string>; me: string | null }) {
+  return splitTags(text, users).map((p, i) =>
+    p.tag === 'bot' ? (
+      <Wave key={i} text={p.text} />
+    ) : p.tag === 'user' ? (
+      <span key={i} className={`lc-tag${p.name === me ? ' lc-tag-me' : ''}`} style={{ '--lc-hue': nameHue(p.name!) } as CSSProperties}>
+        {p.text}
+      </span>
+    ) : (
+      p.text
+    ),
+  )
 }
 
 function Wave({ text }: { text: string }) {
@@ -459,20 +573,38 @@ function Wave({ text }: { text: string }) {
 
 const MIRRORED = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'borderLeftWidth', 'borderRightWidth', 'borderTopWidth', 'borderBottomWidth'] as const
 
+type MentionProps = {
+  value: string
+  onChange: (v: string) => void
+  /** Brukernavn man kan tagge (uten ditt eget). */
+  users: string[]
+  /** Alle brukernavn, med små bokstaver som nøkkel. */
+  known: ReadonlyMap<string, string>
+  /** Små bokstaver: de som er på nett, og kommer først i forslagene. */
+  online: ReadonlySet<string>
+  me: string | null
+}
+
 /**
- * Et vanlig tekstfelt med to ekstra ting for Pilsbot:
- * - Skrivehjelp: står markøren i et @-ord som ligner på pilsbot, vises forslaget over feltet. Tab eller Enter fyller inn.
- * - Når teksten tagger Pilsbot, tegnes den på nytt i et lag bak feltet med taggen fremhevet. Feltets egen tekst blir da
+ * Et vanlig tekstfelt med to ekstra ting for tagging:
+ * - Skrivehjelp: står markøren i et @-ord, vises forslag over feltet (Pilsbot og brukernavn, også ved skrivefeil).
+ *   Piltastene velger, og Tab eller Enter fyller inn.
+ * - Når teksten har tagger, tegnes den på nytt i et lag bak feltet med taggene fremhevet. Feltets egen tekst blir da
  *   gjennomsiktig. Laget kopierer fonten og avstandene fra feltet, så teksten ligger likt, og følger med når feltet scroller.
  */
-function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void } & Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'className'>) {
+function MentionInput({ value, onChange, users, known, online, me, ...rest }: MentionProps & Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'className'>) {
   const input = useRef<HTMLInputElement>(null)
   const mirror = useRef<HTMLDivElement>(null)
-  const active = mentionsBot(value)
+  const active = splitTags(value, known).some((p) => p.tag)
   const [caret, setCaret] = useState<number | null>(null)
   const [dismissed, setDismissed] = useState<number | null>(null)
+  const [selected, setSelected] = useState(0)
   const at = caret === null ? null : mentionAt(value, caret)
-  const suggest = at && suggestsBot(at.word) && dismissed !== at.start ? at : null
+  const options = at && dismissed !== at.start ? suggestTags(at.word, users, online) : []
+  const suggest = options.length ? at : null
+  const pick = Math.min(selected, options.length - 1)
+
+  useEffect(() => setSelected(0), [at?.start, at?.word])
 
   useEffect(() => {
     const i = input.current
@@ -491,9 +623,10 @@ function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (
 
   const readCaret = () => setCaret(input.current && document.activeElement === input.current ? input.current.selectionStart : null)
 
-  const complete = () => {
-    if (!suggest) return
-    const next = completeMention(value, suggest)
+  const complete = (index = pick) => {
+    const option = options[index]
+    if (!suggest || !option) return
+    const next = completeMention(value, suggest, option.name)
     onChange(next.text)
     setCaret(next.caret)
     requestAnimationFrame(() => {
@@ -505,21 +638,39 @@ function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (
   return (
     <span className="lc-field">
       {suggest && (
-        <button
-          type="button"
-          className="lc-suggest"
-          id="lc-suggest"
-          // Ikke ta fokuset fra feltet.
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={complete}
-        >
-          <span aria-hidden="true">🍺</span> <Wave text="@pilsbot" />
-          <span className="lc-suggest-key">Tab</span>
-        </button>
+        <ul className="lc-suggest" id="lc-suggest" role="listbox" aria-label="Forslag">
+          {options.map((o, i) => (
+            <li key={o.name} id={`lc-suggest-${i}`} role="option" aria-selected={i === pick}>
+              <button
+                type="button"
+                tabIndex={-1}
+                className={`lc-suggest-item${o.bot ? ' lc-suggest-bot' : ''}${i === pick ? ' lc-picked' : ''}`}
+                // Ikke ta fokuset fra feltet.
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setSelected(i)}
+                onClick={() => complete(i)}
+              >
+                {o.bot ? (
+                  <>
+                    <span aria-hidden="true">🍺</span> <Wave text="@pilsbot" />
+                  </>
+                ) : (
+                  <>
+                    <span className="lc-tag" style={{ '--lc-hue': nameHue(o.name) } as CSSProperties}>
+                      @{o.name}
+                    </span>
+                    {online.has(o.name.toLowerCase()) && <span className="lc-p-dot" title="På nett" />}
+                  </>
+                )}
+                {i === pick && <span className="lc-suggest-key">Tab</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
       {active && (
         <div ref={mirror} className="lc-mirror" aria-hidden="true">
-          <Mentions text={value} />
+          <Mentions text={value} users={known} me={me} />
         </div>
       )}
       <input
@@ -527,9 +678,11 @@ function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (
         className={`lc-input${active ? ' lc-input-tag' : ''}`}
         value={value}
         autoComplete="off"
+        role="combobox"
         aria-autocomplete="list"
         aria-controls={suggest ? 'lc-suggest' : undefined}
         aria-expanded={!!suggest}
+        aria-activedescendant={suggest ? `lc-suggest-${pick}` : undefined}
         onChange={(e) => {
           onChange(e.target.value)
           setCaret(e.target.selectionStart)
@@ -543,6 +696,10 @@ function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (
           if (e.key === 'Tab' || e.key === 'Enter') {
             e.preventDefault()
             complete()
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            const step = e.key === 'ArrowDown' ? 1 : -1
+            setSelected((pick + step + options.length) % options.length)
           } else if (e.key === 'Escape') {
             e.stopPropagation()
             setDismissed(suggest.start)
@@ -551,6 +708,59 @@ function MentionInput({ value, onChange, ...rest }: { value: string; onChange: (
         {...rest}
       />
     </span>
+  )
+}
+
+/** Velg eller bytt brukernavn. Vises i stedet for skrivefeltet. */
+function NameForm({ current, nextChange, error, onSave, onCancel }: { current: string | null; nextChange: number | null; error: string; onSave: (name: string) => void; onCancel: () => void }) {
+  const [value, setValue] = useState(current ?? '')
+  const field = useRef<HTMLInputElement>(null)
+  const locked = !!current && nextChange !== null && nextChange > Date.now()
+  useEffect(() => field.current?.focus(), [])
+  return (
+    <form
+      className="lc-form lc-name-form"
+      aria-labelledby="lc-name-title"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!locked) onSave(value)
+      }}
+    >
+      <p className="lc-name-title" id="lc-name-title">
+        {current ? 'Bytt brukernavn' : 'Velg et brukernavn'}
+      </p>
+      <p className="lc-who" id="lc-name-help">
+        {locked ? `Du kan bytte igjen ${day(nextChange!)}.` : 'Andre kan tagge deg med @navn. Du kan bytte det én gang i uken.'}
+      </p>
+      <div className="lc-row">
+        <span className="lc-at-field">
+          <span aria-hidden="true">@</span>
+          <input
+            ref={field}
+            className="lc-input"
+            aria-label="Brukernavn"
+            aria-describedby="lc-name-help"
+            value={value}
+            maxLength={MAX_NAME + 1}
+            autoComplete="off"
+            spellCheck={false}
+            disabled={locked}
+            placeholder="brukernavn"
+            onChange={(e) => setValue(e.target.value.replace(/\s/g, ''))}
+            onKeyDown={(e) => e.key === 'Escape' && onCancel()}
+          />
+        </span>
+        <button type="submit" className="lc-send" disabled={locked || !value.trim() || value === current}>
+          Lagre
+        </button>
+      </div>
+      <p className="lc-notice" role="status">
+        {error}
+      </p>
+      <button type="button" className="lc-rename lc-later" onClick={onCancel}>
+        {current ? 'Avbryt' : 'Senere'}
+      </button>
+    </form>
   )
 }
 

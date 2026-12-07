@@ -122,6 +122,21 @@ const objectResponse = (object: R2ObjectBody | null, fallback: string) => object
   })
   : error('not-found', 404)
 
+/**
+ * Konto-id-en bak cookien, for live chat: da følger brukernavnet kontoen til alle enheter. null uten konto, og hvis
+ * D1 ikke svarer (chatten skal virke likevel).
+ */
+export async function accountIdFromCookie(request: Request): Promise<string | null> {
+  const code = cookieCode(request.headers.get('cookie'))
+  if (!code) return null
+  try {
+    await initDb()
+    return (await accountByHash(await sha256(code)))?.id ?? null
+  } catch {
+    return null
+  }
+}
+
 async function handle(request: Request, url: URL): Promise<Response> {
   const { method } = request
   const path = url.pathname.slice(API.length)

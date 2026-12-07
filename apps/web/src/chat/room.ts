@@ -5,6 +5,9 @@
 // Lagrer navn, fag, tekst og tidspunkt for de siste MAX_ROWS meldingene, og de siste MAX_SNAPSHOTS delte notatsidene.
 // IP-en brukes bare til å bremse spam: den ligger som en hash i minnet og på tilkoblingen, og skrives aldri til lageret.
 //
+// Brukernavn (usernames.ts) ligger i tabellen `users`, med nøkkelen `k:<konto-id>` når man er logget inn (server.ts slår
+// opp kontoen fra cookien) og ellers `s:<chat-id>`. Logger man inn, flyttes navnet fra enheten til kontoen.
+//
 // Pilsbot (pilsbot.ts) svarer når en melding inneholder @pilsbot, innenfor det felles AI-budsjettet (src/ai/budget.ts).
 import { DurableObject } from 'cloudflare:workers'
 import {
@@ -26,6 +29,7 @@ import {
   within,
   type ChatMessage,
   type ClientEvent,
+  type Me,
   type Person,
   type ServerEvent,
 } from './rules'
@@ -39,12 +43,17 @@ import {
   type VoiceClientEvent, type VoiceLeft, type VoiceMember, type VoiceTrack, type VoiceUsage,
 } from './voice'
 import { planPulls } from './voice-room'
+import { FORGET_MS, MAX_USERS, NAME_CHANGE_MS, NAME_LIMIT, NAME_WINDOW_MS, checkUsername } from './usernames'
 
 type Voice = { id: string; pub: string; mid: string; sub?: string; pulls: VoiceTrack[]; muted: boolean; alive: number; awaiting?: boolean }
-type Attachment = { name: string; ip: string; from?: string; sent: number[]; snaps?: number[]; asks?: number[]; last?: string; voice?: Voice }
+type Attachment = { name: string; key: string; ip: string; names?: number[]; from?: string; sent: number[]; snaps?: number[]; asks?: number[]; last?: string; voice?: Voice }
 type Row = { id: number; name: string; text: string; at: number; src: string | null; snap_id: number | null; snap_title: string | null }
+type UserRow = { key: string; name: string; changed_at: number }
 type VoiceSocket = { ws: WebSocket; a: Attachment; voice: Voice }
 type VoiceClose = { session: string; mids: string[] }
+
+/** Konto-id-er fra D1 (crypto.randomUUID). */
+const KONTO_PATTERN = /^[0-9a-f-]{36}$/
 
 const ipKey = (ip: string) => {
   let h = 0x811c9dc5
@@ -75,6 +84,7 @@ export class ChatRoom extends DurableObject {
     if (!cols.includes('snap_title')) sql.exec('ALTER TABLE messages ADD COLUMN snap_title TEXT')
     if (!cols.includes('src')) sql.exec('ALTER TABLE messages ADD COLUMN src TEXT')
     sql.exec('CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL, at INTEGER NOT NULL)')
+    sql.exec('CREATE TABLE IF NOT EXISTS users (key TEXT PRIMARY KEY, name TEXT NOT NULL, lower TEXT NOT NULL UNIQUE, changed_at INTEGER NOT NULL, seen_at INTEGER NOT NULL)')
     sql.exec('CREATE TABLE IF NOT EXISTS voice_usage (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, month TEXT NOT NULL, monthBytes REAL NOT NULL, day TEXT NOT NULL, dayBytes REAL NOT NULL)')
     sql.exec('CREATE TABLE IF NOT EXISTS voice_measured (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, month TEXT NOT NULL, monthBytes REAL NOT NULL, day TEXT NOT NULL, dayBytes REAL NOT NULL)')
     sql.exec('CREATE TABLE IF NOT EXISTS voice_sessions (session TEXT PRIMARY KEY, at INTEGER NOT NULL)')
@@ -103,14 +113,16 @@ export class ChatRoom extends DurableObject {
     const params = new URL(request.url).searchParams
     const seed = params.get('id') ?? ''
     const fra = params.get('fra') ?? ''
+    const konto = params.get('konto') ?? ''
     if (!SEED_PATTERN.test(seed)) return new Response('Ugyldig id', { status: 400 })
 
     const { 0: client, 1: server } = new WebSocketPair()
     this.ctx.acceptWebSocket(server)
-    const name = nameFromSeed(seed)
+    const user = this.claimUser(seed, KONTO_PATTERN.test(konto) ? konto : null)
+    const me = this.me(user.row, seed)
     const from = SUBJECT_PATTERN.test(fra) ? fra : undefined
-    server.serializeAttachment({ name, ip: ipKey(request.headers.get('cf-connecting-ip') ?? 'ukjent'), from, sent: [] } satisfies Attachment)
-    this.send(server, { type: 'hello', name, messages: this.history(), ...this.presence() })
+    server.serializeAttachment({ name: me.name, key: user.key, ip: ipKey(request.headers.get('cf-connecting-ip') ?? 'ukjent'), from, sent: [] } satisfies Attachment)
+    this.send(server, { type: 'hello', ...me, users: this.users(), messages: this.history(), ...this.presence() })
     const voice = this.voiceEvent()
     this.send(server, voice)
     this.broadcastVoiceIfChanged(server)
@@ -131,6 +143,7 @@ export class ChatRoom extends DurableObject {
     if (this.sfu && this.lastVoiceOpen !== true) this.broadcastVoiceIfChanged()
     if (event?.type === 'get-snapshot') return this.getSnapshot(ws, event.id)
     if (event?.type === 'snapshot') return this.addSnapshot(ws, event.page)
+    if (event?.type === 'set-name') return this.setName(ws, event.name)
     switch (event?.type) {
       case 'voice-join':
       case 'voice-sync':
@@ -638,6 +651,79 @@ export class ChatRoom extends DurableObject {
     ws.serializeAttachment({ ...a, snaps: [...snaps, now] } satisfies Attachment)
     this.byIp.set(a.ip, [...ip, now])
     this.broadcast({ type: 'msg', message: { id, name: a.name, text, at: now, ...(a.from && { from: a.from }), snap: { id: snapId, title: page.title } } })
+  }
+
+  private userRow(key: string) {
+    return this.ctx.storage.sql.exec<UserRow>('SELECT key, name, changed_at FROM users WHERE key = ?', key).toArray()[0] ?? null
+  }
+
+  /**
+   * Brukernavnet til den som kobler til. Logget inn: kontoens navn. Har kontoen ikke noe navn ennå, tar den med seg
+   * navnet fra enheten; har den det, slettes enhetens navn så det blir ledig.
+   */
+  private claimUser(seed: string, konto: string | null): { key: string; row: UserRow | null } {
+    const { sql } = this.ctx.storage
+    const device = `s:${seed}`
+    let key = device
+    if (konto) {
+      key = `k:${konto}`
+      const own = this.userRow(key)
+      if (own) sql.exec('DELETE FROM users WHERE key = ?', device)
+      else sql.exec('UPDATE users SET key = ? WHERE key = ?', key, device)
+    }
+    sql.exec('UPDATE users SET seen_at = ? WHERE key = ?', Date.now(), key)
+    return { key, row: this.userRow(key) }
+  }
+
+  private me(row: UserRow | null, seed: string): Me {
+    if (!row) return { name: nameFromSeed(seed), username: null, nextChange: null }
+    const next = row.changed_at + NAME_CHANGE_MS
+    return { name: row.name, username: row.name, nextChange: next > Date.now() ? next : null }
+  }
+
+  /** Brukernavnene, de som var innom sist først. */
+  private users() {
+    return this.ctx.storage.sql
+      .exec<{ name: string }>('SELECT name FROM users ORDER BY seen_at DESC LIMIT ?', MAX_USERS)
+      .toArray()
+      .map((r) => r.name)
+  }
+
+  /** Setter eller bytter brukernavnet. Ledig, gyldig, og maks ett bytte per NAME_CHANGE_MS. */
+  private setName(ws: WebSocket, input: unknown) {
+    const a = ws.deserializeAttachment() as Attachment
+    const now = Date.now()
+    const tries = within(a.names ?? [], now, NAME_WINDOW_MS)
+    if (tries.length >= NAME_LIMIT) return this.send(ws, { type: 'name-error', reason: 'name-limit' })
+    ws.serializeAttachment({ ...a, names: [...tries, now] } satisfies Attachment)
+
+    const checked = checkUsername(input)
+    if (!checked.ok) return this.send(ws, { type: 'name-error', reason: checked.reason })
+    const { name } = checked
+    const { sql } = this.ctx.storage
+    const row = this.userRow(a.key)
+    if (row?.name === name) return this.send(ws, { type: 'me', ...this.me(row, '') })
+    if (row && now - row.changed_at < NAME_CHANGE_MS) return this.send(ws, { type: 'name-error', reason: 'name-wait', until: row.changed_at + NAME_CHANGE_MS })
+    sql.exec('DELETE FROM users WHERE seen_at < ?', now - FORGET_MS)
+    const owner = sql.exec<{ key: string }>('SELECT key FROM users WHERE lower = ?', name.toLowerCase()).toArray()[0]
+    if (owner && owner.key !== a.key) return this.send(ws, { type: 'name-error', reason: 'name-taken' })
+
+    if (row) sql.exec('UPDATE users SET name = ?, lower = ?, changed_at = ?, seen_at = ? WHERE key = ?', name, name.toLowerCase(), now, now, a.key)
+    else sql.exec('INSERT INTO users (key, name, lower, changed_at, seen_at) VALUES (?, ?, ?, ?, ?)', a.key, name, name.toLowerCase(), now, now)
+
+    // Alle fanene og enhetene med samme nøkkel får det nye navnet.
+    const me = this.me(this.userRow(a.key), '')
+    let inVoice = false
+    for (const other of this.ctx.getWebSockets()) {
+      const o = other.deserializeAttachment() as Attachment | null
+      if (o?.key !== a.key) continue
+      other.serializeAttachment({ ...o, name } satisfies Attachment)
+      inVoice ||= !!o.voice
+      this.send(other, { type: 'me', ...me })
+    }
+    this.broadcast({ type: 'users', users: this.users() })
+    this.broadcast({ type: 'online', ...this.presence() })
+    if (inVoice) this.broadcastVoice()
   }
 
   /** Spør Pilsbot om å svare på chatten. Ett kall om gangen og BOT_LIMIT per person; budsjettet passer run() på. */

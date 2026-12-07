@@ -1,6 +1,7 @@
 // Reglene for live chat: navn, grenser og meldingene mellom nettleser og server.
 // Ren kode uten Cloudflare-API-er, så nettleser, server og tester kan bruke den.
 import { MAX_SNAPSHOT_BYTES, type SnapshotPage } from './snapshot'
+import type { NameError } from './usernames'
 import type { VoiceClientEvent, VoiceError, VoiceServerEvent } from './voice'
 
 export const MAX_LENGTH = 300
@@ -31,9 +32,21 @@ export const SUBJECT_PATTERN = /^[a-z]{2,4}\d{4}$/
 /** Én person som er koblet til, med fagene de har åpne (samme navn i flere faner blir én person). */
 export type Person = { name: string; from: string[] }
 
+/**
+ * Hvem du er. `name` vises i chatten: brukernavnet, eller det tilfeldige navnet til du har valgt ett.
+ * `nextChange`: når brukernavnet kan byttes igjen (null hvis nå).
+ */
+export type Me = { name: string; username?: string | null; nextChange?: number | null }
+
 /** Fra server til nettleser. */
 export type ServerEvent =
-  | { type: 'hello'; name: string; messages: ChatMessage[]; online: number; people?: Person[] }
+  | ({ type: 'hello'; messages: ChatMessage[]; online: number; people?: Person[]; users?: string[] } & Me)
+  /** Til alle fanene til den som byttet navn. */
+  | ({ type: 'me' } & Me)
+  /** Alle brukernavn (de som var innom sist), til forslagene når man tagger. */
+  | { type: 'users'; users: string[] }
+  /** `until`: når navnet kan byttes igjen (ved name-wait). */
+  | { type: 'name-error'; reason: NameError; until?: number }
   | { type: 'msg'; message: ChatMessage }
   | { type: 'online'; online: number; people?: Person[] }
   | { type: 'snapshot'; id: number; page: SnapshotPage | null }
@@ -41,7 +54,7 @@ export type ServerEvent =
   | VoiceServerEvent
 
 /** Fra nettleser til server. */
-export type ClientEvent = { type: 'send'; text: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number } | VoiceClientEvent
+export type ClientEvent = { type: 'send'; text: string } | { type: 'set-name'; name: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number } | VoiceClientEvent
 
 /** Største WebSocket-melding serveren tar imot. */
 export const MAX_FRAME = MAX_SNAPSHOT_BYTES + 2_000
