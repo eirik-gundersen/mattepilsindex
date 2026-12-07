@@ -60,22 +60,22 @@ export function AskAI({ prompt, label }: { prompt: string; label: string }) {
   return (
     <span className="ask-ai" ref={ref}>
       {choice === 'kopier' ? (
-        <button type="button" className="btn btn-sm" onClick={copy} onContextMenu={openMenu} title={`Kopier bestillingen om ${label}. ${hint}`}>
+        <button type="button" className="ask-ai-btn" onClick={copy} onContextMenu={openMenu} title={`Kopier bestillingen om ${label}. ${hint}`}>
           {copied ? 'Kopiert ✓' : 'Kopier prompt'}
         </button>
       ) : choice ? (
         <a
-          className="btn btn-sm"
+          className="ask-ai-btn"
           href={bots[choice].url(prompt)}
           target="_blank"
           rel="noopener noreferrer"
           onContextMenu={openMenu}
           title={`Spør ${bots[choice].name} om ${label}. ${hint}`}
         >
-          Spør {bots[choice].name}
+          Spør {bots[choice].name} <span aria-hidden="true">↗</span>
         </a>
       ) : (
-        <button type="button" className="btn btn-sm" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} onContextMenu={openMenu}>
+        <button type="button" className="ask-ai-btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} onContextMenu={openMenu}>
           Spør KI
         </button>
       )}
