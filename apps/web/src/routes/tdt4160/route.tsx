@@ -1,5 +1,5 @@
 // Layout for TDT4160: skrivebordet med vinduene, oppgavelinja (øverst på PC og nederst på mobil)
-// og sidefoten med bytt fag, tilbakemelding og online lagring.
+// sidefoten med overskrift, lenker, tilbakemelding og online lagring, og det graverte landskapet under.
 import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { LiveChat } from '#/chat/LiveChat'
@@ -31,7 +31,7 @@ export const Route = createFileRoute('/tdt4160')({
       { rel: 'alternate', type: 'text/markdown', href: '/llms.txt', title: 'Innholdet som tekst for chatboter' },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap' },
+      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap' },
       { rel: 'stylesheet', href: katexCss },
       { rel: 'stylesheet', href: appCss },
     ],
@@ -79,16 +79,63 @@ function Layout() {
       <div id="innhold" className="desk">
         <Outlet />
         <footer className="foot">
-          <SwitchSubject className="foot-switch" />
-          <span className="foot-tools">
-              <AskChatbot className="btn btn-sm" />
-          </span>
-          <a href="/llms.txt">llms.txt</a>
-          <FeedbackButton from="TDT4160" />
-          <RestoreButton sync={sync} />
-          <SyncButton sync={sync} />
+          <div className="foot-hero">
+            <img className="foot-logo" src="/tdt4160/merke.svg" alt="" width={56} height={56} />
+            <p className="foot-head">
+              <span>TDT4160 Datamaskiner</span>
+              <span>Eksamensøving med fasit</span>
+            </p>
+            <span className="foot-cta">
+              <AskChatbot className="btn btn-primary" />
+              <SwitchSubject className="btn" />
+            </span>
+          </div>
+          <nav className="foot-cols" aria-label="Alle sider">
+            <div>
+              <h2>Øv</h2>
+              <ul>
+                {tasks.slice(0, 4).map((t) => (
+                  <li key={t.to}>
+                    <Link to={t.to}>{t.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>Verktøy</h2>
+              <ul>
+                {tasks.slice(4).map((t) => (
+                  <li key={t.to}>
+                    <Link to={t.to}>{t.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>Lagring og hjelp</h2>
+              <ul>
+                <li>
+                  <SyncButton sync={sync} />
+                </li>
+                <li>
+                  <RestoreButton sync={sync} />
+                </li>
+                <li>
+                  <FeedbackButton from="TDT4160" />
+                </li>
+                <li>
+                  <a href="/llms.txt">llms.txt</a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+          <div className="foot-base">
+            <span>Mattepils · eksamensøving per fag</span>
+            <Link to="/">mattepils.no</Link>
+          </div>
         </footer>
       </div>
+      <div className="scene" aria-hidden="true" />
       <LiveChat store={store} snapshots={snapshots} />
     </>
   )
