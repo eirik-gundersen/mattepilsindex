@@ -31,7 +31,7 @@ export const Route = createFileRoute('/tdt4160')({
       { rel: 'alternate', type: 'text/markdown', href: '/llms.txt', title: 'Innholdet som tekst for chatboter' },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap' },
+      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap' },
       { rel: 'stylesheet', href: katexCss },
       { rel: 'stylesheet', href: appCss },
     ],
@@ -80,7 +80,7 @@ function Layout() {
         <Outlet />
         <footer className="foot">
           <div className="foot-hero">
-            <img className="foot-logo" src="/tdt4160/merke.svg" alt="" width={56} height={56} />
+            <span className="brand-mark foot-logo" aria-hidden="true" />
             <p className="foot-head">
               <span>TDT4160 Datamaskiner</span>
               <span>Eksamensøving med fasit</span>

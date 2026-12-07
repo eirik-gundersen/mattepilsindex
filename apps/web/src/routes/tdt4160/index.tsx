@@ -50,39 +50,49 @@ function Prioritert() {
 
   return (
     <>
-      <h1 className="sr-only">TDT4160 Datamaskiner</h1>
-      <ul className="news" aria-label="Nytt">
-        {news.map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
-
-      <Win title="Fortsett" icon="star">
-        <div className="row">
-          {next ? (
-            <a
-              href={`#t-${next.id}`}
-              className="btn btn-primary"
-              onClick={(event) => {
-                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-                openTaskType(`t-${next.id}`)
-              }}
-            >
-              Neste: {next.title}
-            </a>
-          ) : (
-            <span>Alt krysset av.</span>
-          )}
-          {reviewCount > 0 && (
-            <Link to="/tdt4160/ov" search={{ modus: 'oppgaver', vurdering: 'repeter' }} className="btn">
-              Repeter ({reviewCount})
-            </Link>
-          )}
-          <Link to="/tdt4160/ov" search={{ modus: 'drill', type: drill }} className="btn">
-            Drill: {drills[drill].title}
-          </Link>
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-text">
+          <h1 id="hero-title">
+            TDT4160 Datamaskiner.
+            <span>Øv på det som kommer på eksamen.</span>
+          </h1>
+          <p className="hero-lede">Oppgavetypene er rangert etter hvor ofte og hvor tungt de kommer. Ta dem ovenfra, med fasit og drill.</p>
+          <ul className="news" aria-label="Nytt">
+            {news.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
         </div>
-      </Win>
+        <div className="hero-art">
+          <div className="hero-card">
+            <p className="hero-card-title">Fortsett</p>
+            <div className="row hero-actions">
+              {next ? (
+                <a
+                  href={`#t-${next.id}`}
+                  className="btn btn-primary"
+                  onClick={(event) => {
+                    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+                    openTaskType(`t-${next.id}`)
+                  }}
+                >
+                  Neste: {next.title}
+                </a>
+              ) : (
+                <span>Alt krysset av.</span>
+              )}
+              {reviewCount > 0 && (
+                <Link to="/tdt4160/ov" search={{ modus: 'oppgaver', vurdering: 'repeter' }} className="btn">
+                  Repeter ({reviewCount})
+                </Link>
+              )}
+              <Link to="/tdt4160/ov" search={{ modus: 'drill', type: drill }} className="btn">
+                Drill: {drills[drill].title}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="cols">
         <div className="stack">
