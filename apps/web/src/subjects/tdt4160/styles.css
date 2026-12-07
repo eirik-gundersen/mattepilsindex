@@ -3,11 +3,11 @@
 @import "./ux.css";
 @import "./notebook.css";
 
-/* TDT4160 · «Blåtrykk»: et rolig, drømmende papir. Varm bakgrunn med et svakt morgenlys (fersken, lavendel og
-   himmelblått), myke kort med store hjørner og diffuse skygger, nesten usynlige linjer og mye luft.
+/* TDT4160 · «Skissebok»: varmt papir med svakt rutenett og morgenlys, som en skissebok. Kort og knapper er tegnet med
+   blyantstreker og har en skravert skygge (skrå streker), som i de graverte bildene. Nesten skarpe hjørner.
    Kunsten står i egne innrammede bilder: graverte landskap i krem og koboltblått (public/tdt4160/himmel.svg øverst
-   på forsiden og landskap.svg nederst). Periwinkle er aksent: hovedknapper, valgt side og markering.
-   Instrument Serif til store overskrifter, Inter til tekst, IBM Plex Mono til kode.
+   på forsiden og landskap.svg nederst). Periwinkle er aksent, og valgt side er merket som med en markeringstusj.
+   Instrument Serif til store overskrifter, Caveat (håndskrift) til små etiketter, Inter til tekst, IBM Plex Mono til kode.
    Fargene er tokens på :root, med mørk modus under (to blokker: systemvalg og [data-theme='dark'], hold dem like).
    De gamle tokennavnene (--win, --lo, --dk, --hi, --sel …) brukes også av notebook.css, ux.css, riscv.css og sync.css,
    så de beholdes med nye verdier. Ingen Tailwind her. */
@@ -76,8 +76,15 @@
   --win-sh: 0 18px 40px -26px rgb(70 70 130 / 0.28), 0 1px 3px rgb(70 70 130 / 0.05);
   --gut: clamp(18px, 3.4vw, 36px);
   --bar-h: 56px;
-  --r: 16px;
-  --r-sm: 10px;
+  --r: 4px;
+  --r-sm: 3px;
+  /* Blyant: strekene rundt kort og knapper, og skraveringen i skyggene. */
+  --pencil: rgb(45 49 70 / 0.5);
+  --pencil-soft: rgb(45 49 70 / 0.22);
+  --hatch: repeating-linear-gradient(-45deg, var(--pencil-soft) 0 1px, transparent 1px 5px);
+  --grid: rgb(60 80 140 / 0.055);
+  --hl: #fbefb3;
+  --hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
@@ -94,6 +101,7 @@
     --orange: #e8a66a; --red: #ff8585; --green: #7fd6a3; --link: #aab6ff; --visited: #c6b8ff;
     --lime: #7fd6a3; --kan: #7fd6a3; --usikker: #f0c674; --nei: #ff8f8f; --ny: #4c4f63;
     --code-bg: #0f1019; --lcd: #23274a; --lcd-fg: #c9d1ff;
+    --pencil: rgb(230 228 240 / 0.45); --pencil-soft: rgb(230 228 240 / 0.16); --grid: rgb(180 190 255 / 0.04); --hl: #4a4220;
     --sh: 0 30px 60px -24px rgb(0 0 0 / 0.7); --win-sh: 0 18px 40px -22px rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
@@ -108,6 +116,7 @@
   --orange: #e8a66a; --red: #ff8585; --green: #7fd6a3; --link: #aab6ff; --visited: #c6b8ff;
   --lime: #7fd6a3; --kan: #7fd6a3; --usikker: #f0c674; --nei: #ff8f8f; --ny: #4c4f63;
   --code-bg: #0f1019; --lcd: #23274a; --lcd-fg: #c9d1ff;
+  --pencil: rgb(230 228 240 / 0.45); --pencil-soft: rgb(230 228 240 / 0.16); --grid: rgb(180 190 255 / 0.04); --hl: #4a4220;
   --sh: 0 30px 60px -24px rgb(0 0 0 / 0.7); --win-sh: 0 18px 40px -22px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
@@ -127,7 +136,10 @@ body {
   background-image:
     radial-gradient(60rem 36rem at 8% -8%, var(--glow-a), transparent 70%),
     radial-gradient(56rem 40rem at 96% 4%, var(--glow-b), transparent 70%),
-    radial-gradient(70rem 50rem at 50% 110%, var(--glow-c), transparent 70%);
+    radial-gradient(70rem 50rem at 50% 110%, var(--glow-c), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: auto, auto, auto, 24px 24px, 24px 24px;
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -210,7 +222,7 @@ pre.sunken { background: var(--code-bg); color: var(--code-fg); border-color: va
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 36px; padding: 6px 16px;
   background: var(--btn); color: var(--ink);
-  border: 1px solid var(--btn-line); border-radius: 999px;
+  border: 1px solid var(--btn-line); border-radius: var(--r);
   font-size: 0.875rem; font-weight: 500; line-height: 1.25; text-decoration: none; text-align: center; cursor: pointer;
   transition: background-color 100ms ease, color 100ms ease;
 }
@@ -267,7 +279,7 @@ a.btn, a.btn:visited { color: var(--ink); }
 .taskbar .task {
   position: relative; display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
   height: 34px; padding: 0 12px; white-space: nowrap;
-  color: var(--muted); text-decoration: none; border-radius: 999px;
+  color: var(--muted); text-decoration: none; border-radius: var(--r);
   font-size: 0.875rem; font-weight: 500;
 }
 .taskbar .task .ico { display: none; }
@@ -296,7 +308,7 @@ a.btn, a.btn:visited { color: var(--ink); }
 .hero-art {
   position: relative; min-height: clamp(360px, 38vw, 500px); padding: clamp(16px, 3vw, 28px);
   display: flex; align-items: flex-start; justify-content: flex-start;
-  border-radius: 28px 96px 28px 96px; overflow: hidden;
+  border-radius: var(--r); overflow: hidden;
   background: url('/tdt4160/himmel.svg') 0% 60% / auto 118% no-repeat, var(--cream);
   animation: drift 60s ease-in-out infinite alternate;
   /* Et tynt slør over bildet, så kortet og teksten får ro. */
@@ -309,13 +321,13 @@ a.btn, a.btn:visited { color: var(--ink); }
   width: min(26rem, 100%); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(10px) saturate(120%); -webkit-backdrop-filter: blur(10px) saturate(120%);
-  border: 1px solid color-mix(in srgb, var(--paper) 60%, transparent); border-radius: 22px; box-shadow: var(--sh);
+  border: 1px solid color-mix(in srgb, var(--paper) 60%, transparent); border-radius: var(--r); box-shadow: var(--sh);
 }
 .hero-card-title { font-family: var(--display); font-size: 1.5rem; line-height: 1.1; color: var(--strong); }
 .hero-actions .btn { white-space: normal; text-align: left; }
 @media (max-width: 56rem) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .hero-art { min-height: 400px; border-radius: 20px 56px 20px 56px; }
+  .hero-art { min-height: 400px; border-radius: var(--r); }
 }
 
 .news { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 0.875rem; }
@@ -323,7 +335,7 @@ a.btn, a.btn:visited { color: var(--ink); }
 .news li::before { content: ''; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); transform: translateY(-2px); }
 
 /* ── Merkelapper, nivåer, fremdrift ─────────────────────── */
-.tag { display: inline-block; padding: 0 9px; font-size: 0.6875rem; font-weight: 500; line-height: 1.8; background: var(--hover); color: var(--muted); border: 0; border-radius: 999px; white-space: nowrap; }
+.tag { display: inline-block; padding: 0 9px; font-size: 0.6875rem; font-weight: 500; line-height: 1.8; background: var(--hover); color: var(--muted); border: 0; border-radius: var(--r); white-space: nowrap; }
 .tag-hot { background: color-mix(in srgb, var(--orange) 16%, transparent); color: var(--orange); }
 .tag-new { background: var(--mark); color: var(--accent); font-weight: 600; }
 .tier-badge { display: inline-grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; border-radius: var(--r-sm); background: var(--mark); color: var(--accent); font: 700 0.875rem/1 var(--mono); }
@@ -339,8 +351,8 @@ a.btn, a.btn:visited { color: var(--ink); }
 .lvl-pick { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .lvl-pick .btn { gap: 6px; }
 
-.pbar { height: 5px; min-width: 6rem; background: var(--line); border-radius: 999px; overflow: hidden; }
-.pbar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b9a6f0, var(--accent)); }
+.pbar { height: 10px; min-width: 6rem; background: none; border: 1px solid var(--pencil); border-radius: var(--r-sm); overflow: hidden; }
+.pbar > i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--accent) 0 1.5px, transparent 1.5px 4px); }
 .pbar-label { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ── Lister ─────────────────────────────────────────────── */
@@ -399,7 +411,7 @@ a.icon-tile:visited { color: var(--ink); }
 .chip {
   display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 8px;
   font-size: 0.8125rem; color: var(--ink); text-decoration: none; white-space: normal;
-  background: var(--hover); border: 1px solid transparent; border-radius: 999px;
+  background: var(--hover); border: 1px solid transparent; border-radius: var(--r);
 }
 a.chip:visited { color: var(--ink); }
 .chip:hover { border-color: var(--accent); background: var(--mark); color: var(--strong); }
@@ -429,7 +441,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
 .field input, .input, .select {
   font: inherit; font-size: 0.9375rem; font-weight: 400; color: var(--ink); background: var(--paper);
-  border: 1px solid var(--btn-line); border-radius: 12px;
+  border: 1px solid var(--btn-line); border-radius: var(--r);
   padding: 4px 10px; min-height: 34px;
 }
 .field input, .input { width: 100%; }
@@ -444,10 +456,10 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
 .streak { font-family: var(--mono); font-weight: 700; }
 
 /* ── Faner (segmentert kontroll over et panel) ─────────── */
-.tabs { display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: calc(100% - 2 * var(--gut)); margin: 30px var(--gut) 0; padding: 4px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); border-radius: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: calc(100% - 2 * var(--gut)); margin: 30px var(--gut) 0; padding: 4px; border-radius: var(--r); background: var(--well); border: 1px solid var(--line); border-radius: var(--r); }
 .tabs a, .tabs button {
   padding: 5px 14px; font-size: 0.875rem; font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer;
-  background: none; border: 0; border-radius: 999px;
+  background: none; border: 0; border-radius: var(--r);
 }
 .tabs a:visited { color: var(--ink); }
 .tabs a:hover, .tabs button:hover { background: var(--hover); }
@@ -532,7 +544,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
    så fjellene står mot en himmel i koboltblått. */
 .scene {
   display: block; width: calc(100% - 2 * var(--gut)); max-width: 72rem; height: clamp(170px, 24vw, 320px); margin: 0 auto 24px;
-  border-radius: 28px 96px 28px 96px; overflow: hidden;
+  border-radius: var(--r); overflow: hidden;
   background: url('/tdt4160/landskap.svg') center bottom / cover no-repeat, linear-gradient(#8fa0e8, #c9c6f0 45%, #f6dccb 80%, #f2e7cf);
 }
 
@@ -580,24 +592,24 @@ a.anat:visited { color: var(--ink); }
 
 :root { --lc-w: 20rem; --lc-top: calc(var(--bar-h) + 16px); --lc-bottom: 16px; --lc-alert: var(--accent); }
 /* ── Live chat (src/chat) som et blått panel ────────────── */
-.lc { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--paper); box-shadow: var(--sh); font-size: 0.8125rem; }
+.lc { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--paper); box-shadow: var(--sh); font-size: 0.8125rem; }
 .lc-head { min-height: 44px; padding: 4px 8px 4px 14px; background: none; border-bottom: 1px solid var(--dash); }
 .lc-title { font-size: 0.875rem; font-weight: 600; }
-.lc-min { width: 28px; height: 28px; border: 0; border-radius: 7px; background: var(--hover); color: var(--ink); }
+.lc-min { width: 28px; height: 28px; border: 0; border-radius: var(--r); background: var(--hover); color: var(--ink); }
 .lc-min:hover { background: var(--bar); }
 .lc-log { background: none; }
 .lc-bot .lc-name { color: var(--orange); }
 .lc-mention { color: var(--orange); }
 .lc-from { border-color: var(--frame); border-radius: 4px; font-family: var(--mono); }
 .lc-form { border-top: 1px solid var(--dash); background: none; }
-.lc-input { border: 1px solid var(--btn-line); border-radius: 999px; padding-inline: 14px; background: var(--paper); color: var(--ink); font-size: 0.9375rem; min-height: 34px; }
+.lc-input { border: 1px solid var(--btn-line); border-radius: var(--r); padding-inline: 14px; background: var(--paper); color: var(--ink); font-size: 0.9375rem; min-height: 34px; }
 .lc-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
-.lc-send { min-height: 34px; border: 0; border-radius: 999px; padding-inline: 16px; background: var(--accent); color: var(--on-primary); }
-.lc-tab { min-height: 40px; border: 1px solid var(--line); border-radius: 999px; padding-inline: 16px; background: var(--paper); color: var(--ink); box-shadow: var(--sh); }
+.lc-send { min-height: 34px; border: 0; border-radius: var(--r); padding-inline: 16px; background: var(--accent); color: var(--on-primary); }
+.lc-tab { min-height: 40px; border: 1px solid var(--line); border-radius: var(--r); padding-inline: 16px; background: var(--paper); color: var(--ink); box-shadow: var(--sh); }
 .lc-tab:hover { background: var(--well); }
-.lc-badge { background: var(--accent); color: var(--on-primary); font-weight: 700; border-radius: 999px; }
+.lc-badge { background: var(--accent); color: var(--on-primary); font-weight: 700; border-radius: var(--r); }
 .lc-v-lobby, .lc-v-curtain { border-bottom: 1px solid var(--dash); }
-.lc-v-bar { border: 1px solid var(--frame); border-radius: 10px; background: var(--paper); box-shadow: var(--sh); }
+.lc-v-bar { border: 1px solid var(--frame); border-radius: var(--r); background: var(--paper); box-shadow: var(--sh); }
 .lc-v-button { border: 1px solid var(--btn-line); border-radius: var(--r-sm); background: var(--btn); color: var(--ink); }
 .lc-v-button:active, .lc-v-button[aria-pressed='true'] { background: var(--mark); color: var(--strong); }
 .lc-v-join { background: var(--accent); border-color: var(--accent); color: var(--on-primary); }
@@ -607,7 +619,7 @@ a.anat:visited { color: var(--ink); }
 .lc-v-tab-notice { border: 1px solid var(--frame); border-radius: var(--r); background: var(--paper); }
 .lc-snap { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .lc-snap:hover { background: var(--hover); }
-.lc-dialog { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--paper); }
+.lc-dialog { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--paper); }
 .lc-dialog::backdrop { background: rgb(15 19 38 / 0.45); }
 .lc-dialog-head { background: none; border-bottom: 1px solid var(--dash); }
 .lc-dialog-foot { border-top: 1px solid var(--dash); }
@@ -627,7 +639,7 @@ a.anat:visited { color: var(--ink); }
   .taskbar .task .task-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 0.6875rem; line-height: 1; }
   .tray { display: none; }
   .desk { padding-top: 0; }
-  .scene { margin-bottom: calc(var(--bar-h) + 16px); border-radius: 14px 40px 14px 40px; }
+  .scene { margin-bottom: calc(var(--bar-h) + 16px); border-radius: var(--r); }
 }
 @media (max-width: 24rem) {
   .taskbar .task { min-width: 0; padding: 0 2px; }
@@ -726,3 +738,65 @@ a.reg-label:hover { text-decoration: underline; }
 .desk > :nth-child(2), .cols > .stack > :nth-child(2) { animation-delay: 80ms; }
 .desk > :nth-child(3), .cols > .stack > :nth-child(3) { animation-delay: 160ms; }
 @media (prefers-reduced-motion: reduce) { .desk > *, .cols > .stack > * { animation: none; } }
+
+/* ── Skisse: blyantstreker og skraverte skygger ─────────── */
+/* Kortene får en blyantkant og en skravert skygge forskjøvet ned til høyre (::after bak kortet). */
+.tt, .win .win, .icon-tile, .lc, .tab-panel .sunken, .scene, .hero-art { position: relative; }
+.tt, .win .win, .icon-tile { border: 1.5px solid var(--pencil); box-shadow: none; background: var(--paper); }
+.tt[open] { box-shadow: none; }
+.tt::after, .win .win::after, .icon-tile::after, .hero-art::after, .scene::after {
+  content: ''; position: absolute; inset: 6px -6px -6px 6px; z-index: -1; pointer-events: none;
+  background: var(--hatch); border-radius: var(--r);
+}
+.tt:hover::after, .icon-tile:hover::after { inset: 8px -8px -8px 8px; }
+/* Kunstverkene: tegnet ramme og skravert skygge. Ingen overflow: hidden, så skyggen får plass. */
+.hero-art, .scene { overflow: visible; }
+.hero-art::after, .scene::after { inset: 9px -9px -9px 9px; }
+.hero-art, .scene { border: 1.5px solid var(--pencil); }
+.hero-card { border: 1.5px solid var(--pencil); border-radius: var(--r); box-shadow: 5px 5px 0 var(--pencil-soft); background: color-mix(in srgb, var(--paper) 92%, transparent); }
+
+/* Knapper: tegnet kant og en liten skygge som flytter seg når man peker på dem. */
+.btn { border: 1.5px solid var(--pencil); box-shadow: 2px 2px 0 var(--pencil-soft); transition: transform 90ms ease, box-shadow 90ms ease, background-color 90ms ease; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pencil-soft); background: var(--paper); }
+.btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--pencil-soft); }
+.btn-primary, a.btn-primary, a.btn-primary:visited { border-color: color-mix(in srgb, var(--accent) 60%, #000); box-shadow: 2px 2px 0 var(--pencil); }
+.btn-primary:hover { box-shadow: 3px 3px 0 var(--pencil); background: var(--accent-hi); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn:hover, .btn:active { transform: none; } }
+
+/* Merkelapper som små rammer, ikke piller. */
+.tag, .chip { background: none; border: 1px solid var(--pencil-soft); border-radius: var(--r-sm); }
+.tag-hot { border-color: color-mix(in srgb, var(--orange) 50%, transparent); }
+.tag-new { background: var(--hl); color: var(--strong); border-color: transparent; }
+.chip:hover { background: var(--hl); border-color: var(--pencil); }
+
+/* Valgt side og valgt fane: streket over med markeringstusj. */
+.taskbar .task[aria-current='page'], .tabs a[aria-current='page'], .tabs button[aria-pressed='true'] {
+  background: linear-gradient(100deg, transparent 2%, var(--hl) 4% 96%, transparent 98%) 0 62% / 100% 58% no-repeat;
+  color: var(--strong); box-shadow: none;
+}
+.tabs { background: none; border: 0; border-bottom: 1.5px solid var(--pencil-soft); border-radius: 0; padding: 0 0 2px; }
+.lvl-pick .btn[aria-pressed='true'], .btn[aria-pressed='true'], .btn.on { background: var(--hl); border-color: var(--pencil); color: var(--strong); }
+
+/* Små etiketter i håndskrift, som notater i margen. */
+.win-title .title, .hero-card-title, .foot-cols h2, .groupbox > .legend, .formula-name, .tt-body h3, .lc-title {
+  font-family: var(--hand); font-weight: 500; letter-spacing: 0;
+}
+.win-title .title { font-size: 1.375rem; line-height: 1.1; }
+.win-title h1.title { font-family: var(--display); }
+.hero-card-title { font-size: 1.625rem; }
+.foot-cols h2 { font-size: 1.25rem; }
+.groupbox > .legend { font-size: 1.125rem; top: 4px; }
+.formula-name { font-size: 1.125rem; }
+.tt-body h3 { font-size: 1.25rem; color: var(--muted); }
+.lc-title { font-size: 1.25rem; }
+
+/* Felt og innsatser: rett strek, ikke runde. */
+.field input, .input, .select, .lc-input, .fb-text { border: 1.5px solid var(--pencil-soft); border-radius: var(--r-sm); }
+.sunken { border: 1px dashed var(--pencil-soft); }
+.lc, .fb-panel, .lc-dialog, .lc-tab, .lc-v-bar { border: 1.5px solid var(--pencil); box-shadow: 5px 5px 0 var(--pencil-soft); }
+.reg-bits { border: 1.5px solid var(--pencil); }
+.anat-bar { border: 1.5px solid var(--pencil); background: var(--pencil); }
+.md-code, pre.sunken { border-radius: var(--r-sm); }
+/* Oppgavetypene står tett: kortere skygge, så den ikke treffer kortet under. */
+.tt::after { inset: 4px -4px -4px 4px; }
+.tt:hover::after { inset: 5px -5px -5px 5px; }
