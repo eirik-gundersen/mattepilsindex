@@ -52,11 +52,7 @@ function Prioritert() {
     <>
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-text">
-          <h1 id="hero-title">
-            TDT4160 Datamaskiner.
-            <span>Øv på det som kommer på eksamen.</span>
-          </h1>
-          <p className="hero-lede">Oppgavetypene er rangert etter hvor ofte og hvor tungt de kommer. Ta dem ovenfra, med fasit og drill.</p>
+          <h1 id="hero-title">TDT4160 Datamaskiner.</h1>
           <ul className="news" aria-label="Nytt">
             {news.map((n) => (
               <li key={n}>{n}</li>
