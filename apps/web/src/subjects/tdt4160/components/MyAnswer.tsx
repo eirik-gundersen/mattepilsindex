@@ -1,4 +1,5 @@
 // Ditt eget svar på en eksamensoppgave: et stort skrivefelt under oppgaven, og svaret vist under oppgaven etterpå.
+// Dobbeltklikk på svaret åpner det for redigering.
 // Lagres som raden answers/<eksamen>:<oppgave> ({ text }). Teksten er Md, så $…$ og ```-blokker vises pent.
 import { useEffect, useRef, useState } from 'react'
 import { LatexButton } from '#/shared/latex/LatexButton'
@@ -117,7 +118,14 @@ export function MyAnswer({ refKey, editing, setEditing }: { refKey: string; edit
           Rediger
         </button>
       </div>
-      <div className="my-answer-text">
+      <div
+        className="my-answer-text"
+        title="Dobbeltklikk for å redigere"
+        onDoubleClick={() => {
+          window.getSelection()?.removeAllRanges()
+          setEditing(true)
+        }}
+      >
         <Md>{saved}</Md>
       </div>
     </div>

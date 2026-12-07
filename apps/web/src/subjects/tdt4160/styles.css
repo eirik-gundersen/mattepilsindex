@@ -1056,7 +1056,7 @@ a.qf-all:hover { color: var(--strong); }
 .my-answer-head, .my-answer-bar { display: flex; align-items: center; gap: 10px; }
 .my-answer-label { font-size: 0.875rem; font-weight: 600; color: var(--accent); }
 .my-answer-status { color: var(--muted); font-size: 0.75rem; }
-.my-answer-text { min-width: 0; }
+.my-answer-text { min-width: 0; cursor: text; }
 .my-answer-text p { white-space: pre-line; }
 .my-answer-input {
   width: 100%; min-height: 200px; max-height: 70vh; padding: 12px 14px; resize: vertical;
