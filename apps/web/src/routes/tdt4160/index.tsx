@@ -136,6 +136,7 @@ function Prioritert() {
 
         <div className="stack">
           <Anatomy exams={recent} />
+          <div className="mid-art">
           <Win title="Drill" icon="computer">
             <ul className="icons">
               <li>
@@ -164,6 +165,7 @@ function Prioritert() {
               </li>
             </ul>
           </Win>
+          </div>
         </div>
       </div>
     </>

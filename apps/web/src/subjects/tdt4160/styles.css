@@ -105,7 +105,7 @@
     --sh: 0 30px 60px -24px rgb(0 0 0 / 0.7); --win-sh: 0 18px 40px -22px rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
-  :root:not([data-theme='light']) .hero-art, :root:not([data-theme='light']) .scene { box-shadow: inset 0 0 0 999px rgb(14 14 30 / 0.32); }
+  :root:not([data-theme='light']) .hero-art, :root:not([data-theme='light']) .scene, :root:not([data-theme='light']) .mid-art::before { box-shadow: inset 0 0 0 999px rgb(14 14 30 / 0.32); }
 }
 :root[data-theme='dark'] {
   --accent: #8a9bff; --accent-hi: #9dabff; --on-primary: #141629; --mark: #262a48;
@@ -120,7 +120,7 @@
   --sh: 0 30px 60px -24px rgb(0 0 0 / 0.7); --win-sh: 0 18px 40px -22px rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
-:root[data-theme='dark'] .hero-art, :root[data-theme='dark'] .scene { box-shadow: inset 0 0 0 999px rgb(14 14 30 / 0.32); }
+:root[data-theme='dark'] .hero-art, :root[data-theme='dark'] .scene, :root[data-theme='dark'] .mid-art::before { box-shadow: inset 0 0 0 999px rgb(14 14 30 / 0.32); }
 
 /* ── Grunnlag ───────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
@@ -315,6 +315,29 @@ a.btn, a.btn:visited { color: var(--ink); }
 /* Bildet glir sakte frem og tilbake, som skyer. */
 @keyframes drift { from { background-position: 30% 70%; } to { background-position: 70% 40%; } }
 @media (prefers-reduced-motion: reduce) { .hero-art { animation: none; background-size: cover; background-position: center; } }
+/* Maleri nr. 2: fyret i måneskinn i høyre kolonne. Det blir stående mens man ruller forbi oppgavetypene, og Drill-kortet flyter oppå. */
+.mid-art {
+  position: sticky; isolation: isolate; top: calc(var(--bar-h) + 20px); margin: 28px 18px 32px;
+  min-height: clamp(480px, calc(100vh - var(--bar-h) - 60px), 680px); padding: 12px; display: flex; flex-direction: column; justify-content: flex-end;
+  border: 1.5px solid var(--pencil); border-radius: var(--r);
+}
+/* Sticky lager en egen stablingskontekst, så bildet ligger i ::before (z -1) og den skraverte skyggen i ::after (z -2) bak det. */
+.mid-art::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: url('/tdt4160/fyr.svg') 52% 30% / auto 108% no-repeat, var(--cream);
+  box-shadow: inset 0 0 0 999px rgb(255 253 249 / 0.14);
+}
+.mid-art::after { content: ''; position: absolute; inset: 9px -9px -9px 9px; z-index: -2; pointer-events: none; background: var(--hatch); border-radius: var(--r); }
+.mid-art > .win { border: 1.5px solid var(--pencil); border-radius: var(--r); box-shadow: 5px 5px 0 var(--pencil-soft); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.mid-art > .win .win-title { padding-top: 12px; padding-inline: 12px; }
+.mid-art > .win .win-body { padding: 8px 10px 10px; }
+.mid-art .icons { grid-template-columns: 1fr 1fr; gap: 6px; }
+.mid-art .icon-tile { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 6px; min-height: 0; font-size: 0.8125rem; white-space: nowrap; }
+.mid-art .icon-tile::after { display: none; }
+.mid-art .ico-lg { width: 18px; height: 18px; flex-shrink: 0; }
+/* Høyre kolonne strekker seg like langt som venstre, så maleriet har plass til å bli stående. */
+@media (min-width: 60rem) { .cols > .stack:has(> .mid-art) { align-self: stretch; } }
+@media (max-width: 60rem) { .mid-art { position: relative; top: auto; min-height: 520px; } }
 .hero-card {
   width: min(26rem, 100%); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
   background: color-mix(in srgb, var(--paper) 88%, transparent);
