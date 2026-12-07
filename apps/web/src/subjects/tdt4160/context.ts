@@ -7,6 +7,7 @@ import { riscvExample } from './data/riscv-example'
 import { refcardMarkdown } from './data/refcard'
 import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
+import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, type Lecture } from './data/lectures'
 import { getTopic, topics } from './data/topics'
 import { tierInfo, type Exam, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
@@ -27,6 +28,17 @@ const about = [
   'Eksamenene fra og med høsten 2024 har samme pensum og emneansvarlig som nå. Typisk oppsett: maskinkode, kontrollsignaler i enkeltsykel- og flersykelprosessoren, ALU/multiplikator, flyttall, samlebånd, hurtigbuffer og AMAT, og teori om høyere ytelse og parallelle maskiner.',
   'Mange oppgaver kommer i par: først svaret, så «Forklar hvordan du kom frem til …», som rettes for seg. Riktig fremgangsmåte gir poeng selv om tallet er feil.',
 ]
+
+const lectureName = (l: Lecture) => (l.kind === 'gjest' ? l.title : `${l.code} ${l.title}`)
+
+function lectureMd(l: Lecture, link: Link) {
+  const ts = topicsOfLecture(l).flatMap((id) => getTopic(id) ?? [])
+  return join(
+    [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging, så innholdet i videoen finnes ikke som tekst her.'].filter(Boolean).join(' '),
+    section('Opptak', bullets(l.videos.map((v, i) => `${partName(l, i + 1) || 'Opptak'}${v.duration ? ` (${v.duration})` : ''}: ${panoptoViewer(v.panopto)}`))),
+    ts.length ? section('Temaer', bullets(ts.map((t) => `${topicLink(t, link)}: ${t.short}`))) : '',
+  )
+}
 
 function problemMd(p: Problem) {
   return join(
@@ -169,6 +181,42 @@ export const context = defineContext({
       render: ({ id }, { link }) => {
         const t = getTopic(id)
         return t ? topicMd(t, link) : null
+      },
+    },
+    {
+      path: '/video',
+      title: 'Video',
+      summary: 'Forelesningsopptakene i Panopto, med temaene hver forelesning hører til.',
+      render: (_, { link }) =>
+        join(
+          'Opptakene krever NTNU-innlogging i Panopto. Hver forelesning er normalt to timer (to videoer).',
+          ...lectureKinds.map((g) =>
+            section(
+              g.name,
+              join(
+                g.about,
+                bullets(
+                  lectures
+                    .filter((l) => groupOf(l) === g.kind)
+                    .map((l) => `${link(lectureName(l), `/video/${l.id}`)}${l.date ? ` (${fmtDate(l.date)})` : ''}${topicsOfLecture(l).length ? `: ${topicsOfLecture(l).map((t) => `T${t}`).join(', ')}` : ''}`),
+                ),
+              ),
+            ),
+          ),
+        ),
+    },
+    {
+      path: '/video/$id',
+      title: 'Forelesning',
+      summary: 'Ett forelesningsopptak: lenker til Panopto og temaene forelesningen hører til.',
+      label: ({ id }) => {
+        const l = getLecture(id)
+        return l ? lectureName(l) : id
+      },
+      list: () => lectures.map((l) => ({ id: l.id })),
+      render: ({ id }, { link }) => {
+        const l = getLecture(id)
+        return l ? lectureMd(l, link) : null
       },
     },
     {

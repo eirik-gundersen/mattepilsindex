@@ -7,6 +7,7 @@ import { useHydrated } from '#/shared/state/store'
 import { QuestionItem } from '#/subjects/tdt4160/components/Question'
 import { Dot, Progress, Win } from '#/subjects/tdt4160/components/ui'
 import { problemAnchor } from '#/subjects/tdt4160/data/exams'
+import { lectureOf } from '#/subjects/tdt4160/data/lectures'
 import { getTopic, topics } from '#/subjects/tdt4160/data/topics'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import type { Topic } from '#/subjects/tdt4160/data/types'
@@ -148,7 +149,7 @@ function TopicPage({ topic }: { topic: Topic }) {
           <Win title="Kilder" icon="notepad">
             <dl style={{ margin: 0, fontSize: '0.875rem', display: 'grid', gap: 6 }}>
               <Source label="Pensum" items={topic.chapters} />
-              <Source label="Forelesninger" items={topic.lectures} />
+              <Lectures items={topic.lectures} />
               <Source label="Øvinger" items={topic.exercises} />
               <Source label="Oppgaver i boka" items={topic.bookProblems} />
             </dl>
@@ -171,6 +172,33 @@ function TopicPage({ topic }: { topic: Topic }) {
         )}
       </div>
     </>
+  )
+}
+
+/** Forelesningene i temaet, med lenke til opptaket der det finnes. */
+function Lectures({ items }: { items: string[] }) {
+  if (!items.length) return null
+  return (
+    <div>
+      <dt style={{ fontWeight: 700 }}>Forelesninger</dt>
+      <dd style={{ margin: 0 }}>
+        {items.map((s, i) => {
+          const l = lectureOf(s)
+          return (
+            <span key={s}>
+              {i > 0 && ', '}
+              {l ? (
+                <Link to="/tdt4160/video/$id" params={{ id: l.id }} title="Se opptaket">
+                  {s}
+                </Link>
+              ) : (
+                s
+              )}
+            </span>
+          )
+        })}
+      </dd>
+    </div>
   )
 }
 

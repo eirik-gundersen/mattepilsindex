@@ -34,6 +34,8 @@ import { Route as Tdt4160NotaterIndexRouteImport } from './routes/tdt4160/notate
 import { Route as Tdt4160NotaterIdRouteImport } from './routes/tdt4160/notater.$id'
 import { Route as Tdt4160TemaIndexRouteImport } from './routes/tdt4160/tema.index'
 import { Route as Tdt4160TemaIdRouteImport } from './routes/tdt4160/tema.$id'
+import { Route as Tdt4160VideoIndexRouteImport } from './routes/tdt4160/video.index'
+import { Route as Tdt4160VideoIdRouteImport } from './routes/tdt4160/video.$id'
 import { Route as Ttk4115EksamenExamRouteImport } from './routes/ttk4115/eksamen.$exam'
 import { Route as Ttt4265NotaterIndexRouteImport } from './routes/ttt4265/notater.index'
 import { Route as Ttt4265NotaterIdRouteImport } from './routes/ttt4265/notater.$id'
@@ -169,6 +171,16 @@ const Tdt4160TemaIdRoute = Tdt4160TemaIdRouteImport.update({
   path: '/tema/$id',
   getParentRoute: () => Tdt4160RouteRoute,
 } as any)
+const Tdt4160VideoIndexRoute = Tdt4160VideoIndexRouteImport.update({
+  id: '/video/',
+  path: '/video/',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
+const Tdt4160VideoIdRoute = Tdt4160VideoIdRouteImport.update({
+  id: '/video/$id',
+  path: '/video/$id',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
 const Ttk4115EksamenExamRoute = Ttk4115EksamenExamRouteImport.update({
   id: '/eksamen/$exam',
   path: '/eksamen/$exam',
@@ -238,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/tdt4160/eksamen/$id': typeof Tdt4160EksamenIdRoute
   '/tdt4160/notater/$id': typeof Tdt4160NotaterIdRoute
   '/tdt4160/tema/$id': typeof Tdt4160TemaIdRoute
+  '/tdt4160/video/$id': typeof Tdt4160VideoIdRoute
   '/ttk4115/eksamen/$exam': typeof Ttk4115EksamenExamRoute
   '/ttt4265/notater/$id': typeof Ttt4265NotaterIdRoute
   '/ttt4265/pensum/$id': typeof Ttt4265PensumIdRoute
@@ -246,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/tdt4160/eksamen/': typeof Tdt4160EksamenIndexRoute
   '/tdt4160/notater/': typeof Tdt4160NotaterIndexRoute
   '/tdt4160/tema/': typeof Tdt4160TemaIndexRoute
+  '/tdt4160/video/': typeof Tdt4160VideoIndexRoute
   '/ttt4265/notater/': typeof Ttt4265NotaterIndexRoute
   '/ttt4265/pensum/': typeof Ttt4265PensumIndexRoute
   '/ttt4265/video/': typeof Ttt4265VideoIndexRoute
@@ -269,6 +283,7 @@ export interface FileRoutesByTo {
   '/tdt4160/eksamen/$id': typeof Tdt4160EksamenIdRoute
   '/tdt4160/notater/$id': typeof Tdt4160NotaterIdRoute
   '/tdt4160/tema/$id': typeof Tdt4160TemaIdRoute
+  '/tdt4160/video/$id': typeof Tdt4160VideoIdRoute
   '/ttk4115/eksamen/$exam': typeof Ttk4115EksamenExamRoute
   '/ttt4265/notater/$id': typeof Ttt4265NotaterIdRoute
   '/ttt4265/pensum/$id': typeof Ttt4265PensumIdRoute
@@ -277,6 +292,7 @@ export interface FileRoutesByTo {
   '/tdt4160/eksamen': typeof Tdt4160EksamenIndexRoute
   '/tdt4160/notater': typeof Tdt4160NotaterIndexRoute
   '/tdt4160/tema': typeof Tdt4160TemaIndexRoute
+  '/tdt4160/video': typeof Tdt4160VideoIndexRoute
   '/ttt4265/notater': typeof Ttt4265NotaterIndexRoute
   '/ttt4265/pensum': typeof Ttt4265PensumIndexRoute
   '/ttt4265/video': typeof Ttt4265VideoIndexRoute
@@ -306,6 +322,7 @@ export interface FileRoutesById {
   '/tdt4160/eksamen/$id': typeof Tdt4160EksamenIdRoute
   '/tdt4160/notater/$id': typeof Tdt4160NotaterIdRoute
   '/tdt4160/tema/$id': typeof Tdt4160TemaIdRoute
+  '/tdt4160/video/$id': typeof Tdt4160VideoIdRoute
   '/ttk4115/eksamen/$exam': typeof Ttk4115EksamenExamRoute
   '/ttt4265/notater/$id': typeof Ttt4265NotaterIdRoute
   '/ttt4265/pensum/$id': typeof Ttt4265PensumIdRoute
@@ -314,6 +331,7 @@ export interface FileRoutesById {
   '/tdt4160/eksamen/': typeof Tdt4160EksamenIndexRoute
   '/tdt4160/notater/': typeof Tdt4160NotaterIndexRoute
   '/tdt4160/tema/': typeof Tdt4160TemaIndexRoute
+  '/tdt4160/video/': typeof Tdt4160VideoIndexRoute
   '/ttt4265/notater/': typeof Ttt4265NotaterIndexRoute
   '/ttt4265/pensum/': typeof Ttt4265PensumIndexRoute
   '/ttt4265/video/': typeof Ttt4265VideoIndexRoute
@@ -344,6 +362,7 @@ export interface FileRouteTypes {
     | '/tdt4160/eksamen/$id'
     | '/tdt4160/notater/$id'
     | '/tdt4160/tema/$id'
+    | '/tdt4160/video/$id'
     | '/ttk4115/eksamen/$exam'
     | '/ttt4265/notater/$id'
     | '/ttt4265/pensum/$id'
@@ -352,6 +371,7 @@ export interface FileRouteTypes {
     | '/tdt4160/eksamen/'
     | '/tdt4160/notater/'
     | '/tdt4160/tema/'
+    | '/tdt4160/video/'
     | '/ttt4265/notater/'
     | '/ttt4265/pensum/'
     | '/ttt4265/video/'
@@ -375,6 +395,7 @@ export interface FileRouteTypes {
     | '/tdt4160/eksamen/$id'
     | '/tdt4160/notater/$id'
     | '/tdt4160/tema/$id'
+    | '/tdt4160/video/$id'
     | '/ttk4115/eksamen/$exam'
     | '/ttt4265/notater/$id'
     | '/ttt4265/pensum/$id'
@@ -383,6 +404,7 @@ export interface FileRouteTypes {
     | '/tdt4160/eksamen'
     | '/tdt4160/notater'
     | '/tdt4160/tema'
+    | '/tdt4160/video'
     | '/ttt4265/notater'
     | '/ttt4265/pensum'
     | '/ttt4265/video'
@@ -411,6 +433,7 @@ export interface FileRouteTypes {
     | '/tdt4160/eksamen/$id'
     | '/tdt4160/notater/$id'
     | '/tdt4160/tema/$id'
+    | '/tdt4160/video/$id'
     | '/ttk4115/eksamen/$exam'
     | '/ttt4265/notater/$id'
     | '/ttt4265/pensum/$id'
@@ -419,6 +442,7 @@ export interface FileRouteTypes {
     | '/tdt4160/eksamen/'
     | '/tdt4160/notater/'
     | '/tdt4160/tema/'
+    | '/tdt4160/video/'
     | '/ttt4265/notater/'
     | '/ttt4265/pensum/'
     | '/ttt4265/video/'
@@ -610,6 +634,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Tdt4160TemaIdRouteImport
       parentRoute: typeof Tdt4160RouteRoute
     }
+    '/tdt4160/video/': {
+      id: '/tdt4160/video/'
+      path: '/video'
+      fullPath: '/tdt4160/video/'
+      preLoaderRoute: typeof Tdt4160VideoIndexRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
+    '/tdt4160/video/$id': {
+      id: '/tdt4160/video/$id'
+      path: '/video/$id'
+      fullPath: '/tdt4160/video/$id'
+      preLoaderRoute: typeof Tdt4160VideoIdRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
     '/ttk4115/eksamen/$exam': {
       id: '/ttk4115/eksamen/$exam'
       path: '/eksamen/$exam'
@@ -699,8 +737,10 @@ interface Tdt4160RouteRouteChildren {
   Tdt4160IndexRoute: typeof Tdt4160IndexRoute
   Tdt4160EksamenIdRoute: typeof Tdt4160EksamenIdRoute
   Tdt4160TemaIdRoute: typeof Tdt4160TemaIdRoute
+  Tdt4160VideoIdRoute: typeof Tdt4160VideoIdRoute
   Tdt4160EksamenIndexRoute: typeof Tdt4160EksamenIndexRoute
   Tdt4160TemaIndexRoute: typeof Tdt4160TemaIndexRoute
+  Tdt4160VideoIndexRoute: typeof Tdt4160VideoIndexRoute
 }
 
 const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
@@ -712,8 +752,10 @@ const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
   Tdt4160IndexRoute: Tdt4160IndexRoute,
   Tdt4160EksamenIdRoute: Tdt4160EksamenIdRoute,
   Tdt4160TemaIdRoute: Tdt4160TemaIdRoute,
+  Tdt4160VideoIdRoute: Tdt4160VideoIdRoute,
   Tdt4160EksamenIndexRoute: Tdt4160EksamenIndexRoute,
   Tdt4160TemaIndexRoute: Tdt4160TemaIndexRoute,
+  Tdt4160VideoIndexRoute: Tdt4160VideoIndexRoute,
 }
 
 const Tdt4160RouteRouteWithChildren = Tdt4160RouteRoute._addFileChildren(

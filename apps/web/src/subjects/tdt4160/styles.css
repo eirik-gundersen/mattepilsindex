@@ -250,6 +250,7 @@ a.btn, a.btn:visited { color: var(--ink); }
 .ico-cards { --ico-c: #d77ae9; }
 .ico-notepad { --ico-c: #5fc77a; }
 .ico-pencil { --ico-c: var(--orange); }
+.ico-play { --ico-c: #e0607a; }
 .ico-computer { --ico-c: #3ad1b6; }
 .ico-chip { --ico-c: #6f8cff; }
 .ico-question { --ico-c: var(--yellow); }
@@ -1040,6 +1041,28 @@ a.qf-all:hover { color: var(--strong); }
 .ask-ai-menu a:hover, .ask-ai-menu a:focus-visible, .ask-ai-menu button:hover, .ask-ai-menu button:focus-visible { background: var(--hover); }
 .ask-ai-menu .on { background: var(--mark); color: var(--strong); }
 .ask-ai-hint { padding: 6px 10px 4px; border-top: 1px solid var(--line); margin-top: 4px; color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
+
+/* ── Video (routes/tdt4160/video.*) ───────────────────────── */
+.video-group { margin: 6px 0 0; font: 400 1.375rem/1.2 var(--display); color: var(--strong); }
+.video-group .muted { font: 400 0.8125rem var(--font); margin-left: 6px; }
+.video-code {
+  display: inline-grid; place-items: center; min-width: 38px; height: 28px; padding: 0 6px; border-radius: var(--r);
+  background: var(--hover); color: var(--muted); font: 600 0.75rem var(--mono); flex-shrink: 0;
+}
+.video-row.is-seen .video-code { background: color-mix(in srgb, var(--kan) 14%, transparent); color: var(--kan); }
+.video-row.is-seen .file-name { color: var(--muted); }
+.video-parts { gap: 6px; }
+.video-part { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font: 0.75rem var(--mono); font-variant-numeric: tabular-nums; }
+.video-part .ico { width: 15px; height: 15px; }
+.video-part.on { color: var(--kan); }
+.video-tabs { margin: 0; max-width: 100%; }
+.video-player { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #14151f; border-radius: var(--r); overflow: hidden; box-shadow: var(--win-sh); }
+.video-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-nav .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 40rem) {
+  .video-parts { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .video-nav { flex-direction: column; align-items: stretch; }
+}
 
 /* ── Ditt svar (components/MyAnswer.tsx) ──────────────────
    Knappen er lavmælt tekst som «Spør KI». Skrivefeltet er stort og rolig, og svaret vises etterpå med en strek i

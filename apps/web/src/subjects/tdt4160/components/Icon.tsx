@@ -56,6 +56,12 @@ const icons = {
       <rect className="p" x="9.5" y="9.5" width="5" height="5" rx="0.5" />
     </>
   ),
+  play: (
+    <>
+      <rect className="f" x="3" y="5" width="18" height="14" rx="2.5" />
+      <path className="p" d="M10 9.2v5.6l4.6-2.8z" />
+    </>
+  ),
   question: (
     <>
       <circle className="f" cx="12" cy="12" r="9" />

@@ -41,12 +41,13 @@ export const Route = createFileRoute('/tdt4160')({
   notFoundComponent: NotFound,
 })
 
-const tasks: { to: '/tdt4160' | '/tdt4160/tema' | '/tdt4160/eksamen' | '/tdt4160/ov' | '/tdt4160/formelark' | '/tdt4160/notater' | '/tdt4160/riscv'; label: string; icon: IconName; exact?: boolean }[] = [
+const tasks: { to: '/tdt4160' | '/tdt4160/tema' | '/tdt4160/eksamen' | '/tdt4160/ov' | '/tdt4160/formelark' | '/tdt4160/notater' | '/tdt4160/riscv' | '/tdt4160/video'; label: string; icon: IconName; exact?: boolean }[] = [
   { to: '/tdt4160', label: 'Prioritert', icon: 'star', exact: true },
   { to: '/tdt4160/eksamen', label: 'Eksamener', icon: 'floppy' },
   { to: '/tdt4160/tema', label: 'Temaer', icon: 'folder' },
   { to: '/tdt4160/ov', label: 'Øv', icon: 'joystick' },
   { to: '/tdt4160/formelark', label: 'Formelark', icon: 'notepad' },
+  { to: '/tdt4160/video', label: 'Video', icon: 'play' },
   { to: '/tdt4160/riscv', label: 'RISC-V', icon: 'chip' },
   { to: '/tdt4160/notater', label: 'Notater', icon: 'pencil' },
 ]
