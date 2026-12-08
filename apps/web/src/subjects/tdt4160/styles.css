@@ -10,7 +10,7 @@
    Instrument Serif til store overskrifter, Caveat (håndskrift) til små etiketter, Inter til tekst, IBM Plex Mono til kode.
    Fargene er tokens på :root, med mørk modus under (to blokker: systemvalg og [data-theme='dark'], hold dem like).
    De gamle tokennavnene (--win, --lo, --dk, --hi, --sel …) brukes også av notebook.css, ux.css, riscv.css og sync.css,
-   så de beholdes med nye verdier. Ingen Tailwind her. */
+   så de beholdes med nye verdier. Ditt svar og fasiten har et responsivt oppsett. Ingen Tailwind her. */
 
 :root {
   --cobalt: #1d40c6;
@@ -1138,6 +1138,19 @@ a.qf-all:hover { color: var(--strong); }
 }
 .my-answer-toggle:hover, .my-answer-toggle:focus-visible, .my-answer-toggle[aria-expanded='true'] { opacity: 1; color: var(--ink); background: var(--hover); }
 .my-answer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+.my-answer-flow { display: contents; }
+.my-answer-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.my-answer-rating { color: var(--muted); font-size: 0.8125rem; }
+@media (max-width: 44rem) {
+  .my-answer-comparison { grid-template-columns: minmax(0, 1fr); }
+}
 
 .my-answer { display: flex; flex-direction: column; gap: 8px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
 .my-answer-head, .my-answer-bar { display: flex; align-items: center; gap: 10px; }

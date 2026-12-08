@@ -1,4 +1,4 @@
-// Én eksamensoppgave: tekst, flervalg, fasit og egenvurdering.
+// Én eksamensoppgave med flervalg, sammenligning av svar og egenvurdering.
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Md } from '#/shared/components/Md'
@@ -7,7 +7,7 @@ import { problemAnchor, type ProblemRef } from '../data/exams'
 import { topicNames } from '../data/topics'
 import type { Problem, Section } from '../data/types'
 import { usePracticeShortcuts } from '../lib/practice-shortcuts'
-import { setProblemLevel, store, type ChoiceEvent, type Level, type ProblemState } from '../lib/store'
+import { setProblemLevel, store, type AnswerState, type ChoiceEvent, type Level, type ProblemState } from '../lib/store'
 import { AskAI, askPrompt } from './AskAI'
 import { MyAnswer, MyAnswerToggle } from './MyAnswer'
 import { LevelPicker } from './ui'
@@ -34,11 +34,14 @@ export function ProblemCard({
 }) {
   const hydrated = useHydrated()
   const row = store.useRow<ProblemState>('problems', p.key)
+  const savedAnswer = store.useRow<AnswerState>('answers', p.key)
+  const hasAnswer = hydrated && !!savedAnswer?.text?.trim()
   const [localOpen, setLocalOpen] = useState(false)
   // Hvilken oppgave skrivefeltet er åpent for, så det lukkes når øvingen bytter oppgave.
   const [writingKey, setWritingKey] = useState<string | null>(null)
   const writing = writingKey === p.key
   const open = !locked && (answer?.open ?? localOpen)
+  const comparing = open && hasAnswer && !writing
   const setOpen = answer?.setOpen ?? setLocalOpen
   const toggleAnswer = () => {
     if (!locked) setOpen(!open)
@@ -49,6 +52,15 @@ export function ProblemCard({
   }
   usePracticeShortcuts(hydrated ? onNext : undefined, toggleAnswer, rate)
   const { problem, exam } = p
+
+  const levelPicker = (
+    <LevelPicker
+      label={comparing ? 'Hvordan gikk det?' : `Hvor godt kan du oppgave ${problem.id}?`}
+      level={hydrated ? row?.level : undefined}
+      disabled={!hydrated}
+      onChange={rate}
+    />
+  )
 
   return (
     <article className={`sunken prob stack${hidden ? ' ux-hidden' : ''}`} id={problemAnchor(problem.id)} style={{ gap: 10 }} aria-labelledby={`h-${problemAnchor(problem.id)}`}>
@@ -75,29 +87,37 @@ export function ProblemCard({
             {open ? 'Skjul fasit' : 'Vis fasit'}
           </button>
         )}
-        <MyAnswerToggle refKey={p.key} open={writing} onToggle={() => setWritingKey(writing ? null : p.key)} />
+        <MyAnswerToggle hasAnswer={hasAnswer} open={writing} onToggle={() => setWritingKey(writing ? null : p.key)} />
         {!locked && <AskAI label={`oppgave ${problem.id}`} prompt={askPrompt(`/eksamen/${exam.id}`, `oppgave ${problem.id} (${exam.title})`, problem.q)} />}
         <span style={{ flex: 1 }} />
-        <LevelPicker
-          label={`Hvor godt kan du oppgave ${problem.id}?`}
-          level={hydrated ? row?.level : undefined}
-          disabled={!hydrated}
-          onChange={rate}
-        />
+        {!comparing && levelPicker}
       </div>
 
-      <MyAnswer key={p.key} refKey={p.key} editing={writing} setEditing={(v) => setWritingKey(v ? p.key : null)} />
-
-      {open && (
-        <div className="answer">
-          <span className="answer-label">Fasit</span>
-          <Md>{problem.answer}</Md>
-          {problem.explain && (
-            <>
-              <span className="answer-label">Fremgangsmåte</span>
-              <Md>{problem.explain}</Md>
-            </>
-          )}
+      <div className={comparing ? 'my-answer-comparison' : 'my-answer-flow'}>
+        <MyAnswer
+          key={p.key}
+          refKey={p.key}
+          row={hydrated ? savedAnswer : undefined}
+          editing={writing}
+          setEditing={(v) => setWritingKey(v ? p.key : null)}
+        />
+        {open && (
+          <div className="answer">
+            <span className="answer-label">Fasit</span>
+            <Md>{problem.answer}</Md>
+            {problem.explain && (
+              <>
+                <span className="answer-label">Fremgangsmåte</span>
+                <Md>{problem.explain}</Md>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      {comparing && (
+        <div className="row my-answer-rating">
+          <span>Hvordan gikk det?</span>
+          {levelPicker}
         </div>
       )}
     </article>

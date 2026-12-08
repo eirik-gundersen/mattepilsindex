@@ -1,31 +1,31 @@
-// Ditt eget svar på en eksamensoppgave: et stort skrivefelt under oppgaven, og svaret vist under oppgaven etterpå.
+// Skrivefelt og visning av ditt eget svar, også ved siden av fasiten.
 // Dobbeltklikk på svaret åpner det for redigering.
 // Lagres som raden answers/<eksamen>:<oppgave> ({ text }). Teksten er Md, så $…$ og ```-blokker vises pent.
 import { useEffect, useRef, useState } from 'react'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { Md } from '#/shared/components/Md'
-import { useHydrated } from '#/shared/state/store'
+import type { Row } from '#/shared/state/store'
 import { store, type AnswerState } from '../lib/store'
 
 const SAVE_MS = 500
 
 /** Knappen i raden under oppgaven. Viser om du har skrevet noe. */
-export function MyAnswerToggle({ refKey, open, onToggle }: { refKey: string; open: boolean; onToggle: () => void }) {
-  const hydrated = useHydrated()
-  const row = store.useRow<AnswerState>('answers', refKey)
-  const has = hydrated && !!row?.text?.trim()
+export function MyAnswerToggle({ hasAnswer, open, onToggle }: { hasAnswer: boolean; open: boolean; onToggle: () => void }) {
   return (
     <button type="button" className="my-answer-toggle" aria-expanded={open} onClick={onToggle}>
-      {open ? 'Ferdig' : has ? 'Ditt svar' : 'Skriv svar'}
-      {has && !open && <i className="my-answer-dot" aria-label="(lagret)" />}
+      {open ? 'Ferdig' : hasAnswer ? 'Ditt svar' : 'Skriv svar'}
+      {hasAnswer && !open && <i className="my-answer-dot" aria-label="(lagret)" />}
     </button>
   )
 }
 
-export function MyAnswer({ refKey, editing, setEditing }: { refKey: string; editing: boolean; setEditing: (v: boolean) => void }) {
-  const hydrated = useHydrated()
-  const row = store.useRow<AnswerState>('answers', refKey)
-  const saved = hydrated ? (row?.text ?? '') : ''
+export function MyAnswer({ refKey, row, editing, setEditing }: {
+  refKey: string
+  row: Row<AnswerState> | undefined
+  editing: boolean
+  setEditing: (v: boolean) => void
+}) {
+  const saved = row?.text ?? ''
   const [draft, setDraft] = useState(saved)
   const [status, setStatus] = useState<'lagret' | 'lagrer' | ''>('')
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
