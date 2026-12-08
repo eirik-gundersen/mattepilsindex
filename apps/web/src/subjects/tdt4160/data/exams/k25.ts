@@ -91,15 +91,8 @@ I oppgave 1 trekker sensor ikke poeng for ombyttet rs1 og rs2. Riktig tallverdi 
 2. x11 er baseregisteret rs1. Verdien som skal lagres, kommer fra x15, altså rs2.
 3. Avviket 32 har bare bit 5 satt. Del 0000 0010 0000 i de nederste 5 og de øverste 7 bitene, i feltene oppgaven ber om.`,
         },
-        {
-          id: '1.4',
-          points: 0,
-          topic: '2',
-          kind: 'forklar',
-          q: String.raw`Oppgi eventuelle antagelser her:`,
-          answer: String.raw`Dette feltet er til eventuelle antagelser og gir 0 poeng. Sensorveiledningen oppgir ingen fasit for feltet.`,
-        },
       ],
+      assumptions: { id: '1.4', q: String.raw`Oppgi eventuelle antagelser her:` },
     },
     {
       num: '2',

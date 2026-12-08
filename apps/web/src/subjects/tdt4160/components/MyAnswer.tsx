@@ -139,7 +139,7 @@ export function AnswerFields({ refKey, fields, row, showFasit }: {
  * Tekstboksen for forklaringer. Den er åpen hele tiden. Når fasiten er åpen, vises svaret ferdig formatert ved siden av
  * den (`editing` false), og «Rediger» eller dobbeltklikk åpner det igjen.
  */
-export function MyAnswer({ refKey, row, editing, onEdit, onDone }: {
+export function MyAnswer({ refKey, row, editing, onEdit, onDone, placeholder }: {
   refKey: string
   row: Row<AnswerState> | undefined
   editing: boolean
@@ -147,6 +147,7 @@ export function MyAnswer({ refKey, row, editing, onEdit, onDone }: {
   onEdit: () => void
   /** Tilbake til visningen ved siden av fasiten. Mangler når fasiten er skjult. */
   onDone?: () => void
+  placeholder?: string
 }) {
   const saved = row?.text ?? ''
   const [draft, setDraft] = useState(saved)
@@ -216,7 +217,7 @@ export function MyAnswer({ refKey, row, editing, onEdit, onDone }: {
               onDone()
             }
           }}
-          placeholder="Skriv svaret ditt her. $formler$ og ```kode``` vises pent ved siden av fasiten."
+          placeholder={placeholder ?? 'Skriv svaret ditt her. $formler$ og ```kode``` vises pent ved siden av fasiten.'}
           spellCheck={false}
           aria-label="Ditt svar"
         />

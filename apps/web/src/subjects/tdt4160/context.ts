@@ -63,7 +63,7 @@ function examMd(e: Exam) {
   return join(
     `${relevanceInfo[e.relevance].name}. ${e.about}${examPoints(e) ? ` Totalt ${examPoints(e)} poeng.` : ''}`,
     `PDF-ene ligger i Canvas (krever innlogging): [oppgaver](${e.links.questions}), [sensorveiledning](${e.links.solution})${e.links.attachment ? `, [vedlegg](${e.links.attachment})` : ''}.`,
-    ...e.sections.map((s) => join(`## Oppgave ${s.num}: ${s.title}`, s.context ?? '', ...s.problems.map(problemMd))),
+    ...e.sections.map((s) => join(`## Oppgave ${s.num}: ${s.title}`, s.context ?? '', ...s.problems.map(problemMd), s.assumptions ? `### ${s.assumptions.id}: felt for antagelser (0 p)\n\n${s.assumptions.q} Frivillig, ingen fasit.` : '')),
   )
 }
 

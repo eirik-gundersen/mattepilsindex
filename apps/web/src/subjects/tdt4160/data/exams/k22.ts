@@ -458,16 +458,8 @@ Hvilke 2 elementer i mikroarkitekturen må legges til i figuren for å kunne for
           explain: String.raw`Samtidig som IR kopieres til TIR, velger styringen mikroadresse 42 for neste henting. Adressen gjelder mikroinstruksjonslageret. En mikroteller eller enhet for valg av neste mikroadresse må derfor kunne velge 42, og det hentede mikroinstruksjonsordet gir kontrollsignalene.`,
           outOfScope: 'Mikroprogrammering av UFF2 fra tidligere pensum.',
         },
-        {
-          id: '7.3',
-          topic: '4',
-          kind: 'forklar',
-          q: String.raw`Her kan du skrive inn antagelser du gjorde i Mikroarkitektur oppgave 1 (forrige oppgave).`,
-          answer: String.raw`Frivillig merknad til oppgave 6.`,
-          explain: String.raw`For eksempel kan du oppgi at minneoperasjonen begynner etter at MAR og eventuelt MDR har tatt inn verdiene fra samme mikroinstruksjon.`,
-          outOfScope: 'Mikroprogrammering av UFF2 fra tidligere pensum.',
-        },
       ],
+      assumptions: { id: '7.3', q: String.raw`Her kan du skrive inn antagelser du gjorde i Mikroarkitektur oppgave 1 (forrige oppgave).` },
     },
     {
       num: '8',

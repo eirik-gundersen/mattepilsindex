@@ -3,7 +3,7 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { ExamClock, duration, useExamTimer } from '#/subjects/tdt4160/components/ExamTimer'
-import { ProblemCard, SectionContext } from '#/subjects/tdt4160/components/Problem'
+import { ProblemCard, SectionAssumptions, SectionContext } from '#/subjects/tdt4160/components/Problem'
 import { Progress, Win } from '#/subjects/tdt4160/components/ui'
 import { examPoints, exams, getExam, problemAnchor } from '#/subjects/tdt4160/data/exams'
 import type { Exam } from '#/subjects/tdt4160/data/types'
@@ -163,6 +163,7 @@ function ExamPage({ exam }: { exam: Exam }) {
               }}
             />
           ))}
+          <SectionAssumptions examId={exam.id} section={s} />
         </Win>
       ))}
 

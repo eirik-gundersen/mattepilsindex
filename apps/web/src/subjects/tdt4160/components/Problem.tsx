@@ -200,6 +200,22 @@ function Choices({ refKey, problem, locked, onCheck }: { refKey: string; problem
   )
 }
 
+/** Feltet for antagelser etter seksjonen, som i Inspera. Ingen fasit eller vurdering, og det telles ikke. */
+export function SectionAssumptions({ examId, section }: { examId: string; section: Section }) {
+  const hydrated = useHydrated()
+  const a = section.assumptions
+  const row = store.useRow<AnswerState>('answers', a ? `${examId}:${a.id}` : '')
+  if (!a) return null
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <span className="muted" style={{ fontSize: '0.875rem' }}>
+        {a.q} <span className="prob-pts">0 p</span>
+      </span>
+      <MyAnswer refKey={`${examId}:${a.id}`} row={hydrated ? row : undefined} editing onEdit={() => {}} placeholder="Antagelser til sensor, hvis du har noen." />
+    </div>
+  )
+}
+
 /** Det som gjelder alle deloppgavene i en seksjon: figur, tabeller, kode. */
 export function SectionContext({ section }: { section: Section }) {
   if (!section.context) return null

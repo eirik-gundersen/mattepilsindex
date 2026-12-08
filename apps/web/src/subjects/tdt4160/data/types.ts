@@ -85,6 +85,11 @@ export type Section = {
    */
   context?: string
   problems: Problem[]
+  /**
+   * Feltet «Oppgi eventuelle antagelser her» (0 p) som Inspera har etter noen seksjoner. Det er ingen oppgave: ingen
+   * fasit, telles ikke og kommer ikke i Øv. `id` er nummeret i settet, og svaret lagres som answers/<eksamen>:<id>.
+   */
+  assumptions?: { id: string; q: string }
 }
 
 export type ProblemKind =
