@@ -13,10 +13,13 @@ export type Subject = {
   kind: 'app' | 'external'
   /** Adressen faget har i dag, hvis det ikke ligger på <code>.mattepils.no ennå. For fag i appen gjelder den bare i produksjon. */
   url?: string
+  /** Faget er ute på subdomenet sitt, men vises ikke på forsiden. */
+  hidden?: boolean
 }
 
 export const subjects = [
-  { code: 'tdt4110', name: 'ITGK', kind: 'app' },
+  // Skjult på forsiden til brukeren vil vise det. Ligger fortsatt på tdt4110.mattepils.no.
+  { code: 'tdt4110', name: 'ITGK', kind: 'app', hidden: true },
   { code: 'tdt4160', name: 'Datamaskiner', kind: 'app' },
   { code: 'ttt4265', name: 'Elektronisk systemdesign II', kind: 'app' },
   // Peker til den gamle Worker-en på ttk.mattepils.no til ttk4115.mattepils.no er koblet til denne appen (docs/overgang.md).

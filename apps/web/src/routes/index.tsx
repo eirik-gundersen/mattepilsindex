@@ -11,6 +11,9 @@ import { useEffect, useState } from 'react'
 import { cookieDomain, subjectHref } from '#/hosts'
 import { FeedbackButton } from '#/feedback/FeedbackButton'
 import { getSubject, subjects } from '#/subjects'
+
+/** Fagene som vises på forsiden. Skjulte fag (hidden) er ute på subdomenet sitt, men ikke her. */
+const visible = subjects.filter((s) => !('hidden' in s && s.hidden))
 import indexCss from '#/index.css?url'
 
 const COOKIE = 'fag'
@@ -76,7 +79,7 @@ function Index() {
         <p className="ix-sub">Velg fag</p>
       </header>
       <nav className="ix-grid" aria-label="Fag">
-        {subjects.map((s, i) => (
+        {visible.map((s, i) => (
           <SubjectButton key={s.code} code={s.code} host={host} index={i} remembered={remembered === s.code} onClick={() => remember && choose(s.code)} />
         ))}
       </nav>
@@ -182,7 +185,7 @@ function Opening({ code, host, onCancel }: { code: string; host: string; onCance
         Åpner {code.toUpperCase()} …
       </p>
       <div className="ix-open-btn">
-        <SubjectButton code={code} host={host} index={subjects.findIndex((s) => s.code === code)} big />
+        <SubjectButton code={code} host={host} index={Math.max(0, visible.findIndex((s) => s.code === code))} big />
       </div>
       <div className={running ? 'ix-bar ix-bar-run' : 'ix-bar'} style={{ '--ms': `${OPEN_DELAY_MS}ms` } as React.CSSProperties}>
         <span />
