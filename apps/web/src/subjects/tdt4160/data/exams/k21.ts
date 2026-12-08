@@ -160,7 +160,9 @@ const exam: Exam = {
           topic: '3',
           kind: 'svar',
           q: String.raw`Angi hvilket 16-bit mønster som må påtrykkes datainngangene (i15 – i0) på MUX 1 for å oppfylle det ønskede adresseområdet for RAM 1 i adresserommet. Angi svaret på binær form i følgende rekkefølge i15i14i13…i2i1i0, f.eks. 0000000010101010. Angi bare verdier for et 16-bit ord, uten mellomrom.`,
-          answer: String.raw`0000001110000000`,
+          fields: [
+            { label: 'MUX 1', answer: '0000001110000000' },
+          ],
           explain: String.raw`Sett i7, i8 og i9 til 1 og alle andre innganger til 0. Da blir CE høy bare ved adressene 0x7, 0x8 og 0x9.`,
         },
         {
@@ -168,7 +170,9 @@ const exam: Exam = {
           topic: '3',
           kind: 'svar',
           q: String.raw`Angi hvilket 16-bit mønster som må påtrykkes datainngangene (i15 – i0) på MUX 2 for å oppfylle det ønskede adresseområdet for RAM 2 i adresserommet. Angi svaret på binær form i følgende rekkefølge i15i14i13…i2i1i0, f.eks. 0000000010101010. Angi bare verdier for et 16-bit ord, uten mellomrom.`,
-          answer: String.raw`1111110000000000`,
+          fields: [
+            { label: 'MUX 2', answer: '1111110000000000' },
+          ],
           explain: String.raw`0xA–0xF velger inngangene i10–i15. Sett disse til 1 og resten til 0.`,
         },
         {
@@ -194,7 +198,9 @@ const exam: Exam = {
           topic: '3',
           kind: 'svar',
           q: String.raw`Hva er den totale mengden byte som er tilgjengelig for systemet (totalt antall byte som kan leses/skrives i RAM 1 og RAM 2 til sammen)?`,
-          answer: String.raw`12 byte.`,
+          fields: [
+            { label: 'Svar (byte)', answer: '12' },
+          ],
           explain: String.raw`RAM 1 har tre adresser med to byte per adresse. RAM 2 har seks adresser med én byte per adresse. Summen er 3 × 2 + 6 × 1 = 12 byte.`,
         },
       ],
@@ -212,7 +218,9 @@ const exam: Exam = {
           q: String.raw`Det påtrykkes en sekvens av fem trebits inngangssignal (i2,i1,i0): 000, 001, 010, 100 og 000 til slutt. Tilstandsmaskina er i tilstand 0 (Q1 = 0 og Q0 = 0) før første bitmønster i sekvensen. Hva slags bitsekvens vil tilstandsmaskina produsere på utgang X for denne gitte sekvensen av inngangssignal? Gå ut fra at alle tidskrav for klokke og forsinkelser er oppfylt.
 
 Fyll inn sekvensen for X, første inngangsmønster lengst til venstre. Pass på å bare bruke «1» og «0» uten mellomrom (for eksempel slik: 01011).`,
-          answer: String.raw`01110`,
+          fields: [
+            { label: 'X', answer: '01110' },
+          ],
           explain: String.raw`Etter hver klokkeflanke blir Q1Q0 henholdsvis 00, 01, 10, 11 og 00. X er OR av de to tilstandsbitene.`,
         },
         {
@@ -223,7 +231,9 @@ Fyll inn sekvensen for X, første inngangsmønster lengst til venstre. Pass på 
           q: String.raw`Figuren viser et forsøk på å konstruere en alternativ innmat for tilstandsmaskinen. Hvilken sekvens av bit vil denne alternative kretsen produsere hvis samme sekvens som i forrige oppgave blir brukt (000, 001, 010, 100 og 000 til slutt)?
 
 Fyll inn sekvensen for X, første inngangsmønster lengst til venstre. Pass på å bare bruke «1» og «0» uten mellomrom (for eksempel slik: 01011).`,
-          answer: String.raw`01110`,
+          fields: [
+            { label: 'X', answer: '01110' },
+          ],
           explain: String.raw`D-inngangen er 1 ved 001, 010 og 100. Etter hver klokkeflanke gjengir X verdien fra D.`,
         },
         {
@@ -248,7 +258,11 @@ Fyll inn sekvensen for X, første inngangsmønster lengst til venstre. Pass på 
           topic: '4',
           kind: 'svar',
           q: String.raw`Tre instruksjoner: INST1 med opCode 0x50, INST2 med opCode 0x55 og INST3 med opCode 0x5A er vist i tabellen. Finn antall mikroinstruksjoner som utgjør hver av disse instruksjonene.`,
-          answer: String.raw`INST1: 4. INST2: 3. INST3: 3.`,
+          fields: [
+            { label: 'INST1', answer: '4' },
+            { label: 'INST2', answer: '3' },
+            { label: 'INST3', answer: '3' },
+          ],
           explain: String.raw`Start på opCode og følg Next_Address. INST1 går gjennom 0x050–0x053, INST2 gjennom 0x055–0x057, og INST3 gjennom 0x05A, 0x05B og 0x05D.`,
           outOfScope: 'IJVM og mikroprogrammert kontroll fra tidligere pensum.',
         },
@@ -258,8 +272,13 @@ Fyll inn sekvensen for X, første inngangsmønster lengst til venstre. Pass på 
           topic: '4',
           kind: 'svar',
           q: String.raw`Instruksjonen INST4 har opCode 0x58. Denne instruksjonen har to alternative stier i mikroinstruksjonsprogrammet. Hva er antall instruksjoner i de to mulige programstiene?`,
-          answer: String.raw`Løsningsforslaget oppgir 2 mikroinstruksjoner på korteste sti og 3 på lengste sti.`,
-          explain: String.raw`Korteste sti er 0x058 → 0x059 → 0x000, altså 2 før retur. Tabellen gir 0x058 → 0x159 → 0x15A → 0x15B → 0x000 på lengste sti. Det er 4 før retur fordi 0x15B også utføres.`,
+          fields: [
+            { label: 'Korteste sti', answer: '2' },
+            { label: 'Lengste sti', answer: '4' },
+          ],
+          explain: String.raw`Korteste sti er 0x058 → 0x059 → 0x000, altså 2 før retur. Tabellen gir 0x058 → 0x159 → 0x15A → 0x15B → 0x000 på lengste sti. Det er 4 før retur fordi 0x15B også utføres.
+
+Løsningsforslaget oppgir 3 for lengste sti.`,
           outOfScope: 'IJVM og mikroprogrammert kontroll fra tidligere pensum.',
         },
         {

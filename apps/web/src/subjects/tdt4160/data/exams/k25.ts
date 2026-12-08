@@ -45,15 +45,15 @@ Registerfeltene er 5 bit. Immediate-feltene i I- og S-format er 12 bit i toerkom
           points: 6,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Angi maskinkode for xor x7, x3, x2.
-
-Felter: Opcode, Rs1, Rs2, Rd, Funct3, Funct7.`,
-          answer: String.raw`- Opcode = 0110011
-- Rs1 = 00011
-- Rs2 = 00010
-- Rd = 00111
-- Funct3 = 100
-- Funct7 = 0000000`,
+          q: String.raw`Angi maskinkode for xor x7, x3, x2.`,
+          fields: [
+            { label: 'Opcode', answer: '0110011' },
+            { label: 'Rs1', answer: '00011' },
+            { label: 'Rs2', answer: '00010' },
+            { label: 'Rd', answer: '00111' },
+            { label: 'Funct3', answer: '100' },
+            { label: 'Funct7', answer: '0000000' },
+          ],
           explain: String.raw`Bruk R-formatet. Første operand x7 er rd, og x3 og x2 er rs1 og rs2. Kod registernumrene med fem bit og hent resten fra xor-raden i tabellen.
 
 I oppgave 1 trekker sensor ikke poeng for ombyttet rs1 og rs2. Riktig tallverdi med én bit for mye eller for lite gir 0,5 poeng per register- eller immediate-felt.`,
@@ -63,14 +63,14 @@ I oppgave 1 trekker sensor ikke poeng for ombyttet rs1 og rs2. Riktig tallverdi 
           points: 5,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Angi maskinkode for lw x8, 12(x10).
-
-Felter: Opcode, Rs1, Rd, Imm, Funct3.`,
-          answer: String.raw`- Opcode = 0000011
-- Rs1 = 01010
-- Rd = 01000
-- Imm = 0000 0000 1100
-- Funct3 = 010`,
+          q: String.raw`Angi maskinkode for lw x8, 12(x10).`,
+          fields: [
+            { label: 'Opcode', answer: '0000011' },
+            { label: 'Rs1', answer: '01010' },
+            { label: 'Rd', answer: '01000' },
+            { label: 'Imm', answer: '000000001100' },
+            { label: 'Funct3', answer: '010' },
+          ],
           explain: String.raw`Bruk I-formatet og slå opp opcode og funct3 for lw. x8 er destinasjonen rd og x10 er baseregisteret rs1. Avviket $12 = 8 + 4$ blir 1100 binært. Fyll med nuller til 12 bit.`,
         },
         {
@@ -78,15 +78,15 @@ Felter: Opcode, Rs1, Rd, Imm, Funct3.`,
           points: 6,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Angi maskinkode for sw x15, 32(x11).
-
-Felter: Opcode, Rs1, Rs2, Imm[4:0], Imm[11:5], Funct3.`,
-          answer: String.raw`- Opcode = 0100011
-- Rs1 = 01011
-- Rs2 = 01111
-- Imm[4:0] = 00000
-- Imm[11:5] = 0000001
-- Funct3 = 010`,
+          q: String.raw`Angi maskinkode for sw x15, 32(x11).`,
+          fields: [
+            { label: 'Opcode', answer: '0100011' },
+            { label: 'Rs1', answer: '01011' },
+            { label: 'Rs2', answer: '01111' },
+            { label: 'Imm[4:0]', answer: '00000' },
+            { label: 'Imm[11:5]', answer: '0000001' },
+            { label: 'Funct3', answer: '010' },
+          ],
           explain: String.raw`1. Bruk S-formatet og hent opcode og funct3 for sw.
 2. x11 er baseregisteret rs1. Verdien som skal lagres, kommer fra x15, altså rs2.
 3. Avviket 32 har bare bit 5 satt. Del 0000 0010 0000 i de nederste 5 og de øverste 7 bitene, i feltene oppgaven ber om.`,
@@ -129,10 +129,15 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
           points: 3,
           topic: '3',
           kind: 'svar',
-          q: String.raw`Prosessoren skal utføre instruksjonen sub x3, x1, x2. Hvilke verdier må kontrollsignalene ha?
-
-RegWrite, ALUSrc, PCSrc, MemWrite, MemRead, MemtoReg.`,
-          answer: String.raw`RegWrite = 1, ALUSrc = 0, PCSrc = 0, MemWrite = 0, MemRead = 0, MemtoReg = 0.`,
+          q: String.raw`Prosessoren skal utføre instruksjonen sub x3, x1, x2. Hvilke verdier må kontrollsignalene ha?`,
+          fields: [
+            { label: 'RegWrite', answer: '1' },
+            { label: 'ALUSrc', answer: '0' },
+            { label: 'PCSrc', answer: '0' },
+            { label: 'MemWrite', answer: '0' },
+            { label: 'MemRead', answer: '0' },
+            { label: 'MemtoReg', answer: '0' },
+          ],
           explain: String.raw`Velg begge registerverdiene til ALU-en, send ALU-resultatet tilbake til registerfila, og aktiver skriving til x3. Dataminnet er inaktivt, og PC går videre til PC + 4.`,
         },
         {
@@ -152,10 +157,15 @@ RegWrite, ALUSrc, PCSrc, MemWrite, MemRead, MemtoReg.`,
           points: 3,
           topic: '3',
           kind: 'svar',
-          q: String.raw`Prosessoren skal utføre instruksjonen lw x3, 16(x1). Hvilke verdier må kontrollsignalene ha?
-
-RegWrite, ALUSrc, PCSrc, MemWrite, MemRead, MemtoReg.`,
-          answer: String.raw`RegWrite = 1, ALUSrc = 1, PCSrc = 0, MemWrite = 0, MemRead = 1, MemtoReg = 1.`,
+          q: String.raw`Prosessoren skal utføre instruksjonen lw x3, 16(x1). Hvilke verdier må kontrollsignalene ha?`,
+          fields: [
+            { label: 'RegWrite', answer: '1' },
+            { label: 'ALUSrc', answer: '1' },
+            { label: 'PCSrc', answer: '0' },
+            { label: 'MemWrite', answer: '0' },
+            { label: 'MemRead', answer: '1' },
+            { label: 'MemtoReg', answer: '1' },
+          ],
           explain: String.raw`Velg x1 og immediate til adresseberegningen. Les fra dataminnet, velg den leste verdien for tilbakeskriving til x3, og velg PC + 4.`,
         },
         {
@@ -174,10 +184,14 @@ RegWrite, ALUSrc, PCSrc, MemWrite, MemRead, MemtoReg.`,
           points: 2.5,
           topic: '3',
           kind: 'svar',
-          q: String.raw`Prosessoren skal utføre instruksjonen beq x1, x2, 1024. Hvilke verdier må kontrollsignalene under ha?
-
-RegWrite, ALUSrc, MemWrite, MemRead, MemtoReg.`,
-          answer: String.raw`RegWrite = 0, ALUSrc = 0, MemWrite = 0, MemRead = 0, MemtoReg = X.`,
+          q: String.raw`Prosessoren skal utføre instruksjonen beq x1, x2, 1024. Hvilke verdier må kontrollsignalene under ha?`,
+          fields: [
+            { label: 'RegWrite', answer: '0' },
+            { label: 'ALUSrc', answer: '0' },
+            { label: 'MemWrite', answer: '0' },
+            { label: 'MemRead', answer: '0' },
+            { label: 'MemtoReg', answer: 'X' },
+          ],
           explain: String.raw`Velg x1 og x2 til sammenligning i ALU-en. Beq endrer bare PC, så registerskriving og dataminnet slås av. Når RegWrite er 0, spiller MemtoReg ingen rolle.`,
         },
         {
@@ -264,7 +278,10 @@ Videresendingsenheten får også ID/EX.rs1, ID/EX.rs2 og både rd og RegWrite fr
           topic: '5',
           kind: 'svar',
           q: String.raw`Alle registre er satt til 0 når programmet starter. Hva er verdiene i x3 og x5 når programmet har kjørt? Oppgi svaret i titallsystemet. Vi gir 2 poeng for riktige svar og 0 poeng for feil svar.`,
-          answer: String.raw`x3 = 20 og x5 = 11.`,
+          fields: [
+            { label: 'x3', answer: '20' },
+            { label: 'x5', answer: '11' },
+          ],
           explain: String.raw`Finn hva som er skrevet til registerfila på syklene der instruksjon 4 og 5 er i ID. Instruksjon 4 leser x1 = 10 to ganger. Instruksjon 5 leser x2 = 11 og den gamle x3-verdien 0.
 
 Sensor retter 3.2 og 3.3 i sammenheng og gir uttelling for faglig godt begrunnede løsninger.`,
@@ -339,18 +356,15 @@ Sensorveiledningen oppgir SIZE aksesser til a[i] per ytre iterasjon. I den viste
           points: 3,
           topic: '6',
           kind: 'svar',
-          q: String.raw`Anta et direktetilordnet 256 KiB hurtigbuffer med 64 byte blokker, 32 bit minneadresser, og at minnet er byte-adresserbart. Hvilke bit i adressen brukes til offset, indeks, og tag? Indeksen til den minst signifikante biten er 0. Vi gir 0,5 poeng for rett svar og 0 poeng for feil svar/ubesvart.
-
-| Felt | Minst signifikante adressebit | Mest signifikante adressebit |
-|---|---|---|
-| Offset | | |
-| Indeks | | |
-| Tag | | |`,
-          answer: String.raw`| Felt | Minst signifikante adressebit | Mest signifikante adressebit |
-|---|---|---|
-| Offset | 0 | 5 |
-| Indeks | 6 | 17 |
-| Tag | 18 | 31 |`,
+          q: String.raw`Anta et direktetilordnet 256 KiB hurtigbuffer med 64 byte blokker, 32 bit minneadresser, og at minnet er byte-adresserbart. Hvilke bit i adressen brukes til offset, indeks, og tag? Indeksen til den minst signifikante biten er 0. Vi gir 0,5 poeng for rett svar og 0 poeng for feil svar/ubesvart.`,
+          fields: [
+            { row: 'Offset', label: 'Minst signifikante bit', answer: '0' },
+            { row: 'Offset', label: 'Mest signifikante bit', answer: '5' },
+            { row: 'Indeks', label: 'Minst signifikante bit', answer: '6' },
+            { row: 'Indeks', label: 'Mest signifikante bit', answer: '17' },
+            { row: 'Tag', label: 'Minst signifikante bit', answer: '18' },
+            { row: 'Tag', label: 'Mest signifikante bit', answer: '31' },
+          ],
           explain: String.raw`Forskyvningen i 64-byteblokker tar 6 bit. 4096 direkte tilordnede blokker tar 12 indeksbit. De resterende 14 bitene er tag.`,
         },
         {

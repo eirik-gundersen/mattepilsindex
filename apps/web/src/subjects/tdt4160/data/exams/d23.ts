@@ -25,7 +25,9 @@ const exam: Exam = {
         {
           id: '1.2', points: 2, topic: '2', kind: 'svar',
           q: String.raw`Konverter tallet 2329 til heksadesimal notasjon.`,
-          answer: String.raw`0x919.`,
+          fields: [
+            { label: 'Svar', answer: '0x919' },
+          ],
           explain: String.raw`Del gjentatte ganger på 16. Kvotient og rest blir (145, 9), (9, 1) og (0, 9). Les restene baklengs. Sensor godtar også andre entydige heksadesimale notasjoner.`,
         },
         {
@@ -41,13 +43,20 @@ const exam: Exam = {
         {
           id: '1.5', points: 2, topic: '1', kind: 'svar',
           q: String.raw`En Quad-SPI-buss er en enkel synkron databuss som overfører 4 bit per klokkeflanke. En spesifikk enhet krever 2 klokkeperioder pause mellom hver 15. byte som overføres. Hva er den effektive dataraten gitt i kB/s, gitt en 1 MHz klokke?`,
-          answer: String.raw`468 750 byte/s, som er ca. 457,77 KiB/s. Fasiten bruker betegnelsen kB/s med 1024 byte per kB.`,
-          explain: String.raw`Ved én aktiv flanke per periode krever 15 byte 30 perioder. Med pausen blir det 32 perioder, som ved 1 MHz tar 32 mikrosekunder. Del 15 byte på denne tiden. Med desimale kB er dataraten 468,75 kB/s. Sensor godtar også en konsistent beregning ved overføring på begge flanker: 15 byte på 17 perioder, ca. 861,67 KiB/s.`,
+          fields: [
+            { label: 'Datarate (kB/s)', answer: '457,76' },
+          ],
+          explain: String.raw`Ved én aktiv flanke per periode krever 15 byte 30 perioder. Med pausen blir det 32 perioder, som ved 1 MHz tar 32 mikrosekunder. Del 15 byte på denne tiden. Med desimale kB er dataraten 468,75 kB/s. Sensor godtar også en konsistent beregning ved overføring på begge flanker: 15 byte på 17 perioder, ca. 861,67 KiB/s.
+
+Fasiten bruker kB om 1024 byte (KiB).`,
         },
         {
           id: '1.6', points: 2, topic: '3', kind: 'svar',
           q: String.raw`Hvor mange ulike typer, og hvilke typer, logiske porter trenger man for å bygge en digitalelektrisk datamaskin?`,
-          answer: String.raw`Én type er nok, enten NAND alene eller NOR alene.`,
+          fields: [
+            { label: 'Antall typer', answer: '1' },
+            { label: 'Porttype', answer: 'NAND eller NOR' },
+          ],
           explain: String.raw`Bind begge innganger sammen for å få NOT. En ekstra inverter gir AND fra NAND eller OR fra NOR. Med De Morgans lover kan du også bygge den andre grunnoperasjonen.`,
         },
         {
@@ -58,7 +67,10 @@ const exam: Exam = {
         {
           id: '1.8', points: 2, topic: '5', kind: 'svar',
           q: String.raw`En 2-bits branch-predictor gir CPU-en 2 muligheter før den bytter hva den predikerer neste gang. Oppførselen fra CPU-en som blir observert er: ikke tatt, tatt, tatt, tatt, ikke tatt (5 hopp). Hva kommer branch-prediktoren til å foreslå nå? Om den tar feil, hva foreslår den?`,
-          answer: String.raw`Tatt. Hvis dette hoppet faktisk ikke tas, predikerer den deretter ikke tatt.`,
+          fields: [
+            { label: 'Neste prediksjon', answer: 'Tatt' },
+            { label: 'Prediksjon ved feil', answer: 'Ikke tatt' },
+          ],
           explain: String.raw`Tre tatt på rad fører telleren til sterkt tatt uavhengig av starttilstanden. Den femte observasjonen, ikke tatt, gir svakt tatt. En til med ikke tatt gir svakt ikke tatt.`,
         },
         {
@@ -70,7 +82,9 @@ const exam: Exam = {
         {
           id: '1.10', points: 2, topic: '6', kind: 'svar',
           q: String.raw`Om sidestørrelsen (page size) er 4096 byte i et byteadressert system med 32-bits adresserom, hvor stor er sidetabellen («page table»)?`,
-          answer: String.raw`En flat sidetabell har $2^{20}$ oppføringer.`,
+          fields: [
+            { label: 'Svar (oppføringer)', answer: '1 048 576' },
+          ],
           explain: String.raw`$4096=2^{12}$ byte gir 12 offsetbit. De resterende 20 bitene velger oppføring. Sensor godtar svar i byte dersom størrelsen per oppføring begrunnes.`,
         },
       ],
@@ -97,8 +111,16 @@ Tabellen gjengir inn ved hver stigende klokkeflanke og viser hvilke testpunkter 
         {
           id: '2.1', points: 5, topic: '4', kind: 'svar',
           q: String.raw`Skriv verdien på «ut» for hver røde linje («testpunkt» / sample-punkt) a, b, c, d, e.`,
-          answer: String.raw`Sensorveiledningens tabell gir a = 1, b = 0, c = 0, d = 0, e = 0. Med de to inversjonsboblene i figuren blir verdiene a = 0, b = 0, c = 1, d = 1, e = 0.`,
-          explain: String.raw`Overfør inn til Q0 og den inverterte, gamle Q0 til Q1 ved hver stigende flanke. Ved a, b, c, d og e blir (Q0, Q1) henholdsvis (1,1), (1,0), (0,0), (0,0) og (0,1). AND etter invertering av begge innganger gir 1 bare når begge Q er 0. Startverdiene er uten betydning etter to flanker. Sensor presiserer at porten har inversjonsbobler og oppgir ett poengs trekk ved en ellers rimelig feiltolkning. Siste rad i sensortabellen samsvarer med AND uten boblene.`,
+          fields: [
+            { label: 'a', answer: '0' },
+            { label: 'b', answer: '0' },
+            { label: 'c', answer: '1' },
+            { label: 'd', answer: '1' },
+            { label: 'e', answer: '0' },
+          ],
+          explain: String.raw`Overfør inn til Q0 og den inverterte, gamle Q0 til Q1 ved hver stigende flanke. Ved a, b, c, d og e blir (Q0, Q1) henholdsvis (1,1), (1,0), (0,0), (0,0) og (0,1). AND etter invertering av begge innganger gir 1 bare når begge Q er 0. Startverdiene er uten betydning etter to flanker. Sensor presiserer at porten har inversjonsbobler og oppgir ett poengs trekk ved en ellers rimelig feiltolkning. Siste rad i sensortabellen samsvarer med AND uten boblene.
+
+Sensorveiledningens tabell oppgir a = 1, b = 0, c = 0, d = 0 og e = 0.`,
         },
       ],
     },
@@ -195,20 +217,47 @@ Anta følgende ALU-funksjoner og bruk disse til å sette ALUOp.
         {
           id: '5.2', points: 4, topic: '3', kind: 'svar',
           q: String.raw`Basert på svaret ditt fra oppgaven over – hva er verdien til kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen add a0, a1, a2?`,
-          answer: String.raw`Branch = 0, MemRead = 0, MemtoReg = 0, ALUOp = 1, MemWrite = 0, ALUSrc = 0, RegWrite = 1.`,
+          fields: [
+            { label: 'Branch', answer: '0' },
+            { label: 'MemRead', answer: '0' },
+            { label: 'MemtoReg', answer: '0' },
+            { label: 'ALUOp', answer: '1' },
+            { label: 'MemWrite', answer: '0' },
+            { label: 'ALUSrc', answer: '0' },
+            { label: 'RegWrite', answer: '1' },
+          ],
           explain: String.raw`Summer to registeroperander og skriv ALU-resultatet tilbake til a0. Minneporten er avslått, og PC går til PC + 4. Sensor vurderer følgefeil ut fra hvilke kontrollsignaler kandidaten har beskrevet i a.`,
         },
         {
           id: '5.3', points: 4, topic: '3', kind: 'svar',
           q: String.raw`Hva er verdien til kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen lw t2, 0(a4)?`,
-          answer: String.raw`Branch = 0, MemRead = 1, MemtoReg = 1, ALUOp = 1, MemWrite = 0, ALUSrc = 1, RegWrite = 1.`,
+          fields: [
+            { label: 'Branch', answer: '0' },
+            { label: 'MemRead', answer: '1' },
+            { label: 'MemtoReg', answer: '1' },
+            { label: 'ALUOp', answer: '1' },
+            { label: 'MemWrite', answer: '0' },
+            { label: 'ALUSrc', answer: '1' },
+            { label: 'RegWrite', answer: '1' },
+          ],
           explain: String.raw`ALU summerer a4 og immediate 0. Les minnet på den adressen, velg minnedata til tilbakeskriving og skriv t2.`,
         },
         {
           id: '5.4', points: 4, topic: '3', kind: 'svar',
           q: String.raw`Anta t1 og t2 inneholder verdien 42. Anta videre at PC = 32. Hva er verdien til PC, og kontrollsignalene Branch, MemRead, MemtoReg, ALUOp, MemWrite, ALUSrc og RegWrite for instruksjonen beq t2, t1, -4?`,
-          answer: String.raw`Ny PC = 28. Sensorveiledningen oppgir Branch = 1, MemRead = 0, MemtoReg = 0, ALUOp = 2, MemWrite = 0, ALUSrc = 1 og RegWrite = 0. For den viste datastien må ALUSrc være 0.`,
-          explain: String.raw`ALU-ens subtraksjon må sammenligne t2 og t1, som gir Zero = 1. Immediate går separat til hoppadderen. Med Branch = 1 velges $32-4=28$. MemtoReg er uten praktisk betydning når RegWrite er 0.`,
+          fields: [
+            { label: 'PC', answer: '28' },
+            { label: 'Branch', answer: '1' },
+            { label: 'MemRead', answer: '0' },
+            { label: 'MemtoReg', answer: 'X' },
+            { label: 'ALUOp', answer: '2' },
+            { label: 'MemWrite', answer: '0' },
+            { label: 'ALUSrc', answer: '0' },
+            { label: 'RegWrite', answer: '0' },
+          ],
+          explain: String.raw`ALU-ens subtraksjon må sammenligne t2 og t1, som gir Zero = 1. Immediate går separat til hoppadderen. Med Branch = 1 velges $32-4=28$. MemtoReg er uten praktisk betydning når RegWrite er 0.
+
+Sensorveiledningen oppgir MemtoReg = 0, som fungerer, og ALUSrc = 1, som ville valgt immediate i stedet for t1.`,
         },
         {
           id: '5.5', points: 3, topic: '3', kind: 'forklar',
@@ -244,25 +293,35 @@ Første forsøk er en fireveis settassosiativ hurtigbuffer med to sett og tilfel
         {
           id: '6.1', points: 3, topic: '6', kind: 'svar',
           q: String.raw`Hvor mange bit trenger du til tag, index og cache-linje-offset?`,
-          answer: String.raw`Tag 6 bit, indeks 1 bit, offset 1 bit.`,
+          fields: [
+            { label: 'tag (bit)', answer: '6' },
+            { label: 'index (bit)', answer: '1' },
+            { label: 'cache-linje-offset (bit)', answer: '1' },
+          ],
           explain: String.raw`To byte i linja gir ett offsetbit. To sett gir ett indeksbit. Resten av de åtte adressebitene er tag.`,
         },
         {
           id: '6.2', points: 3, topic: '6', kind: 'svar',
           q: String.raw`Vi kaller alle bit som ikke er data, men som likevel må lagres i cachen, for «overhead». Dette inkluderer blant annet tag, dirty bit og eventuelle bit som brukes for utkastelsesalgoritmen. Hvor mange bit brukes til «overhead»?`,
-          answer: String.raw`64 bit.`,
+          fields: [
+            { label: 'Overhead (bit)', answer: '64' },
+          ],
           explain: String.raw`Det er 8 linjer. Hver har 6 tagbit, ett valid-bit og ett dirty-bit. Tilfeldig utkastelse trenger ingen erstatningshistorikk per linje. Sensor godtar her at valid-bit er utelatt og gir ekstra uttelling for å ta det med.`,
         },
         {
           id: '6.3', points: 3, topic: '6', kind: 'svar',
           q: String.raw`Anta at cachen er tom. Hvor mange bom får du når instruksjonene over kjører?`,
-          answer: String.raw`8 bom. Bare siste aksess treffer.`,
+          fields: [
+            { label: 'Antall bom', answer: '8' },
+          ],
           explain: String.raw`Se på adressebit 7–1 for å identifisere blokka, og bit 1 for å velge sett. Hver av de åtte første aksessene har ny blokk, fordelt med fire i hvert sett. Den niende gjentar aksess 2, og blokka ligger fortsatt inne.`,
         },
         {
           id: '6.4', points: 2, topic: '6', kind: 'svar',
           q: String.raw`Koden kjøres en gang til. Hvor mange bom får du denne gangen?`,
-          answer: String.raw`0 bom.`,
+          fields: [
+            { label: 'Antall bom', answer: '0' },
+          ],
           explain: String.raw`Alle åtte blokkene fikk plass i første gjennomkjøring, med fire i hvert sett. Ingen blokker er kastet ut.`,
         },
         {
@@ -274,7 +333,9 @@ Første forsøk er en fireveis settassosiativ hurtigbuffer med to sett og tilfel
         {
           id: '6.6', points: 2, topic: '6', kind: 'svar',
           q: String.raw`Hva er overhead for ditt nye cachedesign?`,
-          answer: String.raw`56 bit for det toveis designet.`,
+          fields: [
+            { label: 'Overhead (bit)', answer: '56' },
+          ],
           explain: String.raw`Hver av de åtte linjene har 5 tagbit, ett valid-bit og ett dirty-bit. Uten valid-bit får du 48 bit. Sensorveiledningen nevner trekk dersom valid-bit utelates her.`,
         },
       ],

@@ -9,7 +9,7 @@ import { sheet } from './data/sheet'
 import { taskTypes } from './data/tasktypes'
 import { fmtDate, getLecture, groupOf, lectureKinds, lectures, panoptoViewer, partName, topicsOfLecture, type Lecture } from './data/lectures'
 import { getTopic, topics } from './data/topics'
-import { tierInfo, type Exam, type Problem, type Tier, type Topic } from './data/types'
+import { fieldGrid, tierInfo, type AnswerField, type Exam, type Problem, type Tier, type Topic } from './data/types'
 import { drills } from './lib/drill'
 import { occurrences, problemsOfTopic, relevanceInfo } from './lib/exams'
 
@@ -40,13 +40,21 @@ function lectureMd(l: Lecture, link: Link) {
   )
 }
 
+/** Svarfelt i tabell som markdown-tabell med fasiten i cellene. */
+function fieldsTable(fields: AnswerField[]) {
+  if (!fields.every((f) => f.row)) return null
+  const { rows, cols, cell } = fieldGrid(fields)
+  return [`| | ${cols.join(' | ')} |`, `|---|${cols.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r} | ${cols.map((c) => cell(r, c)?.answer ?? '').join(' | ')} |`)].join('\n')
+}
+
 function problemMd(p: Problem) {
   return join(
     `### Oppgave ${p.id}${p.points != null ? ` (${p.points} p)` : ''}`,
     p.outOfScope ? `*Utenfor dagens pensum: ${p.outOfScope}*` : '',
     p.q,
     p.choices ? p.choices.map((c, i) => `${String.fromCharCode(97 + i)}) ${c.text}`).join('\n') : '',
-    `**Fasit:**\n\n${p.answer}`,
+    p.fields ? `**Svarfelt:** ${fieldsTable(p.fields) ? 'tabellen under, ett felt per celle' : p.fields.map((f) => f.label).join(', ')}` : '',
+    join('**Fasit:**', p.fields ? (fieldsTable(p.fields) ?? bullets(p.fields.map((f) => `${f.label} = ${f.answer}`))) : '', p.answer ?? ''),
     p.explain ? `**Fremgangsmåte:**\n\n${p.explain}` : '',
   )
 }

@@ -95,6 +95,33 @@ export type ProblemKind =
   /** Flervalg eller sant/usant. Alternativene står i `choices`. */
   | 'flervalg'
 
+/**
+ * Et svarfelt slik eksamen har det i Inspera: navnet foran et lite tekstfelt. Oppgaver med felt får ett tekstfelt per
+ * felt i stedet for den store tekstboksen, og fasiten vises ved siden av hvert felt.
+ */
+export type AnswerField = {
+  /** Navnet slik eksamen skriver det, f.eks. 'Opcode', 'Imm[4:0]', 'RegWrite' eller 'Svar'. Endres ikke (svaret lagres på det, se fieldKey). */
+  label: string
+  /** Fasiten for feltet, kort og ordrett slik den skal skrives inn: '0110011', 'X', '9,5', '0x40D00000'. */
+  answer: string
+  /**
+   * Raden, når eksamen har feltene i en tabell (f.eks. 'Sykel 1' eller 'Offset'). `label` er da kolonnen. Har alle
+   * feltene i oppgaven `row`, vises de som en tabell.
+   */
+  row?: string
+}
+
+/** Navnet svaret lagres på: 'Opcode', eller 'Sykel 1 · PCWrite' i en tabell. Unikt innen oppgaven. */
+export const fieldKey = (f: AnswerField) => (f.row ? `${f.row} · ${f.label}` : f.label)
+
+/** Radene og kolonnene i svarfelt med `row`, i rekkefølgen de først står i. Celler uten felt er tomme. */
+export function fieldGrid(fields: AnswerField[]) {
+  const rows = [...new Set(fields.map((f) => f.row ?? ''))]
+  const cols = [...new Set(fields.map((f) => f.label))]
+  const cell = (row: string, col: string) => fields.find((f) => (f.row ?? '') === row && f.label === col)
+  return { rows, cols, cell }
+}
+
 export type Problem = {
   /**
    * Nummeret slik det står i eksamenssettet, f.eks. '1.1'. Har ikke deloppgavene nummer (eldre flervalgssett), bruk
@@ -108,8 +135,13 @@ export type Problem = {
   q: string
   /** Flervalg: alle alternativene, med riktig(e) merket. */
   choices?: { text: string; correct: boolean }[]
-  /** Md. Fasiten: svaret slik sensorveiledningen gir det. */
-  answer: string
+  /**
+   * Svarfeltene, i samme rekkefølge som i eksamenssettet. Brukes på alle svar-oppgaver der svaret er ett eller flere
+   * korte felt (maskinkode, kontrollsignaler, tall, adresseformat). Feltene står ikke i `q` i tillegg.
+   */
+  fields?: AnswerField[]
+  /** Md. Fasiten slik sensorveiledningen gir den. Kan utelates når `fields` har hele fasiten. */
+  answer?: string
   /** Md. Fremgangsmåten steg for steg, og sensors kommentarer om retting. Utelates hvis svaret sier alt. */
   explain?: string
   /** Hvis oppgaven bygger på stoff som ikke er pensum nå: kort hvorfor (f.eks. 'ARM-assembly'). */

@@ -5,7 +5,7 @@
 //  problems/<eks>:<oppg>   ProblemState   egenvurdering av en eksamensoppgave, f.eks. problems/d25:1.1
 //  questions/<tema>.<id>   QuestionState  egenvurdering av et kontrollspørsmål
 //  cards/<id>              CardState      egenvurdering av et flashkort (formler, fallgruver, oppgavetyper)
-//  answers/<eks>:<oppg>    AnswerState    ditt eget svar på en eksamensoppgave (Md), f.eks. answers/d25:1.1
+//  answers/<eks>:<oppg>    AnswerState    ditt eget svar på en eksamensoppgave, f.eks. answers/d25:1.1: tekst (Md) eller felt
 //  videos/<forel>-<del>   VideoState     forelesningsopptaket er merket som sett, f.eks. videos/f4-1 (data/lectures.ts)
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
@@ -42,8 +42,11 @@ export type ProblemState = { level?: Level }
 export type QuestionState = { level?: Level }
 export type CardState = { level?: Level }
 export type TaskTypeState = { done?: boolean }
-/** Det du selv har skrevet som svar på en eksamensoppgave (components/MyAnswer.tsx). */
-export type AnswerState = { text: string }
+/**
+ * Det du selv har skrevet som svar på en eksamensoppgave (components/MyAnswer.tsx). `text` er tekstboksen (Md), `fields`
+ * er svarfeltene (navn → verdi, se AnswerField i data/types.ts).
+ */
+export type AnswerState = { text?: string; fields?: Record<string, string> }
 /** Et forelesningsopptak er sett (routes/tdt4160/video.*). */
 export type VideoState = { seen?: boolean }
 

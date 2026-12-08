@@ -46,7 +46,11 @@ const exam: Exam = {
         {
           id: '1.6', points: 2, topic: '6', kind: 'svar',
           q: String.raw`Ein direktemappa («direct mapped») cache på 1 kB nyttar 16-bits byteadresser, 8 byte cache-linjer. Kva er storleiken på høvesvis tag, index og offset?`,
-          answer: String.raw`Tag 6 bit, indeks 7 bit, offset 3 bit.`,
+          fields: [
+            { label: 'tag (bit)', answer: '6' },
+            { label: 'index (bit)', answer: '7' },
+            { label: 'offset (bit)', answer: '3' },
+          ],
           explain: String.raw`8 byte per linje gir 3 offsetbit. 1024 byte delt på 8 byte per linje gir 128 linjer og 7 indeksbit. Da gjenstår $16-7-3=6$ tagbit.`,
         },
         {
@@ -78,11 +82,12 @@ Hver adresseledning, EN og W er på ett bit. Databussens bredde er ikke angitt.`
         {
           id: '2.1', points: 5, topic: '3', kind: 'svar',
           q: String.raw`Skriv ned adressekartet til bussen.`,
-          answer: String.raw`| Enhet | Adressemønster, A7 til A0 (X = valgfri) |
-|---|---|
-| ROM | 0010 XXXX ifølge sensorveiledningen, 001X XXXX fra figuren |
-| RAM1 | XX1X X0XX eller XX0X X1XX |
-| RAM2 | XX1X XXXX |`,
+          fields: [
+            { label: 'ROM', answer: '001XXXXX' },
+            { label: 'RAM1, mønster 1', answer: 'XX1XX0XX' },
+            { label: 'RAM1, mønster 2', answer: 'XX0XX1XX' },
+            { label: 'RAM2', answer: 'XX1XXXXX' },
+          ],
           explain: String.raw`RAM1 aktiveres ved ulike verdier på A5 og A2. RAM2 krever A5 = 1. ROM krever A7 = A6 = 0 og A5 = 1. Det gir 001X XXXX (0x20–0x3F) fra figuren. Fasiten oppgir 0x20–0x2F, som i tillegg ville krevd A4 = 0. Sensor godtar adressemønster, fullstendig adressekart eller en forklaring av hva som aktiverer RAM1.`,
         },
         {
@@ -206,15 +211,21 @@ ${'```'}`,
         {
           id: '4.2', points: 5, topic: '5', kind: 'svar',
           q: String.raw`Kor mange klokkesyklar tek det å køyre denne sekvensen?`,
-          answer: String.raw`Omtrent 17 klokkesykler. Sensorveiledningen åpner for ulike antagelser om samlebåndet.`,
-          explain: String.raw`Anta én utføringsenhet og at OF kan lese det WB skriver i samme klokkesykel. MUL er i E i sykel 4–6, etterfulgt av DIV i sykel 7–12. DIV skriver R5 i 13, så da kan ADD hente begge operandene. ADD bruker E i 14 og WB i 15. SUB henter ADD-resultatet i 15, bruker E i 16 og avslutter med WB i 17.`,
+          fields: [
+            { label: 'Svar (klokkesykler)', answer: '17' },
+          ],
+          explain: String.raw`Anta én utføringsenhet og at OF kan lese det WB skriver i samme klokkesykel. MUL er i E i sykel 4–6, etterfulgt av DIV i sykel 7–12. DIV skriver R5 i 13, så da kan ADD hente begge operandene. ADD bruker E i 14 og WB i 15. SUB henter ADD-resultatet i 15, bruker E i 16 og avslutter med WB i 17.
+
+Sensor godtok ulike antakelser om samlebåndet.`,
         },
         {
           id: '4.3', points: 5, topic: '5', kind: 'svar',
           q: String.raw`Anta at denne arkitekturen blir forbetra med «forwarding» – moglegheita for at resultatet frå Execute (utføring) sendast rett til Operand Fetch, og er umiddelbart klart for bruk. Gjer dei antagelsane du meiner er naudsynte.
 
 Kor mange klokkesyklar tek det å køyre sekvensen no?`,
-          answer: String.raw`15 klokkesykler under fasitens antagelser.`,
+          fields: [
+            { label: 'Svar (klokkesykler)', answer: '15' },
+          ],
           explain: String.raw`Anta at OF kan ta imot resultatet i siste E-sykel hos produsenten. ADD får R5 fra DIV i sykel 12, bruker E i 13 og WB i 14. SUB får R2 fra ADD i sykel 13, bruker E i 14 og WB i 15. Hver av de to videresendingene sparer én sykel.`,
         },
       ],
@@ -241,22 +252,14 @@ Fysisk sideadresse 4 mangler i oppgaven ved en trykkfeil. Det påvirker ingen av
       problems: [
         {
           id: '5.1', points: 5, topic: '6', kind: 'svar',
-          q: String.raw`Fyll inn sidetabellen under, indeksert på same vis som over:
-
-| Virtuell side | Fysisk ramme |
-|---|---|
-| 0 | |
-| 1 | |
-| 2 | |
-| 3 | |
-| 4 | |`,
-          answer: String.raw`| Virtuell side | Fysisk ramme |
-|---|---|
-| 0 | 1 |
-| 1 | 5 |
-| 2 | 3 |
-| 3 | 7 |
-| 4 | 10 |`,
+          q: String.raw`Fyll inn sidetabellen under, indeksert på same vis som over.`,
+          fields: [
+            { row: 'Side 0', label: 'Fysisk ramme', answer: '1' },
+            { row: 'Side 1', label: 'Fysisk ramme', answer: '5' },
+            { row: 'Side 2', label: 'Fysisk ramme', answer: '3' },
+            { row: 'Side 3', label: 'Fysisk ramme', answer: '7' },
+            { row: 'Side 4', label: 'Fysisk ramme', answer: '10' },
+          ],
           explain: String.raw`Finn hver virtuelle side i høyre kolonne i plasseringstabellen. Skriv den tilhørende fysiske sideadressen på raden med samme virtuelle sidenummer.`,
         },
       ],
@@ -271,8 +274,12 @@ Anta at du har ei datamaskin med 4 GB minne.`,
         {
           id: '6.1', points: 4, topic: '6', kind: 'svar',
           q: String.raw`Kva er storleiken på sidetabellen? Oppgjev svaret i MB.`,
-          answer: String.raw`4 MiB (kalt 4 MB i fasiten).`,
-          explain: String.raw`De 12 laveste bitene er offset i en side på $2^{12}$ byte. Det gir $2^{20}$ virtuelle sider og like mange fysiske rammer i 4 GiB. Hver oppføring trenger 20 bit for rammenummer og 12 bit for ekstra informasjon, altså 4 byte. En flat tabell trenger $2^{20}\cdot4=2^{22}$ byte.`,
+          fields: [
+            { label: 'Svar (MB)', answer: '4' },
+          ],
+          explain: String.raw`De 12 laveste bitene er offset i en side på $2^{12}$ byte. Det gir $2^{20}$ virtuelle sider og like mange fysiske rammer i 4 GiB. Hver oppføring trenger 20 bit for rammenummer og 12 bit for ekstra informasjon, altså 4 byte. En flat tabell trenger $2^{20}\cdot4=2^{22}$ byte.
+
+Oppgaven bruker MB om MiB.`,
         },
         {
           id: '6.2', points: 3, topic: '6', kind: 'forklar',

@@ -1,107 +1,234 @@
-// Skrivefelt og visning av ditt eget svar, også ved siden av fasiten.
-// Dobbeltklikk på svaret åpner det for redigering.
-// Lagres som raden answers/<eksamen>:<oppgave> ({ text }). Teksten er Md, så $…$ og ```-blokker vises pent.
+// Svaret ditt på en eksamensoppgave, i samme form som på eksamen: et tekstfelt per svarfelt (maskinkode,
+// kontrollsignaler, tall) eller en tekstboks for forklaringer. Fasiten vises ved siden av når den er åpen.
+// Lagres som raden answers/<eksamen>:<oppgave> ({ text } eller { fields }). Teksten er Md, så $…$ og ```-blokker vises pent.
 import { useEffect, useRef, useState } from 'react'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { Md } from '#/shared/components/Md'
 import type { Row } from '#/shared/state/store'
+import { fieldGrid, fieldKey, type AnswerField } from '../data/types'
 import { store, type AnswerState } from '../lib/store'
 
 const SAVE_MS = 500
 
-/** Knappen i raden under oppgaven. Viser om du har skrevet noe. */
-export function MyAnswerToggle({ hasAnswer, open, onToggle }: { hasAnswer: boolean; open: boolean; onToggle: () => void }) {
+/** Lagrer med litt forsinkelse, og med en gang når feltet forlates eller siden lukkes. */
+function useDebouncedSave<T>(save: (value: T) => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const pending = useRef<{ value: T } | null>(null)
+  const saveRef = useRef(save)
+  saveRef.current = save
+  const flush = () => {
+    clearTimeout(timer.current)
+    if (!pending.current) return
+    const { value } = pending.current
+    pending.current = null
+    saveRef.current(value)
+  }
+  const schedule = (value: T) => {
+    pending.current = { value }
+    clearTimeout(timer.current)
+    timer.current = setTimeout(flush, SAVE_MS)
+  }
+  useEffect(() => () => flush(), []) // eslint-disable-line react-hooks/exhaustive-deps
+  return { schedule, flush }
+}
+
+/** Svarfeltene: navnet, ditt svar og fasiten når den er åpen. */
+export function AnswerFields({ refKey, fields, row, showFasit }: {
+  refKey: string
+  fields: AnswerField[]
+  row: Row<AnswerState> | undefined
+  showFasit: boolean
+}) {
+  const saved = row?.fields
+  const [draft, setDraft] = useState<Record<string, string>>(saved ?? {})
+  const editing = useRef(false)
+  const { schedule, flush } = useDebouncedSave<Record<string, string>>((values) => {
+    const filled = Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim()))
+    if (Object.keys(filled).length || row?.text?.trim()) store.put<AnswerState>('answers', refKey, { fields: filled })
+    else store.remove('answers', refKey)
+  })
+
+  // Svar fra en annen fane eller online lagring vises når du ikke skriver i feltene.
+  useEffect(() => {
+    if (!editing.current) setDraft(saved ?? {})
+  }, [saved])
+
+  const input = (f: AnswerField, label?: string) => {
+    const key = fieldKey(f)
+    return (
+      <input
+        className="input mono af-input"
+        aria-label={label}
+        value={draft[key] ?? ''}
+        onFocus={() => (editing.current = true)}
+        onBlur={() => {
+          editing.current = false
+          flush()
+        }}
+        onChange={(e) => {
+          const next = { ...draft, [key]: e.target.value }
+          setDraft(next)
+          schedule(next)
+        }}
+        autoComplete="off"
+        autoCapitalize="off"
+        spellCheck={false}
+      />
+    )
+  }
+  const table = fields.every((f) => f.row) ? fieldGrid(fields) : null
+
   return (
-    <button type="button" className="my-answer-toggle" aria-expanded={open} onClick={onToggle}>
-      {open ? 'Ferdig' : hasAnswer ? 'Ditt svar' : 'Skriv svar'}
-      {hasAnswer && !open && <i className="my-answer-dot" aria-label="(lagret)" />}
-    </button>
+    <div className="answer-fields stack" style={{ gap: 8 }}>
+      {table ? (
+        <div className="af-table-wrap">
+          <table className="af-table">
+            <thead>
+              <tr>
+                <th />
+                {table.cols.map((c) => <th key={c} scope="col">{c}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((r) => (
+                <tr key={r}>
+                  <th scope="row">{r}</th>
+                  {table.cols.map((c) => {
+                    const f = table.cell(r, c)
+                    return (
+                      <td key={c}>
+                        {f && input(f, `${r}, ${c}`)}
+                        {f && showFasit && <code className="af-fasit">{f.answer}</code>}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className={`af-grid${showFasit ? ' af-with-fasit' : ''}`} role="group" aria-label="Svarfelt">
+          {showFasit && (
+            <>
+              <span className="af-head" />
+              <span className="af-head">Ditt svar</span>
+              <span className="af-head">Fasit</span>
+            </>
+          )}
+          {fields.map((f) => (
+            <label key={f.label} className="af-row">
+              <span className="af-label">{f.label}</span>
+              {input(f)}
+              {showFasit && <code className="af-fasit">{f.answer}</code>}
+            </label>
+          ))}
+        </div>
+      )}
+      {row?.text?.trim() && (
+        <div className="my-answer">
+          <span className="my-answer-label">Ditt tidligere svar</span>
+          <div className="my-answer-text"><Md>{row.text}</Md></div>
+        </div>
+      )}
+    </div>
   )
 }
 
-export function MyAnswer({ refKey, row, editing, setEditing }: {
+/**
+ * Tekstboksen for forklaringer. Den er åpen hele tiden. Når fasiten er åpen, vises svaret ferdig formatert ved siden av
+ * den (`editing` false), og «Rediger» eller dobbeltklikk åpner det igjen.
+ */
+export function MyAnswer({ refKey, row, editing, onEdit, onDone }: {
   refKey: string
   row: Row<AnswerState> | undefined
   editing: boolean
-  setEditing: (v: boolean) => void
+  /** Du redigerer svaret: det skal ikke bytte til visning mens du skriver. */
+  onEdit: () => void
+  /** Tilbake til visningen ved siden av fasiten. Mangler når fasiten er skjult. */
+  onDone?: () => void
 }) {
   const saved = row?.text ?? ''
   const [draft, setDraft] = useState(saved)
   const [status, setStatus] = useState<'lagret' | 'lagrer' | ''>('')
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const pending = useRef<string | null>(null)
   const area = useRef<HTMLTextAreaElement>(null)
-
-  const flush = () => {
-    clearTimeout(timer.current)
-    if (pending.current === null) return
-    const text = pending.current
-    pending.current = null
-    if (text.trim()) store.put<AnswerState>('answers', refKey, { text })
+  const typing = useRef(false)
+  const wasEditing = useRef(editing)
+  const { schedule, flush } = useDebouncedSave<string>((text) => {
+    if (text.trim() || (row?.fields && Object.keys(row.fields).length)) store.put<AnswerState>('answers', refKey, { text })
     else store.remove('answers', refKey)
     setStatus('lagret')
-  }
+  })
 
   const change = (text: string) => {
     setDraft(text)
-    pending.current = text
     setStatus('lagrer')
-    clearTimeout(timer.current)
-    timer.current = setTimeout(flush, SAVE_MS)
+    schedule(text)
   }
 
-  // Hent lagret tekst når editoren åpnes (den kan ha kommet fra en annen fane eller online lagring).
+  // Tekst fra en annen fane eller online lagring vises når du ikke skriver.
   useEffect(() => {
-    if (editing) {
-      setDraft(saved)
-      setStatus('')
+    if (!typing.current) setDraft(saved)
+  }, [saved])
+
+  // Fokuser bare når du selv åpner svaret for redigering, ikke når siden lastes.
+  useEffect(() => {
+    if (editing && !wasEditing.current) {
       requestAnimationFrame(() => {
         const el = area.current
         if (!el) return
         el.focus()
         el.setSelectionRange(el.value.length, el.value.length)
       })
-    } else flush()
+    }
+    if (!editing) flush()
+    wasEditing.current = editing
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing])
-
-  useEffect(() => () => flush(), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Feltet vokser med teksten, så hele svaret er synlig mens du skriver.
   useEffect(() => {
     const el = area.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.max(el.scrollHeight + 2, 200)}px`
+    el.style.height = `${Math.max(el.scrollHeight + 2, 120)}px`
   }, [draft, editing])
 
   if (editing) {
     return (
       <div className="my-answer my-answer-edit">
-        <span className="my-answer-label">Ditt svar</span>
         <textarea
           ref={area}
           className="my-answer-input"
           value={draft}
           onChange={(e) => change(e.target.value)}
-          onBlur={flush}
+          onFocus={() => {
+            typing.current = true
+            onEdit()
+          }}
+          onBlur={() => {
+            typing.current = false
+            flush()
+          }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) {
+            if (onDone && (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey)))) {
               e.preventDefault()
-              setEditing(false)
+              onDone()
             }
           }}
-          placeholder="Skriv svaret slik du ville gjort på eksamen. $formler$ og ```kode``` vises pent etterpå."
+          placeholder="Skriv svaret ditt her. $formler$ og ```kode``` vises pent ved siden av fasiten."
           spellCheck={false}
           aria-label="Ditt svar"
         />
         <div className="my-answer-bar">
-          <span className="my-answer-status">{status === 'lagrer' ? 'Lagrer …' : status === 'lagret' ? 'Lagret' : 'Lagres automatisk'}</span>
+          <span className="my-answer-status">{status === 'lagrer' ? 'Lagrer …' : status === 'lagret' ? 'Lagret' : ''}</span>
           <span style={{ flex: 1 }} />
           <LatexButton value={draft} onChange={change} className="my-answer-btn" />
-          <button type="button" className="my-answer-btn" onClick={() => setEditing(false)} title="Esc eller ⌘/Ctrl+Enter">
-            Ferdig
-          </button>
+          {onDone && (
+            <button type="button" className="my-answer-btn" onClick={onDone} title="Esc eller ⌘/Ctrl+Enter">
+              Ferdig
+            </button>
+          )}
         </div>
       </div>
     )
@@ -114,7 +241,7 @@ export function MyAnswer({ refKey, row, editing, setEditing }: {
         <span className="my-answer-label">Ditt svar</span>
         {row?.updatedAt && <span className="my-answer-status">{when(row.updatedAt)}</span>}
         <span style={{ flex: 1 }} />
-        <button type="button" className="my-answer-btn" onClick={() => setEditing(true)}>
+        <button type="button" className="my-answer-btn" onClick={onEdit}>
           Rediger
         </button>
       </div>
@@ -123,7 +250,7 @@ export function MyAnswer({ refKey, row, editing, setEditing }: {
         title="Dobbeltklikk for å redigere"
         onDoubleClick={() => {
           window.getSelection()?.removeAllRanges()
-          setEditing(true)
+          onEdit()
         }}
       >
         <Md>{saved}</Md>

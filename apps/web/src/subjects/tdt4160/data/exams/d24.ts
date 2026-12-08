@@ -46,29 +46,18 @@ Hvilken informasjon gir hvert av de ulike feltene til datamaskinen?`,
           points: 9,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Hva blir feltverdiene under i binær for instruksjonen add x1, x2, x3? (3p)
-
-- rs1
-- rs2
-- rd
-
-Hva blir feltverdiene under i binær for instruksjonen addi x5, x4, -5? (3p)
-
-- rs1
-- rd
-- immediate
-
-Hva blir feltverdiene under i binær for instruksjonen lw x7, 8(x6)? (3p)
-
-- rs1
-- rd
-- immediate`,
-          answer: String.raw`
-| Instruksjon | rs1 | rs2 | rd | immediate |
-|---|---|---|---|---|
-| add x1, x2, x3 | 00010 | 00011 | 00001 | – |
-| addi x5, x4, -5 | 00100 | – | 00101 | 1111 1111 1011 |
-| lw x7, 8(x6) | 00110 | – | 00111 | 0000 0000 1000 |`,
+          q: String.raw`Hva blir feltverdiene under i binær for instruksjonene add x1, x2, x3, addi x5, x4, -5 og lw x7, 8(x6)? (3p per instruksjon)`,
+          fields: [
+            { row: 'add x1, x2, x3', label: 'rs1', answer: '00010' },
+            { row: 'add x1, x2, x3', label: 'rs2', answer: '00011' },
+            { row: 'add x1, x2, x3', label: 'rd', answer: '00001' },
+            { row: 'addi x5, x4, -5', label: 'rs1', answer: '00100' },
+            { row: 'addi x5, x4, -5', label: 'rd', answer: '00101' },
+            { row: 'addi x5, x4, -5', label: 'immediate', answer: '111111111011' },
+            { row: 'lw x7, 8(x6)', label: 'rs1', answer: '00110' },
+            { row: 'lw x7, 8(x6)', label: 'rd', answer: '00111' },
+            { row: 'lw x7, 8(x6)', label: 'immediate', answer: '000000001000' },
+          ],
           explain: String.raw`
 1. Bruk registernumrene som 5-bits binærtall. I add er x2 og x3 kilder og x1 mål. I addi er x4 kilde og x5 mål. I lw er x6 kilden til grunnadressen og x7 mål.
 2. For −5 skriver du først 5 med 12 bit (0000 0000 0101), inverterer bitene (1111 1111 1010) og legger til én. For +8 fyller du på nuller foran 1000 til feltet er 12 bit.
@@ -128,16 +117,22 @@ Utdrag fra sannhetstabellen til ALU control. X betyr at biten er uten betydning.
 Enkeltsykelprosessoren utfører instruksjonen add x1, x2, x3. Hvilke verdier har kontrollsignalene? (3p)
 
 Enkeltsykelprosessoren utfører instruksjonen sw x7, 8(x6). Hvilke verdier har kontrollsignalene? (3p)`,
-          answer: String.raw`
-| Signal | add x1, x2, x3 | sw x7, 8(x6) |
-|---|---|---|
-| RegWrite | 1 | 0 |
-| ALUSrc | 0 | 1 |
-| ALUOp | 10 | 00 |
-| PCSrc | 0 | 0 |
-| MemWrite | 0 | 1 |
-| MemRead | 0 | 0 |
-| MemtoReg | 0 | X |`,
+          fields: [
+            { row: 'add x1, x2, x3', label: 'RegWrite', answer: '1' },
+            { row: 'add x1, x2, x3', label: 'ALUSrc', answer: '0' },
+            { row: 'add x1, x2, x3', label: 'ALUOp', answer: '10' },
+            { row: 'add x1, x2, x3', label: 'PCSrc', answer: '0' },
+            { row: 'add x1, x2, x3', label: 'MemWrite', answer: '0' },
+            { row: 'add x1, x2, x3', label: 'MemRead', answer: '0' },
+            { row: 'add x1, x2, x3', label: 'MemtoReg', answer: '0' },
+            { row: 'sw x7, 8(x6)', label: 'RegWrite', answer: '0' },
+            { row: 'sw x7, 8(x6)', label: 'ALUSrc', answer: '1' },
+            { row: 'sw x7, 8(x6)', label: 'ALUOp', answer: '00' },
+            { row: 'sw x7, 8(x6)', label: 'PCSrc', answer: '0' },
+            { row: 'sw x7, 8(x6)', label: 'MemWrite', answer: '1' },
+            { row: 'sw x7, 8(x6)', label: 'MemRead', answer: '0' },
+            { row: 'sw x7, 8(x6)', label: 'MemtoReg', answer: 'X' },
+          ],
           explain: String.raw`
 1. Add bruker to registerverdier og skriver ALU-resultatet tilbake. R-type og funksjonsbitene gir ALU-kontroll 0010. Dataminnet er inaktivt.
 2. Sw legger konstanten til grunnadressen med samme ALU-operasjon (0010). Aktiver bare minneskriving. Med RegWrite = 0 er valget i tilbakeføringsmuksen uten betydning.
@@ -403,7 +398,9 @@ Sensor gir to poeng hver for riktig feltrekkefølge, riktig antall blokker og ri
           topic: '6',
           kind: 'svar',
           q: String.raw`Hurtigbufferet i forrige oppgave integreres som nivå-1 hurtigbuffer i datamaskinen. Det gir en treffrate på 80% for Program A og en trefflatens på 1 klokkesykel. Det tar imidlertid 100 klokkesykler å aksessere minnet, så du foreslår å legge til et nivå-2 hurtigbuffer med 60% treffrate for Program A og 10 klokkesykler trefflatens. Estimer den gjennomsnittlige minneaksesstiden til din løsning.`,
-          answer: String.raw`11 klokkesykler.`,
+          fields: [
+            { label: 'AMAT (klokkesykler)', answer: '11' },
+          ],
           explain: String.raw`
 1. L1 treffes ved 80 % av aksessene. De tar én sykel og bidrar med $0{,}80 \cdot 1 = 0{,}80$.
 2. De 20 % som bommer i L1 går til L2. Av disse treffer 60 % og bruker $1 + 10 = 11$ sykler. Bidraget er $0{,}20 \cdot 0{,}60 \cdot 11 = 1{,}32$.
@@ -417,7 +414,9 @@ Sensor gir null hvis latensene for nivåene som er prøvd ikke summeres. Ellers 
           topic: '1',
           kind: 'svar',
           q: String.raw`Sjefen din er fortsatt ikke overbevist om at det er lurt å legge til et nivå-2 hurtigbuffer i arkitekturen. Du finner ut at Program A bruker 30% av kjøretiden sin til å vente på minnet. Hvilken ytelsesforbedring ("speed-up") forventer du Program A vil få med din løsning (to nivåer med hurtigbuffer) sammenliknet med sjefens løsning (ett nivå med hurtigbuffer)?`,
-          answer: String.raw`Omtrent 1,17 ganger så høy ytelse.`,
+          fields: [
+            { label: 'Speed-up', answer: '1,17' },
+          ],
           explain: String.raw`
 1. Med bare L1 tar treff én sykel og bom $1 + 100 = 101$. Gjennomsnittet er $0{,}80 \cdot 1 + 0{,}20 \cdot 101 = 21$ sykler. Med L2 er gjennomsnittet 11, så ventetiden skaleres med $11/21$.
 2. Antar at de 30 prosentene beskriver løsningen med bare L1. Med Amdahls lov er forholdet mellom ny og gammel kjøretid $0{,}70 + 0{,}30 \cdot 11/21$. Den inverse er ytelsesforbedringen, omtrent $1{,}17$.

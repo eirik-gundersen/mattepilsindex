@@ -1131,14 +1131,6 @@ a.qf-all:hover { color: var(--strong); }
 /* ── Ditt svar (components/MyAnswer.tsx) ──────────────────
    Knappen er lavmælt tekst som «Spør KI». Skrivefeltet er stort og rolig, og svaret vises etterpå med en strek i
    aksentfargen til venstre, så det skiller seg fra fasiten (grønn strek). */
-.my-answer-toggle {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 2px 8px; border: 0; border-radius: 6px;
-  background: none; color: var(--muted); font: 400 0.75rem var(--font); cursor: pointer; opacity: 0.85;
-  transition: opacity 0.15s, background 0.15s, color 0.15s;
-}
-.my-answer-toggle:hover, .my-answer-toggle:focus-visible, .my-answer-toggle[aria-expanded='true'] { opacity: 1; color: var(--ink); background: var(--hover); }
-.my-answer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-
 .my-answer-flow { display: contents; }
 .my-answer-comparison {
   display: grid;
@@ -1159,7 +1151,7 @@ a.qf-all:hover { color: var(--strong); }
 .my-answer-text { min-width: 0; cursor: text; }
 .my-answer-text p { white-space: pre-line; }
 .my-answer-input {
-  width: 100%; min-height: 200px; max-height: 70vh; padding: 12px 14px; resize: vertical;
+  width: 100%; min-height: 120px; max-height: 70vh; padding: 12px 14px; resize: vertical;
   border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink);
   font: 400 0.9375rem/1.6 var(--font); outline: none; transition: border-color 0.15s;
 }
@@ -1433,3 +1425,30 @@ td.dp-v { display: table-cell; }
 }
 @media (prefers-reduced-motion: reduce) { .calc, .calc-fab { animation: none; transition: none; } }
 @media print { .calc, .calc-fab { display: none; } }
+
+/* ── Svarfelt (components/MyAnswer.tsx) ───────────────────── */
+/* Som på eksamen: navnet foran et lite tekstfelt. Fasiten står i en egen kolonne når den er åpen. */
+.af-grid { display: grid; grid-template-columns: max-content minmax(0, 15rem); gap: 6px 12px; align-items: center; }
+.af-grid.af-with-fasit { grid-template-columns: max-content minmax(0, 15rem) minmax(0, 1fr); }
+.af-row { display: contents; }
+.af-label { font-size: 0.875rem; font-weight: 500; }
+.af-input { min-height: 32px; padding: 4px 10px; }
+.af-head { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.af-fasit { font-family: var(--mono); font-size: 0.875rem; color: var(--kan); overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  .af-grid, .af-grid.af-with-fasit { grid-template-columns: max-content minmax(0, 1fr); }
+  .af-grid .af-head { display: none; }
+  .af-fasit { grid-column: 2; margin-top: -4px; }
+}
+.af-table-wrap { overflow-x: auto; max-width: 100%; }
+.af-table { border-collapse: collapse; font-size: 0.875rem; }
+.af-table th { font-weight: 500; text-align: left; padding: 4px 4px; white-space: nowrap; }
+.af-table tbody th { padding-right: 10px; }
+.af-table thead th { font-size: 0.75rem; color: var(--muted); }
+.af-table td { padding: 3px 4px; vertical-align: top; }
+.af-table .af-input { width: 3.75rem; min-width: 3.75rem; padding: 4px 6px; }
+@supports (field-sizing: content) {
+  /* Feltet vokser med det du skriver, uten å røpe hvor langt svaret er. */
+  .af-table .af-input { width: auto; field-sizing: content; }
+}
+.af-table .af-fasit { display: block; padding: 2px 4px 0; }

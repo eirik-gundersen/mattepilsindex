@@ -45,15 +45,15 @@ Registerfeltene er 5 bit. Et immediate-felt på 12 bit kodes i toerkomplement. H
           points: 6,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Angi maskinkode for instruksjonen slt x10, x15, x20:
-
-Felter: opcode, rs1, rs2, rd, func3, func7.`,
-          answer: String.raw`- opcode = 0110011
-- rs1 = 01111
-- rs2 = 10100
-- rd = 01010
-- func3 = 010
-- func7 = 0000000`,
+          q: String.raw`Angi maskinkode for instruksjonen slt x10, x15, x20:`,
+          fields: [
+            { label: 'opcode', answer: '0110011' },
+            { label: 'rs1', answer: '01111' },
+            { label: 'rs2', answer: '10100' },
+            { label: 'rd', answer: '01010' },
+            { label: 'func3', answer: '010' },
+            { label: 'func7', answer: '0000000' },
+          ],
           explain: String.raw`Bruk R-formatet. x10 er destinasjonen rd. x15 og x20 er henholdsvis rs1 og rs2. Kod registernumrene med fem bit hver og slå opp opcode, func3 og func7 for slt.
 
 Sensor kontrollerer manuelt hvis Inspera avviser en riktig verdi på grunn av skrivemåten. Dette gjelder 1.1–1.3.`,
@@ -63,14 +63,14 @@ Sensor kontrollerer manuelt hvis Inspera avviser en riktig verdi på grunn av sk
           points: 5,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Angi maskinkode for instruksjonen andi x5, x4, 0x7fb:
-
-Felter: opcode, rs1, rd, imm, func3.`,
-          answer: String.raw`- opcode = 0010011
-- rs1 = 00100
-- rd = 00101
-- imm = 0111 1111 1011
-- func3 = 111`,
+          q: String.raw`Angi maskinkode for instruksjonen andi x5, x4, 0x7fb:`,
+          fields: [
+            { label: 'opcode', answer: '0010011' },
+            { label: 'rs1', answer: '00100' },
+            { label: 'rd', answer: '00101' },
+            { label: 'imm', answer: '011111111011' },
+            { label: 'func3', answer: '111' },
+          ],
           explain: String.raw`Bruk I-formatet. Kod x5 som rd og x4 som rs1. Slå opp opcode og func3 for andi. Oversett sifrene i rekkefølge: 7 gir 0111, f gir 1111 og b gir 1011. Det gir 12 bit til imm.`,
         },
         {
@@ -78,14 +78,14 @@ Felter: opcode, rs1, rd, imm, func3.`,
           points: 5,
           topic: '2',
           kind: 'svar',
-          q: String.raw`Angi maskinkode for instruksjonen sw x30, -16(x14):
-
-Felter: opcode, rs1, rs2, imm, func3.`,
-          answer: String.raw`- opcode = 0100011
-- rs1 = 01110
-- rs2 = 11110
-- imm = 1111 1111 0000
-- func3 = 010`,
+          q: String.raw`Angi maskinkode for instruksjonen sw x30, -16(x14):`,
+          fields: [
+            { label: 'opcode', answer: '0100011' },
+            { label: 'rs1', answer: '01110' },
+            { label: 'rs2', answer: '11110' },
+            { label: 'imm', answer: '111111110000' },
+            { label: 'func3', answer: '010' },
+          ],
           explain: String.raw`1. Bruk S-formatet og slå opp opcode og func3 for sw. x14 er baseregisteret rs1, mens x30 er rs2, som inneholder verdien som skal lagres.
 2. Skriv 16 som 0000 0001 0000 med 12 bit. Inverter bitene og legg til 1: 1111 1110 1111 + 1 = 1111 1111 0000.
 3. I instruksjonsordet går imm[11:5] til [31:25] og imm[4:0] til [11:7]. Oppgaven ber om hele immediate-verdien samlet.`,
@@ -118,10 +118,15 @@ Du må bruke «don’t care» (X) når du kan. I oppgavene som er automatisk ret
           points: 3,
           topic: '3',
           kind: 'svar',
-          q: String.raw`Prosessoren skal utføre instruksjonen slt. Hvilke verdier skal kontrollsignalene under ha?
-
-RegWrite, ALUSrc, PCSrc, MemWrite, MemRead, MemtoReg.`,
-          answer: String.raw`RegWrite = 1, ALUSrc = 0, PCSrc = 0, MemWrite = 0, MemRead = 0, MemtoReg = 0.`,
+          q: String.raw`Prosessoren skal utføre instruksjonen slt. Hvilke verdier skal kontrollsignalene under ha?`,
+          fields: [
+            { label: 'RegWrite', answer: '1' },
+            { label: 'ALUSrc', answer: '0' },
+            { label: 'PCSrc', answer: '0' },
+            { label: 'MemWrite', answer: '0' },
+            { label: 'MemRead', answer: '0' },
+            { label: 'MemtoReg', answer: '0' },
+          ],
           explain: String.raw`Velg begge registeroperandene, skriv ALU-resultatet til rd, deaktiver dataminnet og velg PC + 4.
 
 Sensor korrigerer eventuelle minuspoeng Inspera har gitt for ubesvarte felt. Dette gjelder også senere oppgaver med minuspoeng.`,
@@ -142,10 +147,15 @@ Sensor korrigerer eventuelle minuspoeng Inspera har gitt for ubesvarte felt. Det
           points: 3,
           topic: '3',
           kind: 'svar',
-          q: String.raw`Prosessoren skal utføre instruksjonen sb. Hvilke verdier skal kontrollsignalene under ha?
-
-RegWrite, ALUSrc, PCSrc, MemWrite, MemRead, MemtoReg.`,
-          answer: String.raw`RegWrite = 0, ALUSrc = 1, PCSrc = 0, MemWrite = 1, MemRead = 0, MemtoReg = X.`,
+          q: String.raw`Prosessoren skal utføre instruksjonen sb. Hvilke verdier skal kontrollsignalene under ha?`,
+          fields: [
+            { label: 'RegWrite', answer: '0' },
+            { label: 'ALUSrc', answer: '1' },
+            { label: 'PCSrc', answer: '0' },
+            { label: 'MemWrite', answer: '1' },
+            { label: 'MemRead', answer: '0' },
+            { label: 'MemtoReg', answer: 'X' },
+          ],
           explain: String.raw`ALU-en trenger rs1 og immediate for å beregne adressen. Dataminnet skrives med data fra rs2. Registerskriving er slått av, så valget av tilbakeskrivingsverdi er X. Neste PC er PC + 4.`,
         },
         {
@@ -184,10 +194,12 @@ Less er 0 på alle trinn unntatt ALU0, som får Set fra ALU31. ALU31 har også l
           kind: 'svar',
           q: String.raw`ALUen skal utføre operasjonen a - b. Angi korrekte kontrollsignaler.
 
-Angi signalverdier i binær med rett antall bit. Vi gir 1 poeng for riktige svar og -0,25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.
-
-Bnegate, Ainvert, Operation.`,
-          answer: String.raw`Bnegate = 1, Ainvert = 0, Operation = 10.`,
+Angi signalverdier i binær med rett antall bit. Vi gir 1 poeng for riktige svar og -0,25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.`,
+          fields: [
+            { label: 'Bnegate', answer: '1' },
+            { label: 'Ainvert', answer: '0' },
+            { label: 'Operation', answer: '10' },
+          ],
           explain: String.raw`Velg a uendret og b invertert, sett første mente-bit til 1 og velg summen fra fulladderen.`,
         },
         {
@@ -223,12 +235,12 @@ ${'```'}`,
           q: String.raw`Multiplikatoren skal gange de binære tallene 1010 og 1001 med hverandre, altså utføre operasjonen 1010 × 1001. Angi verdien som Product-registeret inneholder etter hver iterasjon.
 
 Angi registerverdiene i binær med rett antall bit. Vi gir 1 poeng for hvert riktige svar. Feil svar/ubesvart gir 0 poeng.`,
-          answer: String.raw`| Iterasjon | Product |
-|---|---|
-| 1 | 0000 1010 |
-| 2 | 0000 1010 |
-| 3 | 0000 1010 |
-| 4 | 0101 1010 |`,
+          fields: [
+            { row: 'Iterasjon 1', label: 'Product', answer: '00001010' },
+            { row: 'Iterasjon 2', label: 'Product', answer: '00001010' },
+            { row: 'Iterasjon 3', label: 'Product', answer: '00001010' },
+            { row: 'Iterasjon 4', label: 'Product', answer: '01011010' },
+          ],
           explain: String.raw`Test Multiplier fra minst til mest signifikante bit. Bare første og fjerde bit er 1, så bare iterasjon 1 og 4 legger til et delprodukt. Sensor godtar at faktorene er byttet om hvis det er den eneste feilen.`,
         },
         {
@@ -264,7 +276,9 @@ Exponent leses som et heltall uten fortegn. Fraction er et binært brøktall der
           topic: '3',
           kind: 'svar',
           q: String.raw`Hvilket desimaltall representerer flyttallet 0x40980000? Feil svar/ubesvart gir 0 poeng.`,
-          answer: String.raw`4,75.`,
+          fields: [
+            { label: 'Svar', answer: '4,75' },
+          ],
           explain: String.raw`Fortegnet er positivt, eksponentfeltet er 129 og brøkdelen er 0,1875. Sett inn i formelen: $1 \cdot 1{,}1875 \cdot 2^{129-127}=4{,}75$.
 
 Sensor sjekker skrivemåten og gir 2 poeng hvis riktig tall ble oppgitt i 5.2, siden Inspera kunne miste den registrerte verdien.`,
@@ -338,16 +352,19 @@ Faredeteksjonsenheten i ID får IF/ID.rs1, IF/ID.rs2, ID/EX.rd og ID/EX.MemRead 
           kind: 'svar',
           q: String.raw`Figuren over viser en spesifikk klokkesykel i utføringen av et program på en samlebåndsprosessor. Hva er verdiene til følgende kontrollsignaler i denne klokkesykelen?
 
-Du må bruke «don’t care» (X) når du kan. Vi gir 0,5 poeng for riktige svar og -0,25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.
-
-- ID/EX: ALUSrc, MemWrite, MemRead, RegWrite
-- EX/MEM: MemWrite, MemRead, RegWrite, MemtoReg
-- MEM/WB: RegWrite, MemtoReg`,
-          answer: String.raw`| Samlebåndsregister | Signaler |
-|---|---|
-| ID/EX | ALUSrc = 1, MemWrite = 0, MemRead = 0, RegWrite = 1 |
-| EX/MEM | MemWrite = 0, MemRead = 1, RegWrite = 1, MemtoReg = 1 |
-| MEM/WB | RegWrite = 0, MemtoReg = X |`,
+Du må bruke «don’t care» (X) når du kan. Vi gir 0,5 poeng for riktige svar og -0,25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.`,
+          fields: [
+            { row: 'ID/EX', label: 'ALUSrc', answer: '1' },
+            { row: 'ID/EX', label: 'MemWrite', answer: '0' },
+            { row: 'ID/EX', label: 'MemRead', answer: '0' },
+            { row: 'ID/EX', label: 'RegWrite', answer: '1' },
+            { row: 'EX/MEM', label: 'MemWrite', answer: '0' },
+            { row: 'EX/MEM', label: 'MemRead', answer: '1' },
+            { row: 'EX/MEM', label: 'RegWrite', answer: '1' },
+            { row: 'EX/MEM', label: 'MemtoReg', answer: '1' },
+            { row: 'MEM/WB', label: 'RegWrite', answer: '0' },
+            { row: 'MEM/WB', label: 'MemtoReg', answer: 'X' },
+          ],
           explain: String.raw`Les signalene fra instruksjonen som står rett etter hvert samlebåndsregister: addi etter ID/EX, lw etter EX/MEM og sw etter MEM/WB. Signaler for senere steg følger instruksjonen.
 
 Sensor kan gi inntil 3 poeng hvis kandidaten bommer med én klokkesykel, så lenge forklaringen i 6.2 klart viser riktig forståelse.`,
@@ -394,18 +411,15 @@ Sensor kan gi inntil 3 poeng hvis kandidaten bommer med én klokkesykel, så len
           kind: 'svar',
           q: String.raw`Anta et 2-veis settassosiativt hurtigbuffer med en kapasitet på 256 KiB og en blokkstørrelse på 128 byte. Minneadressene er 32 bit lange, og minnet er byte-adresserbart. Hvilke bit i adressen brukes til offset, indeks, og tag?
 
-Bitposisjonen til den minst signifikante biten er 0. Vi gir 0,5 poeng for rett svar og 0 poeng for feil svar/ubesvart.
-
-| Felt | Minst signifikante bit | Mest signifikante bit |
-|---|---|---|
-| Offset | | |
-| Indeks | | |
-| Tag | | |`,
-          answer: String.raw`| Felt | Minst signifikante bit | Mest signifikante bit |
-|---|---|---|
-| Offset | 0 | 6 |
-| Indeks | 7 | 16 |
-| Tag | 17 | 31 |`,
+Bitposisjonen til den minst signifikante biten er 0. Vi gir 0,5 poeng for rett svar og 0 poeng for feil svar/ubesvart.`,
+          fields: [
+            { row: 'Offset', label: 'Minst signifikante bit', answer: '0' },
+            { row: 'Offset', label: 'Mest signifikante bit', answer: '6' },
+            { row: 'Indeks', label: 'Minst signifikante bit', answer: '7' },
+            { row: 'Indeks', label: 'Mest signifikante bit', answer: '16' },
+            { row: 'Tag', label: 'Minst signifikante bit', answer: '17' },
+            { row: 'Tag', label: 'Mest signifikante bit', answer: '31' },
+          ],
           explain: String.raw`En blokk på 128 byte trenger 7 offsetbit. De 2048 blokkene fordeles på 1024 sett, som krever 10 indeksbit. De 15 øverste bitene blir tag.
 
 Sensor ga 2 poeng ved ombyttet MSB og LSB i svarfeltene dersom adresseformatet var riktig beskrevet i 7.2.`,
@@ -426,7 +440,9 @@ Sensor ga 2 poeng ved ombyttet MSB og LSB i svarfeltene dersom adresseformatet v
           topic: '6',
           kind: 'svar',
           q: String.raw`Hva blir gjennomsnittlig minneaksesstid for systemet beskrevet i tabellen over?`,
-          answer: String.raw`7,875 klokkesykler.`,
+          fields: [
+            { label: 'AMAT (klokkesykler)', answer: '7,875' },
+          ],
           explain: String.raw`Alle aksesser betaler 3 sykler. Andelen 0,15 betaler i tillegg 10 sykler, og andelen $0{,}15 \cdot 0{,}30$ betaler også 75 sykler. Summen er $3 + 0{,}15(10 + 0{,}30 \cdot 75) = 7{,}875$.
 
 Sensor gir full uttelling hvis tallet er rett i 7.4, også når Inspera avviser skrivemåten i 7.3.`,

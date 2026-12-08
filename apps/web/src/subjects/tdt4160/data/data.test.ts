@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { exams, getProblem, problems } from './exams'
 import { taskTypes } from './tasktypes'
 import { topicIds, topics } from './topics'
-import { examIds } from './types'
+import { examIds, fieldKey } from './types'
 
 test('alle eksamenene og temaene er med', () => {
   expect(exams.map((e) => e.id)).toEqual([...examIds])
@@ -16,10 +16,14 @@ test('oppgavenøklene er unike og har gyldig tema', () => {
   for (const p of problems) expect(topicIds).toContain(p.problem.topic)
 })
 
-test('hver oppgave har tekst og fasit, og flervalg har minst ett riktig alternativ', () => {
+test('hver oppgave har tekst og fasit, svarfeltene har unike navn, og flervalg har minst ett riktig alternativ', () => {
   const bad = problems.filter((p) => {
     const q = p.problem
-    if (!q.q.trim() || !q.answer.trim()) return true
+    if (!q.q.trim() || !(q.answer?.trim() || q.fields?.length)) return true
+    if (q.fields) {
+      const labels = q.fields.map(fieldKey)
+      if (q.kind !== 'svar' || new Set(labels).size !== labels.length || q.fields.some((f) => !f.label.trim() || !f.answer.trim())) return true
+    }
     if (q.kind === 'flervalg') return !q.choices?.length || !q.choices.some((c) => c.correct)
     return false
   })

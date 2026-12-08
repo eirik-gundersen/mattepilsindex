@@ -87,21 +87,13 @@ Det ble ikke delt ut en instruksjonssettspesifikasjon. I praksis ga faglærer fu
           points: 8,
           topic: '3',
           kind: 'svar',
-          q: String.raw`Fyll inn følgende tabell. Det blir gitt to poeng per riktig svar og 0 poeng for feil svar.
-
-| Adresse (binær) | Les (binær) | Verdi på databussen (desimal) |
-|---|---|---|
-| 00110011 | 01 | |
-| 00110011 | 10 | |
-| 01001100 | 10 | |
-| 10011010 | 01 | |`,
-          answer: String.raw`
-| Adresse (binær) | Les (binær) | Verdi på databussen (desimal) |
-|---|---|---|
-| 00110011 | 01 | 8 |
-| 00110011 | 10 | 96 |
-| 01001100 | 10 | 65 |
-| 10011010 | 01 | 71 |`,
+          q: String.raw`Fyll inn følgende tabell. Det blir gitt to poeng per riktig svar og 0 poeng for feil svar.`,
+          fields: [
+            { row: '00110011, les 01', label: 'Verdi på databussen (desimal)', answer: '8' },
+            { row: '00110011, les 10', label: 'Verdi på databussen (desimal)', answer: '96' },
+            { row: '01001100, les 10', label: 'Verdi på databussen (desimal)', answer: '65' },
+            { row: '10011010, les 01', label: 'Verdi på databussen (desimal)', answer: '71' },
+          ],
           explain: String.raw`
 1. Les = 01 velger SRAM 1 og de fire lave adressebitene. Les = 10 velger SRAM 2 og de fire høye adressebitene.
 2. For første og andre rad er de relevante bitene 0011 (adresse 3). Slå opp 8 i SRAM 1 og 96 i SRAM 2.
@@ -158,23 +150,14 @@ ${'```'}`,
           points: 5,
           topic: '5',
           kind: 'svar',
-          q: String.raw`Hva skal registerverdiene være når programmet har kjørt? Vi gir 1 poeng for korrekt svar og 0 poeng for feil svar.
-
-| Register | Verdi |
-|---|---|
-| t1 | |
-| t2 | |
-| t3 | |
-| t4 | |
-| t5 | |`,
-          answer: String.raw`
-| Register | Verdi |
-|---|---|
-| t1 | 8 |
-| t2 | 10 |
-| t3 | 5 |
-| t4 | 10 |
-| t5 | 20 |`,
+          q: String.raw`Hva skal registerverdiene være når programmet har kjørt? Vi gir 1 poeng for korrekt svar og 0 poeng for feil svar.`,
+          fields: [
+            { label: 't1', answer: '8' },
+            { label: 't2', answer: '10' },
+            { label: 't3', answer: '5' },
+            { label: 't4', answer: '10' },
+            { label: 't5', answer: '20' },
+          ],
           explain: String.raw`I1 gir $0 + 8 = 8$ i t1, så I2 gir $8 + 2 = 10$ i t2. I3 gir $0 + 5 = 5$ i t3, så I4 gir $5 + 5 = 10$ i t4. I5 legger sammen t2 og t4 og gir $10 + 10 = 20$ i t5.`,
         },
         {
@@ -244,7 +227,10 @@ Det virker fordi programmer ofte har lokalitet i tid, der samme adresse brukes f
           topic: '6',
           kind: 'svar',
           q: String.raw`Anta et system med ett nivå hurtigbuffer («cache») og hovedminne. Det tar en klokkesykel å hente data i hurtigbufferet og 20 klokkesykler å hente data i minnet. Program A har 90% treffprosent i hurtigbufferet og Program B har en treffprosent på 50%. Hva blir den gjennomsnittlige minneaksesstiden for Program A og B?`,
-          answer: String.raw`Program A bruker i gjennomsnitt **3 klokkesykler**. Program B bruker i gjennomsnitt **11 klokkesykler**.`,
+          fields: [
+            { label: 'Program A (klokkesykler)', answer: '3' },
+            { label: 'Program B (klokkesykler)', answer: '11' },
+          ],
           explain: String.raw`
 1. Treff koster 1 sykel. Ved bom sjekkes hurtigbufferet først, så koster det ytterligere 20 sykler å gå til hovedminnet. Totalt koster en bom 21 sykler.
 2. Program A har 90 % treff og 10 % bom. Det gir $0{,}90 \cdot 1 + 0{,}10 \cdot 21 = 3$ sykler.

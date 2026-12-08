@@ -1,6 +1,6 @@
 // Én eksamensoppgave med flervalg, sammenligning av svar og egenvurdering.
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Md } from '#/shared/components/Md'
 import { useHydrated } from '#/shared/state/store'
 import { problemAnchor, type ProblemRef } from '../data/exams'
@@ -9,7 +9,7 @@ import type { Problem, Section } from '../data/types'
 import { usePracticeShortcuts } from '../lib/practice-shortcuts'
 import { setProblemLevel, store, type AnswerState, type ChoiceEvent, type Level, type ProblemState } from '../lib/store'
 import { AskAI, askPrompt } from './AskAI'
-import { MyAnswer, MyAnswerToggle } from './MyAnswer'
+import { AnswerFields, MyAnswer } from './MyAnswer'
 import { LevelPicker } from './ui'
 
 const kindName = { svar: 'svar', forklar: 'forklar', flervalg: 'flervalg' } as const
@@ -35,13 +35,19 @@ export function ProblemCard({
   const hydrated = useHydrated()
   const row = store.useRow<ProblemState>('problems', p.key)
   const savedAnswer = store.useRow<AnswerState>('answers', p.key)
-  const hasAnswer = hydrated && !!savedAnswer?.text?.trim()
+  const hasText = hydrated && !!savedAnswer?.text?.trim()
   const [localOpen, setLocalOpen] = useState(false)
-  // Hvilken oppgave skrivefeltet er åpent for, så det lukkes når øvingen bytter oppgave.
-  const [writingKey, setWritingKey] = useState<string | null>(null)
-  const writing = writingKey === p.key
+  // Svaret du redigerer mens fasiten er åpen, så det lukkes når øvingen bytter oppgave.
+  const [editingKey, setEditingKey] = useState<string | null>(null)
   const open = !locked && (answer?.open ?? localOpen)
-  const comparing = open && hasAnswer && !writing
+  const { problem, exam } = p
+  const fields = problem.fields
+  // Forklaringer og svar uten felt får tekstboksen. Den er åpen, bortsett fra når svaret vises ved siden av fasiten.
+  const textBox = !fields && problem.kind !== 'flervalg'
+  const writing = textBox && (!open || !hasText || editingKey === p.key)
+  const comparing = textBox && open && hasText && !writing
+  // Når fasiten åpnes, vises svaret ferdig formatert ved siden av den.
+  useEffect(() => setEditingKey(null), [open])
   const setOpen = answer?.setOpen ?? setLocalOpen
   const toggleAnswer = () => {
     if (!locked) setOpen(!open)
@@ -51,7 +57,17 @@ export function ProblemCard({
     if (level !== undefined) onRated?.()
   }
   usePracticeShortcuts(hydrated ? onNext : undefined, toggleAnswer, rate)
-  const { problem, exam } = p
+
+  const myAnswer = (
+    <MyAnswer
+      key={p.key}
+      refKey={p.key}
+      row={hydrated ? savedAnswer : undefined}
+      editing={writing}
+      onEdit={() => setEditingKey(p.key)}
+      onDone={open && hasText ? () => setEditingKey(null) : undefined}
+    />
+  )
 
   const levelPicker = (
     <LevelPicker
@@ -78,6 +94,8 @@ export function ProblemCard({
 
       <Md>{problem.q}</Md>
       {problem.kind === 'flervalg' && problem.choices && <Choices refKey={p.key} problem={problem} locked={locked} onCheck={() => setOpen(true)} />}
+      {textBox && writing && myAnswer}
+      {fields && <AnswerFields key={p.key} refKey={p.key} fields={fields} row={hydrated ? savedAnswer : undefined} showFasit={open} />}
 
       <div className="row">
         {locked ? (
@@ -87,7 +105,6 @@ export function ProblemCard({
             {open ? 'Skjul fasit' : 'Vis fasit'}
           </button>
         )}
-        <MyAnswerToggle hasAnswer={hasAnswer} open={writing} onToggle={() => setWritingKey(writing ? null : p.key)} />
         {!locked && <AskAI label={`oppgave ${problem.id}`} prompt={askPrompt(`/eksamen/${exam.id}`, `oppgave ${problem.id} (${exam.title})`, problem.q)} />}
         {!locked && aboutControl(problem) && (
           <Link to="/tdt4160/datasti" search={{ modus: 'kontroll' }} className="ask-ai-btn" title="Øv på kontrollsignalene i et interaktivt diagram">
@@ -99,17 +116,15 @@ export function ProblemCard({
       </div>
 
       <div className={comparing ? 'my-answer-comparison' : 'my-answer-flow'}>
-        <MyAnswer
-          key={p.key}
-          refKey={p.key}
-          row={hydrated ? savedAnswer : undefined}
-          editing={writing}
-          setEditing={(v) => setWritingKey(v ? p.key : null)}
-        />
-        {open && (
+        {textBox && !writing && myAnswer}
+        {open && (problem.answer || problem.explain) && (
           <div className="answer">
-            <span className="answer-label">Fasit</span>
-            <Md>{problem.answer}</Md>
+            {problem.answer && (
+              <>
+                <span className="answer-label">{fields ? 'Fra sensorveiledningen' : 'Fasit'}</span>
+                <Md>{problem.answer}</Md>
+              </>
+            )}
             {problem.explain && (
               <>
                 <span className="answer-label">Fremgangsmåte</span>

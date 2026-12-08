@@ -70,8 +70,12 @@ const exam: Exam = {
           topic: '6',
           kind: 'svar',
           q: String.raw`Hva er overføringshastigheten i Mbit/s for en 2 GB DDR3-minnebrikke, gitt en bussfrekvens på 600 MHz og en 64 bit bred databuss?`,
-          answer: String.raw`76 800 Mbit/s når 600 MHz er klokkefrekvensen. Sensorveiledningen godtar også 38 400 Mbit/s.`,
-          explain: String.raw`Med 64 bit per overføring og DDR-overføring på begge flanker får vi $600\cdot 2\cdot 64=76\,800$ Mbit/s. Hvis 600 millioner oppfattes som antall overføringer per sekund, blir det $600\cdot 64=38\,400$ Mbit/s. Brikkens kapasitet inngår ikke i beregningen.`,
+          fields: [
+            { label: 'Overføringshastighet (Mbit/s)', answer: '76 800' },
+          ],
+          explain: String.raw`Med 64 bit per overføring og DDR-overføring på begge flanker får vi $600\cdot 2\cdot 64=76\,800$ Mbit/s. Hvis 600 millioner oppfattes som antall overføringer per sekund, blir det $600\cdot 64=38\,400$ Mbit/s. Brikkens kapasitet inngår ikke i beregningen.
+
+Sensor godtok også 38 400 Mbit/s.`,
         },
         {
           id: '1.3',
@@ -90,7 +94,9 @@ const exam: Exam = {
           q: String.raw`En datamaskin har et hovedminne og en cache. Ved treff i cachen tar det 5 ns å hente et ord. Aksesstiden til minnet er 50 ns. Anta at cacheblokkstørrelsen (cache line size) er 4 ord, og at treffraten er 0,98. Tiden det tar å sjekke for cachetreff er 1 ns.
 
 Hva er gjennomsnittlig tid det tar for å aksessere et ord i dette systemet?`,
-          answer: String.raw`6,9 ns, med tidsmodellen i sensorveiledningen.`,
+          fields: [
+            { label: 'AMAT (ns)', answer: '6,9' },
+          ],
           explain: String.raw`Treffsjekken på 1 ns betales i begge tilfeller. Deretter brukes 5 ns ved treff og 50 ns ved bom. Det gir $1+0{,}98\cdot 5+0{,}02\cdot 50=6{,}9$ ns, med 50 ns tolket som tiden for å hente data ved en bom.`,
         },
         {
@@ -111,7 +117,9 @@ Dersom hvert av disse stegene tar følgende tid:
 | Write back | 250 ps |
 
 Hva er klokkeperioden for hele datastien i denne 5-stegs samlebåndsmaskinen?`,
-          answer: String.raw`305 ps.`,
+          fields: [
+            { label: 'Klokkeperiode (ps)', answer: '305' },
+          ],
           explain: String.raw`Alle steg må bli ferdige på én klokkeperiode. Fetch og Memory er de tregeste, med 305 ps hver.`,
         },
       ],
@@ -127,7 +135,9 @@ Hva er klokkeperioden for hele datastien i denne 5-stegs samlebåndsmaskinen?`,
           topic: '4',
           kind: 'svar',
           q: String.raw`Hva kaller vi denne typen logikk?`,
-          answer: String.raw`Sekvensiell logikk.`,
+          fields: [
+            { label: 'Svar', answer: 'Sekvensiell logikk' },
+          ],
           explain: String.raw`D-vippene lagrer tilstand mellom klokkeflankene, og utgangen avhenger av denne tilstanden.`,
         },
         {
@@ -275,8 +285,13 @@ Diagrammet i tekstform, med avstandene målt i vilkårlige enheter langs figuren
           topic: '3',
           kind: 'svar',
           q: String.raw`Hvilke byte får du tilbake fra akselerometeret?`,
-          answer: String.raw`Sensorveiledningen oppgir 0x64, 0x5B eller 0x1B, og 0xEC, med romslig sensur. Lest på de stigende flankene i figuren er adressen 0x64, og de to databytene blir 0x36 eller 0xB6, og 0xEC.`,
-          explain: String.raw`De første åtte bitene gir 11001001 (0xC9), altså 7-bits adresse 0x64 og lesebit 1. Hopp over hver niende bit. Deretter leses ?0110110 og 11101100. Første databit er uklar fordi SDA skifter ved samme punkt som SCL stiger.`,
+          fields: [
+            { label: 'Databyte 1', answer: '0x36' },
+            { label: 'Databyte 2', answer: '0xEC' },
+          ],
+          explain: String.raw`De første åtte bitene gir 11001001 (0xC9), altså 7-bits adresse 0x64 og lesebit 1. Hopp over hver niende bit. Deretter leses ?0110110 og 11101100. Første databit er uklar fordi SDA skifter ved samme punkt som SCL stiger.
+
+0xB6 er også mulig for første databyte. Sensorveiledningen oppgir adressen 0x64 og databytene 0x5B eller 0x1B, fulgt av 0xEC.`,
           outOfScope: 'I2C-protokoll og avlesning av busstrafikk fra tidligere pensum.',
         },
         {
@@ -298,12 +313,7 @@ Diagrammet i tekstform, med avstandene målt i vilkårlige enheter langs figuren
 
 I de følgende oppgavene skal du fylle ut feltene i mikroinstruksjonsordene. For A, B og C-feltene skal du skrive inn tallet for registeret som blir adressert, f.eks. 0 for PC, 4 for TIR, etc. Du skal ikke benytte binærtall i feltene som trenger flere bit. F.eks. i B-feltet skal du skrive inn 0 til 15 (ikke 0000 til 1111).
 
-Merk: Det finnes ingen «udefinerte» verdier – du må fylle ut alle feltene for at digitallogikken skal fungere. Semikolon indikerer at instruksjonen inneholder flere operasjoner som utføres i samme mikroinstruksjon. Eventuelle antagelser kan føres opp i neste seksjon. Hvert rette felt gir 0,25 poeng.
-
-${'```'}
-AMUX:  COND:  ALU:  SH(IFTER):  MDR_WR:  MAR_WR:
-RD:    WR:    ENC:  C:          B:       A:       ADDR:
-${'```'}`,
+Merk: Det finnes ingen «udefinerte» verdier – du må fylle ut alle feltene for at digitallogikken skal fungere. Semikolon indikerer at instruksjonen inneholder flere operasjoner som utføres i samme mikroinstruksjon. Eventuelle antagelser kan føres opp i neste seksjon. Hvert rette felt gir 0,25 poeng.`,
       problems: [
         {
           id: '6.1',
@@ -315,10 +325,21 @@ ${'```'}`,
 ${'```'}
 MAR = PC; RD
 ${'```'}`,
-          answer: String.raw`${'```'}
-AMUX: 0  COND: 0  ALU: 2  SH(IFTER): 0  MDR_WR: 0  MAR_WR: 1
-RD: 1    WR: 0    ENC: 0  C: 1          B: 0       A: 5       ADDR: 1
-${'```'}`,
+          fields: [
+            { label: 'AMUX', answer: '0' },
+            { label: 'COND', answer: '0' },
+            { label: 'ALU', answer: '2' },
+            { label: 'SH(IFTER)', answer: '0' },
+            { label: 'MDR_WR', answer: '0' },
+            { label: 'MAR_WR', answer: '1' },
+            { label: 'RD', answer: '1' },
+            { label: 'WR', answer: '0' },
+            { label: 'ENC', answer: '0' },
+            { label: 'C', answer: '1' },
+            { label: 'B', answer: '0' },
+            { label: 'A', answer: '5' },
+            { label: 'ADDR', answer: '1' },
+          ],
           explain: String.raw`B = 0 velger PC til B reg, og MAR_WR laster den verdien i MAR. RD aktiverer minneavlesing. A, C og ADDR har konkrete verdier i svaret, men de påvirker ikke operasjonen når ALU-resultatet ikke lagres og COND er 0.`,
           outOfScope: 'Mikroprogrammering av UFF2 fra tidligere pensum.',
         },
@@ -330,10 +351,21 @@ ${'```'}`,
           q: String.raw`${'```'}
 MAR = PC; MDR = AC; WR
 ${'```'}`,
-          answer: String.raw`${'```'}
-AMUX: 0  COND: 0  ALU: 2  SH(IFTER): 0  MDR_WR: 1  MAR_WR: 1
-RD: 0    WR: 1    ENC: 0  C: 0          B: 0       A: 1       ADDR: 2
-${'```'}`,
+          fields: [
+            { label: 'AMUX', answer: '0' },
+            { label: 'COND', answer: '0' },
+            { label: 'ALU', answer: '2' },
+            { label: 'SH(IFTER)', answer: '0' },
+            { label: 'MDR_WR', answer: '1' },
+            { label: 'MAR_WR', answer: '1' },
+            { label: 'RD', answer: '0' },
+            { label: 'WR', answer: '1' },
+            { label: 'ENC', answer: '0' },
+            { label: 'C', answer: '0' },
+            { label: 'B', answer: '0' },
+            { label: 'A', answer: '1' },
+            { label: 'ADDR', answer: '2' },
+          ],
           explain: String.raw`PC går via B reg til MAR. AC går via A reg, AMUX og ALU-funksjon 2 til skiftenheten uten skift, og derfra til MDR. WR bestiller skriving til minne. Sensorveiledningen forutsetter at WR bruker verdiene som lastes i MAR og MDR av den samme mikroinstruksjonen.`,
           outOfScope: 'Mikroprogrammering av UFF2 fra tidligere pensum.',
         },
@@ -345,10 +377,21 @@ ${'```'}`,
           q: String.raw`${'```'}
 IR = MDR
 ${'```'}`,
-          answer: String.raw`${'```'}
-AMUX: 1  COND: 0  ALU: 2  SH(IFTER): 0  MDR_WR: 0  MAR_WR: 0
-RD: 0    WR: 0    ENC: 1  C: 3          B: 5       A: 1       ADDR: 3
-${'```'}`,
+          fields: [
+            { label: 'AMUX', answer: '1' },
+            { label: 'COND', answer: '0' },
+            { label: 'ALU', answer: '2' },
+            { label: 'SH(IFTER)', answer: '0' },
+            { label: 'MDR_WR', answer: '0' },
+            { label: 'MAR_WR', answer: '0' },
+            { label: 'RD', answer: '0' },
+            { label: 'WR', answer: '0' },
+            { label: 'ENC', answer: '1' },
+            { label: 'C', answer: '3' },
+            { label: 'B', answer: '5' },
+            { label: 'A', answer: '1' },
+            { label: 'ADDR', answer: '3' },
+          ],
           explain: String.raw`AMUX velger MDR. ALU-funksjon 2 og SH = 0 slipper verdien uendret til C-bussen. ENC og C = 3 gjør at IR tar imot verdien.`,
           outOfScope: 'Mikroprogrammering av UFF2 fra tidligere pensum.',
         },
@@ -362,10 +405,21 @@ ${'```'}`,
 ${'```'}
 ALU = TIR; IF N GOTO 15
 ${'```'}`,
-          answer: String.raw`${'```'}
-AMUX: 0  COND: 1  ALU: 2  SH(IFTER): 0  MDR_WR: 0  MAR_WR: 0
-RD: 0    WR: 0    ENC: 0  C: 0          B: 5       A: 4       ADDR: 15
-${'```'}`,
+          fields: [
+            { label: 'AMUX', answer: '0' },
+            { label: 'COND', answer: '1' },
+            { label: 'ALU', answer: '2' },
+            { label: 'SH(IFTER)', answer: '0' },
+            { label: 'MDR_WR', answer: '0' },
+            { label: 'MAR_WR', answer: '0' },
+            { label: 'RD', answer: '0' },
+            { label: 'WR', answer: '0' },
+            { label: 'ENC', answer: '0' },
+            { label: 'C', answer: '0' },
+            { label: 'B', answer: '5' },
+            { label: 'A', answer: '4' },
+            { label: 'ADDR', answer: '15' },
+          ],
           explain: String.raw`A = 4 velger TIR. Med AMUX = 0 og ALU = 2 testes fortegnet til TIR uendret. COND = 1 velger hopp til ADDR ved N = 1. Ingen register- eller minneskriving er aktivert. Sensorveiledningen oppgir ALU = 1 sammen med B = 5, som ifølge figurens tabell ville beregnet TIR AND 0 og dermed aldri hoppet. ALU = 2 retter dette.`,
           outOfScope: 'Mikroprogrammering av UFF2 fra tidligere pensum.',
         },
@@ -494,8 +548,12 @@ Oppgaveteksten oppgir 5 poeng for spørsmålet, mens Inspera-feltet «Maks poeng
           topic: '6',
           kind: 'svar',
           q: String.raw`Hvor mange klokkesykler per instruksjon (CPI) må du ha før det gir mening å droppe 1-kjerneprosessoren til fordel for flerkjerne?`,
-          answer: String.raw`Grunn-CPI for flerkjerne må være under omtrent 0,71, som i sensorveiledningen. Den effektive CPI-en inkludert cachebom må være lavere enn omtrent 1,35.`,
-          explain: String.raw`Med lik klokkeperiode og én tilgang per instruksjon blir CPI for én kjerne $1+(345622/10^7)\cdot 10=1{,}345622$. Sammenlign med flerkjernes $X+(452123/10^7)\cdot14=X+0{,}6329722$. Det gir $X<0{,}7126498$. Sensorveiledningens mellomverdi 1,36 er feilavrundet.`,
+          fields: [
+            { label: 'Grunn-CPI', answer: '< 0,71' },
+          ],
+          explain: String.raw`Med lik klokkeperiode og én tilgang per instruksjon blir CPI for én kjerne $1+(345622/10^7)\cdot 10=1{,}345622$. Sammenlign med flerkjernes $X+(452123/10^7)\cdot14=X+0{,}6329722$. Det gir $X<0{,}7126498$. Sensorveiledningens mellomverdi 1,36 er feilavrundet.
+
+Tilsvarende må effektiv CPI, inkludert cachebom, være under omtrent 1,35.`,
         },
       ],
     },

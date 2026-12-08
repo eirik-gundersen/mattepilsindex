@@ -37,7 +37,9 @@ const exam: Exam = {
           topic: '2',
           kind: 'svar',
           q: String.raw`Anta at integeren 0xBADDF00D er lagret i et byteadressert lager (minne) i big-endian-format. Integeren blir så lest ut av en «little-endian»-prosessor og brukt i et program – hvilken verdi har integeren?`,
-          answer: String.raw`0x0DF0DDBA.`,
+          fields: [
+            { label: 'Svar', answer: '0x0DF0DDBA' },
+          ],
           explain: String.raw`Fra lav til høy adresse ligger bytene BA, DD, F0 og 0D. En little-endian-prosessor tolker byten på laveste adresse som minst signifikant.`,
         },
         {
@@ -45,7 +47,9 @@ const exam: Exam = {
           topic: '3',
           kind: 'svar',
           q: String.raw`Hvor mange ord kan du adressere med en 20-bits adressebuss?`,
-          answer: String.raw`$2^{20} = 1\,048\,576$ ord.`,
+          fields: [
+            { label: 'Svar (ord)', answer: '1 048 576' },
+          ],
           explain: String.raw`Hver av de 20 linjene kan ha to verdier. Oppgaven forutsetter her ett adresserbart ord per bitmønster.`,
         },
         {
@@ -90,26 +94,17 @@ A–H markerer intervallene rett etter de åtte første stigende flankene. input
           q: String.raw`For hver av bokstavene A, B, C, D, E, F, G og H i figuren under (out), skriv tilstanden til out-signalet.
 
 Antagelser:
-Starttilstanden til de positivt flankestyrte flip-flop-ene er 0.
-
-Formater svaret ditt slik (merk linjeskift):
-
-${'```'}
-A: 0
-B: 1
-C: 0
-...
-${'```'}`,
-          answer: String.raw`${'```'}
-A: 1
-B: 1
-C: 1
-D: 0
-E: 1
-F: 1
-G: 1
-H: 0
-${'```'}`,
+Starttilstanden til de positivt flankestyrte flip-flop-ene er 0.`,
+          fields: [
+            { label: 'A', answer: '1' },
+            { label: 'B', answer: '1' },
+            { label: 'C', answer: '1' },
+            { label: 'D', answer: '0' },
+            { label: 'E', answer: '1' },
+            { label: 'F', answer: '1' },
+            { label: 'G', answer: '1' },
+            { label: 'H', answer: '0' },
+          ],
           explain: String.raw`Beregn begge D-inngangene fra tilstanden før flanken. Etter flanken er out 0 bare når (Q1, Q2) er (1, 0).`,
         },
         {
@@ -117,7 +112,9 @@ ${'```'}`,
           topic: '4',
           kind: 'svar',
           q: String.raw`Anta at flip-flop-ene i figuren over er del av en tilstandsmaskin. Hvor mange unike tilstander går denne tilstandsmaskinen gjennom i løpet av tidsperioden som er vist over?`,
-          answer: String.raw`Fire.`,
+          fields: [
+            { label: 'Svar', answer: '4' },
+          ],
           explain: String.raw`Tilstandene (Q1, Q2) før første flanke og deretter etter A–H er 00, 01, 01, 11, 10, 00, 01, 11, 10. Alle de fire mulige kombinasjonene forekommer.`,
         },
       ],
@@ -154,14 +151,7 @@ b) Begge utgangene tvinges til 0. Dette er den forbudte inngangskombinasjonen, o
     {
       num: '4',
       title: 'Kombinatorisk krets',
-      context: combinationalCircuit + String.raw`
-
-| A | B | C | D |
-|---|---|---|---|
-| 0 | 0 | | |
-| 0 | 1 | | |
-| 1 | 0 | | |
-| 1 | 1 | | |`,
+      context: combinationalCircuit,
       problems: [
         {
           id: '4.1',
@@ -169,12 +159,16 @@ b) Begge utgangene tvinges til 0. Dette er den forbudte inngangskombinasjonen, o
           topic: '3',
           kind: 'svar',
           q: String.raw`Fyll inn sannhetstabellen for kretsen over. Bruk 1 for sann og 0 for ikke sann.`,
-          answer: String.raw`| A | B | C | D |
-|---|---|---|---|
-| 0 | 0 | 0 | 0 |
-| 0 | 1 | 1 | 0 |
-| 1 | 0 | 1 | 0 |
-| 1 | 1 | 0 | 1 |`,
+          fields: [
+            { row: 'A = 0, B = 0', label: 'C', answer: '0' },
+            { row: 'A = 0, B = 0', label: 'D', answer: '0' },
+            { row: 'A = 0, B = 1', label: 'C', answer: '1' },
+            { row: 'A = 0, B = 1', label: 'D', answer: '0' },
+            { row: 'A = 1, B = 0', label: 'C', answer: '1' },
+            { row: 'A = 1, B = 0', label: 'D', answer: '0' },
+            { row: 'A = 1, B = 1', label: 'C', answer: '0' },
+            { row: 'A = 1, B = 1', label: 'D', answer: '1' },
+          ],
           explain: String.raw`Inverteringen av NAND gir D = A AND B. De fire NAND-portene gir C = A XOR B.`,
         },
       ],
@@ -204,21 +198,7 @@ Hvilken funksjon har kretsen? Her er vi ikke ute etter en forklaring på de indi
 
 W-inngangen er 0. Operand A består av A1 og A0 (A1 er MSB). Operand B består av B1 og B0 (B1 er MSB).
 
-**Innganger**
-
-| Inst. | A1 | A0 | B1 | B0 | INVA1 | INVA0 | ENA1 | ENA0 | ENB1 | ENB0 | F1 | F0 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | | | | | |
-| 2 | | | | | 1 | | | | | | | |
-| 3 | | | | | | | | | | | | |
-
-**Utganger**
-
-| Inst. | R1 | R0 | M |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |`,
+INVA1 er forhåndsutfylt med 1 for instruksjon 2.`,
       problems: [
         {
           id: '6.1',
@@ -234,13 +214,52 @@ ${'```'}
 2: (NOT A) OR B: A = 0, B = 1
 3: A + (NOT B): A = 3, B = 0
 ${'```'}`,
-          answer: String.raw`Utgangene i sensorveiledningen er 011, 110 og 101 i rekkefølgen R1, R0, M. Tabellen viser én innstilling av inngangene som gir disse utgangene med kretsen på figuren.
-
-| Inst. | A1 | A0 | B1 | B0 | INVA1 | INVA0 | ENA1 | ENA0 | ENB1 | ENB0 | F1 | F0 | R1 | R0 | M |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 0 | 1 | 1 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 |
-| 2 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 0 |
-| 3 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 1 |`,
+          fields: [
+            { row: '1', label: 'A1', answer: '1' },
+            { row: '1', label: 'A0', answer: '0' },
+            { row: '1', label: 'B1', answer: '1' },
+            { row: '1', label: 'B0', answer: '1' },
+            { row: '1', label: 'INVA1', answer: '0' },
+            { row: '1', label: 'INVA0', answer: '0' },
+            { row: '1', label: 'ENA1', answer: '1' },
+            { row: '1', label: 'ENA0', answer: '1' },
+            { row: '1', label: 'ENB1', answer: '1' },
+            { row: '1', label: 'ENB0', answer: '1' },
+            { row: '1', label: 'F1', answer: '1' },
+            { row: '1', label: 'F0', answer: '1' },
+            { row: '1', label: 'R1', answer: '0' },
+            { row: '1', label: 'R0', answer: '1' },
+            { row: '1', label: 'M', answer: '1' },
+            { row: '2', label: 'A1', answer: '0' },
+            { row: '2', label: 'A0', answer: '0' },
+            { row: '2', label: 'B1', answer: '0' },
+            { row: '2', label: 'B0', answer: '1' },
+            { row: '2', label: 'INVA0', answer: '1' },
+            { row: '2', label: 'ENA1', answer: '1' },
+            { row: '2', label: 'ENA0', answer: '1' },
+            { row: '2', label: 'ENB1', answer: '1' },
+            { row: '2', label: 'ENB0', answer: '1' },
+            { row: '2', label: 'F1', answer: '1' },
+            { row: '2', label: 'F0', answer: '0' },
+            { row: '2', label: 'R1', answer: '1' },
+            { row: '2', label: 'R0', answer: '1' },
+            { row: '2', label: 'M', answer: '0' },
+            { row: '3', label: 'A1', answer: '0' },
+            { row: '3', label: 'A0', answer: '0' },
+            { row: '3', label: 'B1', answer: '1' },
+            { row: '3', label: 'B0', answer: '1' },
+            { row: '3', label: 'INVA1', answer: '1' },
+            { row: '3', label: 'INVA0', answer: '1' },
+            { row: '3', label: 'ENA1', answer: '1' },
+            { row: '3', label: 'ENA0', answer: '1' },
+            { row: '3', label: 'ENB1', answer: '1' },
+            { row: '3', label: 'ENB0', answer: '1' },
+            { row: '3', label: 'F1', answer: '1' },
+            { row: '3', label: 'F0', answer: '1' },
+            { row: '3', label: 'R1', answer: '1' },
+            { row: '3', label: 'R0', answer: '0' },
+            { row: '3', label: 'M', answer: '1' },
+          ],
           explain: String.raw`Rad 1 gir $2+3=5$. I rad 2 inverteres A, og OR gir 11 uten mente. Sensorveiledningens tabell oppgir F1:F0 = 01 for rad 2, men dekoderen i figuren velger OR med 10.
 
 I rad 3 kan operandene bytte plass på inngangene, slik at inverteringen av den fysiske A-inngangen gjør opprinnelig B = 00 til 11. Da gir addisjonen $3+3=6$. Sensorveiledningen godtar alternative resonnementer om NOT B. Innstillingene i veiledningens rad 3 med B1 = B0 = 0 og begge INVA koblet ut gir $3+0$ i den viste kretsen.`,
@@ -289,7 +308,11 @@ Seksjonen gir 10 poeng totalt.`,
           topic: '6',
           kind: 'svar',
           q: String.raw`Hvor mange bits av adressen brukes til hhv. tag, index og «block offset»?`,
-          answer: String.raw`9 bit tag, 3 bit indeks og 4 bit blokkforskyvning.`,
+          fields: [
+            { label: 'tag (bit)', answer: '9' },
+            { label: 'index (bit)', answer: '3' },
+            { label: 'block offset (bit)', answer: '4' },
+          ],
           explain: String.raw`8 linjer krever $\log_2 8=3$ indeksbiter. 16 byte per linje krever $\log_2 16=4$ biter til blokkforskyvningen. De $16-3-4=9$ øvrige bitene er tag.`,
         },
         {
@@ -305,15 +328,25 @@ ${'```'}
 1010 1010 1010 1011
 ${'```'}
 
-Fyll inn svaret på følgende måte: For hver adresse, skriv tag, index, block offset, bom/treff i cachen som er diskutert over. Del opp adressene som «vanlig»: de første n bitene til tag, de neste til index og til slutt antall block offset-bits.
-
-adresse: tag, index, block offset, bom/treff`,
-          answer: String.raw`| Adresse | Tag | Indeks | Blokkforskyvning | Bom/treff |
-|---|---|---|---|---|
-| 0010 1101 1011 0011 | 001011011 | 011 | 0011 | 0 |
-| 0000 0110 1111 1100 | 000001101 | 111 | 1100 | 0 |
-| 0010 1101 1011 1000 | 001011011 | 011 | 1000 | 1 |
-| 1010 1010 1010 1011 | 101010101 | 010 | 1011 | 0 |`,
+Fyll inn svaret på følgende måte: For hver adresse, skriv tag, index, block offset, bom/treff i cachen som er diskutert over. Del opp adressene som «vanlig»: de første n bitene til tag, de neste til index og til slutt antall block offset-bits.`,
+          fields: [
+            { row: '0010 1101 1011 0011', label: 'tag', answer: '001011011' },
+            { row: '0010 1101 1011 0011', label: 'index', answer: '011' },
+            { row: '0010 1101 1011 0011', label: 'block offset', answer: '0011' },
+            { row: '0010 1101 1011 0011', label: 'bom/treff', answer: '0' },
+            { row: '0000 0110 1111 1100', label: 'tag', answer: '000001101' },
+            { row: '0000 0110 1111 1100', label: 'index', answer: '111' },
+            { row: '0000 0110 1111 1100', label: 'block offset', answer: '1100' },
+            { row: '0000 0110 1111 1100', label: 'bom/treff', answer: '0' },
+            { row: '0010 1101 1011 1000', label: 'tag', answer: '001011011' },
+            { row: '0010 1101 1011 1000', label: 'index', answer: '011' },
+            { row: '0010 1101 1011 1000', label: 'block offset', answer: '1000' },
+            { row: '0010 1101 1011 1000', label: 'bom/treff', answer: '1' },
+            { row: '1010 1010 1010 1011', label: 'tag', answer: '101010101' },
+            { row: '1010 1010 1010 1011', label: 'index', answer: '010' },
+            { row: '1010 1010 1010 1011', label: 'block offset', answer: '1011' },
+            { row: '1010 1010 1010 1011', label: 'bom/treff', answer: '0' },
+          ],
           explain: String.raw`Del adressene i 9, 3 og 4 bit. Tredje tilgang treffer fordi første tilgang hentet blokken med samme indeks og tag, og andre tilgang brukte en annen linje. Siste blokkforskyvning er 1011. Sensorveiledningen har mistet ett siffer der.`,
         },
       ],
@@ -330,7 +363,9 @@ Seksjonsoverskriften oppgir 9 poeng, mens Inspera-feltet «Maks poeng» oppgir 6
           topic: '3',
           kind: 'svar',
           q: String.raw`Er bussarbitreringsmekanismen i denne figuren sentralisert?`,
-          answer: String.raw`Ja.`,
+          fields: [
+            { label: 'Svar', answer: 'Ja' },
+          ],
           explain: String.raw`Den sentrale arbitratoren gir tilgang gjennom Bus grant-signalet.`,
           outOfScope: 'Bussarbitrering etter opplegget i tidligere pensum.',
         },
@@ -350,7 +385,9 @@ Hvordan blir I/O-enhetene prioritert i denne mekanismen?`,
           topic: '3',
           kind: 'svar',
           q: String.raw`Hva kalles mekanismen i figuren?`,
-          answer: String.raw`Daisy chaining.`,
+          fields: [
+            { label: 'Svar', answer: 'Daisy chaining' },
+          ],
           explain: String.raw`Tildelingssignalet føres fra én enhet til den neste i en kjede.`,
           outOfScope: 'Bussarbitrering etter opplegget i tidligere pensum.',
         },
@@ -403,26 +440,20 @@ Ra_addr er koblet direkte til IR[20:16].
           id: '10.1',
           topic: '5',
           kind: 'svar',
-          q: String.raw`Fortell hvordan kontrollsignalene må settes opp for å utføre instruksjonen CMPEQ, spesifisert i vedlegget.
+          q: String.raw`Fortell hvordan kontrollsignalene må settes opp for å utføre instruksjonen CMPEQ, spesifisert i vedlegget.`,
+          fields: [
+            { label: 'pc_sel', answer: '0' },
+            { label: 'a_sel', answer: '0' },
+            { label: 'b_sel', answer: '1' },
+            { label: 'alu_func', answer: '0x6' },
+            { label: 'wr_addr_sel', answer: '0' },
+            { label: 'reg_wr_enable', answer: '1' },
+            { label: 'wr_reg_sel', answer: '2' },
+            { label: 'mem_wr_enable', answer: '0' },
+          ],
+          explain: String.raw`Ra_data og konstantfeltet går til ALU-en. Resultatet går tilbake til Rc. PC velger vanlig videreføring, og dataminnet skal ikke skrives.
 
-Bruk formatet:
-
-${'```'}
-kontrollsignal: <verdi>
-${'```'}`,
-          answer: String.raw`${'```'}
-pc_sel: 0
-a_sel: 0
-b_sel: 1
-alu_func: 0x6
-wr_addr_sel: 0
-reg_wr_enable: 1
-wr_reg_sel: 2
-mem_wr_enable: 0
-${'```'}
-
-rb_sel påvirker ikke utfallet. Sensorveiledningen godtar også alu_func = 0x2.`,
-          explain: String.raw`Ra_data og konstantfeltet går til ALU-en. Resultatet går tilbake til Rc. PC velger vanlig videreføring, og dataminnet skal ikke skrives.`,
+rb_sel påvirker ikke utfallet. Sensor godtar også alu_func = 0x2.`,
         },
         {
           id: '10.2',
@@ -455,7 +486,9 @@ ${'```'}`,
           topic: '5',
           kind: 'svar',
           q: String.raw`Hva skal stå i stedet for [m:n] i figuren?`,
-          answer: String.raw`[15:0].`,
+          fields: [
+            { label: 'Svar', answer: '[15:0]' },
+          ],
           explain: String.raw`I BF-formatet ligger hoppets forskyvning i de 16 minst signifikante bitene av instruksjonen.`,
         },
         {
@@ -561,8 +594,15 @@ ARM-notasjon: LDR med =konstant laster konstanten, LDR med klammer leser et ord 
           topic: '2',
           kind: 'svar',
           q: String.raw`Hva er verdien i Display-minnet etter at kodesnutten over har kjørt?`,
-          answer: String.raw`Sensorveiledningen oppgir DEADF0D eller DEADF00D. De fire 32-bits ordene som faktisk lagres av koden, er 0x000000DE, 0x000000AD, 0x000000F0 og 0x0000000D på forskyvning 0, 4, 8 og 12 i displayminnet.`,
-          explain: String.raw`Koden leser 0x21, 0x52, 0x0F og 0xF2 fra Sensor Array 1. MVN inverterer alle bit, og AND med 0xFF beholder den laveste byten. Ved little-endian ligger DE, AD, F0 og 0D hver på laveste adresse i sitt ord, med tre nullbyte etter hver verdi.`,
+          fields: [
+            { label: 'Forskyvning 0', answer: '0x000000DE' },
+            { label: 'Forskyvning 4', answer: '0x000000AD' },
+            { label: 'Forskyvning 8', answer: '0x000000F0' },
+            { label: 'Forskyvning 12', answer: '0x0000000D' },
+          ],
+          explain: String.raw`Koden leser 0x21, 0x52, 0x0F og 0xF2 fra Sensor Array 1. MVN inverterer alle bit, og AND med 0xFF beholder den laveste byten. Ved little-endian ligger DE, AD, F0 og 0D hver på laveste adresse i sitt ord, med tre nullbyte etter hver verdi.
+
+Sensorveiledningen oppgir DEADF0D eller DEADF00D.`,
           outOfScope: 'ARM-assembly. I dagens pensum brukes RISC-V.',
         },
         {

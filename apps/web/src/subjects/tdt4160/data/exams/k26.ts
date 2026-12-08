@@ -43,18 +43,29 @@ Tabellen i oppgaven oppgir funct7 = 0110000 for sub. Standard RISC-V bruker 0100
       problems: [
         {
           id: '1.1', points: 6, kind: 'svar', topic: '2',
-          q: String.raw`Angi maskinkode for instruksjonen sub x2, x29, x17. Oppgi verdiene i binær med rett antall bit. Vi gir 1 poeng for hvert riktige svar. Feil svar/ubesvart gir 0 poeng.
-
-Felter: opcode, rs1, rs2, rd, func3, func7.`,
-          answer: String.raw`opcode = 0110011, rs1 = 11101, rs2 = 10001, rd = 00010, func3 = 000, func7 = 0110000.`,
+          q: String.raw`Angi maskinkode for instruksjonen sub x2, x29, x17. Oppgi verdiene i binær med rett antall bit. Vi gir 1 poeng for hvert riktige svar. Feil svar/ubesvart gir 0 poeng.`,
+          fields: [
+            { label: 'opcode', answer: '0110011' },
+            { label: 'rs1', answer: '11101' },
+            { label: 'rs2', answer: '10001' },
+            { label: 'rd', answer: '00010' },
+            { label: 'func3', answer: '000' },
+            { label: 'func7', answer: '0110000' },
+          ],
           explain: String.raw`Slå opp sub i oppgavens tabell for opcode og funksjonsfeltene. Operandrekkefølgen er rd, rs1, rs2. Skriv registernumrene 2, 29 og 17 som fem bit hver.`,
         },
         {
           id: '1.2', points: 7, kind: 'svar', topic: '2',
-          q: String.raw`Angi maskinkode for instruksjonen 0xFF6A0293. Oppgi verdiene i binær med rett antall bit. Hvis det er felt som ikke brukes, angir du strengen «IB». Vi gir 1 poeng for hvert riktige svar. Feil svar/ubesvart gir 0 poeng.
-
-Felter: opcode, rs1, rs2, rd, imm, func3, func7.`,
-          answer: String.raw`opcode = 0010011, rs1 = 10100, rs2 = IB, rd = 00101, imm = 111111110110, func3 = 000, func7 = IB.`,
+          q: String.raw`Angi maskinkode for instruksjonen 0xFF6A0293. Oppgi verdiene i binær med rett antall bit. Hvis det er felt som ikke brukes, angir du strengen «IB». Vi gir 1 poeng for hvert riktige svar. Feil svar/ubesvart gir 0 poeng.`,
+          fields: [
+            { label: 'opcode', answer: '0010011' },
+            { label: 'rs1', answer: '10100' },
+            { label: 'rs2', answer: 'IB' },
+            { label: 'rd', answer: '00101' },
+            { label: 'imm', answer: '111111110110' },
+            { label: 'func3', answer: '000' },
+            { label: 'func7', answer: 'IB' },
+          ],
           explain: String.raw`Gjør hvert heksadesimale siffer om til fire bit. Opcode og funct3 gir addi, som har I-format. Del ordet etter I-formatet i tabellen. Sensor krever binær for imm i denne oppgaven.`,
         },
         {
@@ -92,10 +103,17 @@ To addere beregner PC + 4 og PC + immediate fra ImmGen. PCSrc (1 bit) velger nes
           id: '2.1', points: 4, kind: 'svar', topic: '3',
           q: String.raw`Du skal utføre instruksjonen sw x4, 32(x7). Hva blir kontrollsignalene under?
 
-ALUOp0 er det minst signifikante bitet i ALUOp-signalet, og ALUOp1 er det mest signifikante bitet i ALUOp-signalet. Du må bruke «don't care» (X) når du kan. Vi gir 0,5 poeng for riktige svar og -0,25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.
-
-Signaler: RegWrite, ALUSrc, PCSrc, MemWrite, MemRead, MemtoReg, ALUOp0 og ALUOp1.`,
-          answer: String.raw`RegWrite = 0, ALUSrc = 1, PCSrc = 0, MemWrite = 1, MemRead = 0, MemtoReg = X, ALUOp0 = 0, ALUOp1 = 0.`,
+ALUOp0 er det minst signifikante bitet i ALUOp-signalet, og ALUOp1 er det mest signifikante bitet i ALUOp-signalet. Du må bruke «don't care» (X) når du kan. Vi gir 0,5 poeng for riktige svar og -0,25 poeng for feil svar. Ubesvarte oppgaver gir 0 poeng.`,
+          fields: [
+            { label: 'RegWrite', answer: '0' },
+            { label: 'ALUSrc', answer: '1' },
+            { label: 'PCSrc', answer: '0' },
+            { label: 'MemWrite', answer: '1' },
+            { label: 'MemRead', answer: '0' },
+            { label: 'MemtoReg', answer: 'X' },
+            { label: 'ALUOp0', answer: '0' },
+            { label: 'ALUOp1', answer: '0' },
+          ],
           explain: String.raw`Velg immediate og addisjon for å beregne adressen. Aktiver bare skriving til minne og velg PC + 4. Tilbakeskrivingsmultiplekseren er uten betydning når RegWrite er 0. Sensor må sjekke eventuelle feilaktige trekk i Inspera for ubesvarte felt.`,
         },
         {
@@ -134,7 +152,9 @@ Forklar hva disse kontrollsignalene får prosessoren til å gjøre. Kan du ident
         {
           id: '3.1', points: 2, kind: 'svar', topic: '3',
           q: String.raw`Hvilket desimaltall representerer flyttallet 0x410c0000? Vi gir 2 poeng for rett svar og 0 poeng for feil/ubesvart.`,
-          answer: String.raw`8,75.`,
+          fields: [
+            { label: 'Svar', answer: '8,75' },
+          ],
           explain: String.raw`Del bitmønsteret i fortegn 0, eksponent 130 og brøkdel $2^{-4}+2^{-5}$. Da er verdien $(1+3/32)2^3=8{,}75$.`,
         },
         {
@@ -145,7 +165,9 @@ Forklar hva disse kontrollsignalene får prosessoren til å gjøre. Kan du ident
         {
           id: '3.3', points: 2, kind: 'svar', topic: '3',
           q: String.raw`Representer desimaltallet 6,5 som et IEEE 754 «single precision» flyttall. Oppgi svaret som et heksadesimalt tall.`,
-          answer: String.raw`0x40d00000.`,
+          fields: [
+            { label: 'Svar', answer: '0x40D00000' },
+          ],
           explain: String.raw`Normaliser $6{,}5=1{,}625\cdot2^2$. Bruk fortegn 0, lagret eksponent 129 og brøkdel 101 fulgt av nuller. Sensor sjekker manuelt riktig svar i formater Inspera ikke kjenner igjen.`,
         },
         {
@@ -179,20 +201,45 @@ Forklar hva disse kontrollsignalene får prosessoren til å gjøre. Kan du ident
           id: '4.1', points: 9, kind: 'svar', topic: '4',
           q: String.raw`Flersykelprosessoren skal utføre instruksjonen srl x3, x1, x2. Hva må kontrollsignalene under være for at instruksjonen skal utføres korrekt?
 
-Bruk «don't care» (X) der du kan, og oppgi kontrollsignalene i binær med rett antall bit. Vi gir 0,25 poeng for hvert riktige signal og 0 poeng for feil/ubesvart.
-
-| Sykel | PCWrite | IorD | MemRead | MemWrite | IRWrite | MemToReg | RegWrite | ALUSrcA | ALUSrcB |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | | | |
-| 2 | | | | | | | | | |
-| 3 | | | | | | | | | |
-| 4 | | | | | | | | | |`,
-          answer: String.raw`| Sykel | PCWrite | IorD | MemRead | MemWrite | IRWrite | MemToReg | RegWrite | ALUSrcA | ALUSrcB |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 0 | 1 | 0 | 1 | X | 0 | 0 | 01 |
-| 2 | 0 | X | 0 | 0 | 0 | X | 0 | X | XX |
-| 3 | 0 | X | 0 | 0 | 0 | X | 0 | 1 | 00 |
-| 4 | 0 | X | 0 | 0 | 0 | 0 | 1 | X | XX |`,
+Bruk «don't care» (X) der du kan, og oppgi kontrollsignalene i binær med rett antall bit. Vi gir 0,25 poeng for hvert riktige signal og 0 poeng for feil/ubesvart.`,
+          fields: [
+            { row: 'Sykel 1', label: 'PCWrite', answer: '1' },
+            { row: 'Sykel 1', label: 'IorD', answer: '0' },
+            { row: 'Sykel 1', label: 'MemRead', answer: '1' },
+            { row: 'Sykel 1', label: 'MemWrite', answer: '0' },
+            { row: 'Sykel 1', label: 'IRWrite', answer: '1' },
+            { row: 'Sykel 1', label: 'MemToReg', answer: 'X' },
+            { row: 'Sykel 1', label: 'RegWrite', answer: '0' },
+            { row: 'Sykel 1', label: 'ALUSrcA', answer: '0' },
+            { row: 'Sykel 1', label: 'ALUSrcB', answer: '01' },
+            { row: 'Sykel 2', label: 'PCWrite', answer: '0' },
+            { row: 'Sykel 2', label: 'IorD', answer: 'X' },
+            { row: 'Sykel 2', label: 'MemRead', answer: '0' },
+            { row: 'Sykel 2', label: 'MemWrite', answer: '0' },
+            { row: 'Sykel 2', label: 'IRWrite', answer: '0' },
+            { row: 'Sykel 2', label: 'MemToReg', answer: 'X' },
+            { row: 'Sykel 2', label: 'RegWrite', answer: '0' },
+            { row: 'Sykel 2', label: 'ALUSrcA', answer: 'X' },
+            { row: 'Sykel 2', label: 'ALUSrcB', answer: 'XX' },
+            { row: 'Sykel 3', label: 'PCWrite', answer: '0' },
+            { row: 'Sykel 3', label: 'IorD', answer: 'X' },
+            { row: 'Sykel 3', label: 'MemRead', answer: '0' },
+            { row: 'Sykel 3', label: 'MemWrite', answer: '0' },
+            { row: 'Sykel 3', label: 'IRWrite', answer: '0' },
+            { row: 'Sykel 3', label: 'MemToReg', answer: 'X' },
+            { row: 'Sykel 3', label: 'RegWrite', answer: '0' },
+            { row: 'Sykel 3', label: 'ALUSrcA', answer: '1' },
+            { row: 'Sykel 3', label: 'ALUSrcB', answer: '00' },
+            { row: 'Sykel 4', label: 'PCWrite', answer: '0' },
+            { row: 'Sykel 4', label: 'IorD', answer: 'X' },
+            { row: 'Sykel 4', label: 'MemRead', answer: '0' },
+            { row: 'Sykel 4', label: 'MemWrite', answer: '0' },
+            { row: 'Sykel 4', label: 'IRWrite', answer: '0' },
+            { row: 'Sykel 4', label: 'MemToReg', answer: '0' },
+            { row: 'Sykel 4', label: 'RegWrite', answer: '1' },
+            { row: 'Sykel 4', label: 'ALUSrcA', answer: 'X' },
+            { row: 'Sykel 4', label: 'ALUSrcB', answer: 'XX' },
+          ],
           explain: String.raw`Hent og øk PC, les registeroperandene, skift, og skriv tilbake. Bruk X på ubrukte mux-valg. Sensor godtar også X i stedet for XX for et 2-bits signal og sjekker gyldige alternativer manuelt mot forklaringen i 4.2.`,
         },
         {
@@ -320,7 +367,9 @@ ${'```'}`,
         {
           id: '5.1', points: 2, kind: 'svar', topic: '2',
           q: String.raw`Assemblyprogrammet er ferdig når instruksjonen på linje 7 (L7) er fullført. Hvilken verdi er da lagret i register x8?`,
-          answer: String.raw`42.`,
+          fields: [
+            { label: 'x8', answer: '42' },
+          ],
           explain: String.raw`Følg adressen i x5 til neste node ved hjelp av x6. Summer de fire dataordene som L3 laster i x7: 16 + 14 + 4 + 8.`,
         },
         {
@@ -340,7 +389,9 @@ Null i x6 avslutter løkka. L7 endrer bare x5. I første avsnitt av fasiten kall
         {
           id: '5.3', points: 2, kind: 'svar', topic: '5',
           q: String.raw`Hvor mange klokkesykler tar det å kjøre programmet? Klokkesykel 1 er første gang lw-instruksjonen på L2 er i IF-steget, og alle data er tilgjengelig i nivå-1 hurtigbuffer.`,
-          answer: String.raw`35 klokkesykler.`,
+          fields: [
+            { label: 'Klokkesykler', answer: '35' },
+          ],
           explain: String.raw`Regn 4 sykler for fylling, 4 iterasjoner med 5 instruksjoner og 1 les-bruk-stans hver, 3 tatt-hopp med 2 sykler straff hver og 1 siste sykel for L7. Sensor godtar også konsistente tallsvar under andre faglig godt begrunnede antagelser.`,
         },
         {
@@ -391,7 +442,9 @@ Null i x6 avslutter løkka. L7 endrer bare x5. I første avsnitt av fasiten kall
         {
           id: '6.1', points: 2, kind: 'svar', topic: '6',
           q: String.raw`Hva blir gjennomsnittlig minneaksesstid for systemet beskrevet i tabellen over?`,
-          answer: String.raw`6 klokkesykler.`,
+          fields: [
+            { label: 'AMAT (klokkesykler)', answer: '6' },
+          ],
           explain: String.raw`Alle aksesser betaler 2 sykler. 10 % betaler 15 ekstra, og halvparten av disse betaler ytterligere 50. Summen er $2+0{,}10\cdot15+0{,}05\cdot50=6$.`,
         },
         {
@@ -402,7 +455,9 @@ Null i x6 avslutter løkka. L7 endrer bare x5. I første avsnitt av fasiten kall
         {
           id: '6.3', points: 2, kind: 'svar', topic: '6',
           q: String.raw`Et toveis settassosiativt hurtigbuffer har adresseformatet over. Hvor stort er hurtigbufferet?`,
-          answer: String.raw`32 KiB.`,
+          fields: [
+            { label: 'Størrelse', answer: '32 KiB' },
+          ],
           explain: String.raw`Fem offsetbit gir 32 byte per blokk og ni indeksbit gir 512 sett. Gang med to blokker per sett.`,
         },
         {
