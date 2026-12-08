@@ -38,6 +38,7 @@
   // De utkommenterte domenene legges inn ved overgangen, se docs/overgang.md. De flytter DNS i det øyeblikket man deployer.
   "routes": [
     { "pattern": "mattepils.no", "custom_domain": true },
+    { "pattern": "tdt4110.mattepils.no", "custom_domain": true },
     { "pattern": "tdt4160.mattepils.no", "custom_domain": true },
     { "pattern": "ttt4265.mattepils.no", "custom_domain": true }
     // { "pattern": "ttk4115.mattepils.no", "custom_domain": true },
