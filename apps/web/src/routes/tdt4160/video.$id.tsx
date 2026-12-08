@@ -1,6 +1,7 @@
-// Én forelesning: Panopto-spilleren, første/andre time, «sett» og temaene den hører til.
+// Én forelesning: Panopto-spilleren (bredden velges ved å dra i kantene), første/andre time, «sett» og temaene den hører til.
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useHydrated } from '#/shared/state/store'
+import { ResizablePlayer } from '#/subjects/tdt4160/components/ResizablePlayer'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { fmtDate, getLecture, lectures, panoptoEmbed, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from '#/subjects/tdt4160/data/lectures'
 import { topicNames } from '#/subjects/tdt4160/data/topics'
@@ -72,9 +73,11 @@ function LecturePage({ l }: { l: Lecture }) {
         </nav>
       )}
 
-      <div className="video-player">
-        <iframe key={video.panopto} src={panoptoEmbed(video.panopto)} title={`${title}${partName(l, part) ? `, ${partName(l, part).toLowerCase()}` : ''}`} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
-      </div>
+      <ResizablePlayer>
+        <div className="video-player">
+          <iframe key={video.panopto} src={panoptoEmbed(video.panopto)} title={`${title}${partName(l, part) ? `, ${partName(l, part).toLowerCase()}` : ''}`} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
+        </div>
+      </ResizablePlayer>
 
       <div className="row">
         <button type="button" className={`btn${seen ? ' on' : ''}`} aria-pressed={seen} disabled={!hydrated} onClick={() => store.put<VideoState>('videos', key, { seen: !seen })}>

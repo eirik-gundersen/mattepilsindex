@@ -34,7 +34,7 @@ const lectureName = (l: Lecture) => (l.kind === 'gjest' ? l.title : `${l.code} $
 function lectureMd(l: Lecture, link: Link) {
   const ts = topicsOfLecture(l).flatMap((id) => getTopic(id) ?? [])
   return join(
-    [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging, så innholdet i videoen finnes ikke som tekst her.'].filter(Boolean).join(' '),
+    [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging, så innholdet i videoen finnes ikke som tekst her.', 'På siden kan spilleren gjøres større eller mindre ved å dra i håndtakene på sidene av den. Den fester seg til normal størrelse, «Passer skjermen» og full bredde, og «Kinomodus» under spilleren gjør den så stor som skjermhøyden tillater. Bredden huskes.'].filter(Boolean).join(' '),
     section('Opptak', bullets(l.videos.map((v, i) => `${partName(l, i + 1) || 'Opptak'}${v.duration ? ` (${v.duration})` : ''}: ${panoptoViewer(v.panopto)}`))),
     ts.length ? section('Temaer', bullets(ts.map((t) => `${topicLink(t, link)}: ${t.short}`))) : '',
   )

@@ -22,6 +22,7 @@
 //  ui:kalk                 boolean        kalkulatoren nede til høyre er åpen (components/Calculator.tsx)
 //  ui:kalk-historikk       { expr, value, base? }[]   de siste 20 utregningene i kalkulatoren
 //  ui:ki                   'claude' | 'chatgpt' | 'kopier'   valget for «Spør KI»-knappen ved oppgavene (components/AskAI.tsx)
+//  ui:video-bredde         number         bredden på videospilleren i piksler, 0 er normal (components/ResizablePlayer.tsx)
 import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
 import { createSync } from '#/shared/sync/client'

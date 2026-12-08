@@ -1058,6 +1058,42 @@ a.qf-all:hover { color: var(--strong); }
 .video-tabs { margin: 0; max-width: 100%; }
 .video-player { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #14151f; border-radius: var(--r); overflow: hidden; box-shadow: var(--win-sh); }
 .video-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Spilleren med håndtak (components/ResizablePlayer.tsx). Bredden velges ved å dra, og spilleren vokser like mye
+   til begge sider. CSS-taket er plassen i vinduet minus chatten, så en lagret bredde krymper på mindre skjermer. */
+.vp-stage {
+  --vp-free: calc(100vw - 3rem - var(--vp-chat, 0px));
+  --vp-w: min(var(--vp-want, 100%), max(100%, var(--vp-free)));
+  position: relative; width: var(--vp-w); max-width: none; scroll-margin-top: calc(var(--bar-h) + 20px); margin-left: calc((100% - var(--vp-w)) / 2);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), margin-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1100px) { html[data-chat='open'] .vp-stage { --vp-chat: calc(var(--lc-w) + 2 * var(--lc-gap)); } }
+.vp-stage.is-dragging { transition: none; user-select: none; }
+.vp-stage.is-dragging iframe { pointer-events: none; }
+.vp-grip {
+  position: absolute; top: 0; bottom: 0; width: 20px; display: grid; place-items: center;
+  cursor: ew-resize; touch-action: none; border-radius: var(--r-sm); z-index: 1;
+}
+.vp-grip-l { left: -21px; }
+.vp-grip-r { right: -21px; }
+.vp-grip i {
+  width: 4px; height: 44px; border-radius: 99px; background: var(--pencil); opacity: 0.55;
+  transition: opacity 150ms, height 200ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms;
+}
+.vp-stage:hover .vp-grip i { opacity: 0.9; }
+.vp-grip:hover i, .vp-grip:focus-visible i, .is-dragging .vp-grip i { opacity: 1; height: 72px; background: var(--accent); }
+.vp-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.vp-size {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px;
+  background: rgb(10 12 24 / 0.78); color: #fff; font: 600 0.8125rem var(--mono); font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.3);
+}
+.vp-size b { font: 600 0.75rem var(--font); padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--on-primary); }
+.vp-tools { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: -8px; font-size: 0.75rem; color: var(--muted); }
+.vp-tool { border: 0; background: none; padding: 2px 0; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--dash); text-underline-offset: 3px; }
+.vp-tool:hover { color: var(--ink); text-decoration-color: currentColor; }
+@media (max-width: 43.99rem) { .vp-grip, .vp-tools { display: none; } }
+@media (prefers-reduced-motion: reduce) { .vp-stage, .vp-grip i { transition: none; } }
 .video-nav .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 40rem) {
   .video-parts { flex-direction: column; align-items: flex-end; gap: 2px; }
