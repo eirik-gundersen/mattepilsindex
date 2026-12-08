@@ -133,6 +133,7 @@ Sensor korrigerer eventuelle minuspoeng Inspera har gitt for ubesvarte felt. Det
         },
         {
           id: '2.2',
+          follows: '2.1',
           points: 5,
           topic: '3',
           kind: 'forklar',
@@ -160,6 +161,7 @@ Sensor korrigerer eventuelle minuspoeng Inspera har gitt for ubesvarte felt. Det
         },
         {
           id: '2.4',
+          follows: '2.3',
           points: 5,
           topic: '3',
           kind: 'forklar',
@@ -204,6 +206,7 @@ Angi signalverdier i binær med rett antall bit. Vi gir 1 poeng for riktige svar
         },
         {
           id: '3.2',
+          follows: '3.1',
           points: 4,
           topic: '3',
           kind: 'forklar',
@@ -245,6 +248,7 @@ Angi registerverdiene i binær med rett antall bit. Vi gir 1 poeng for hvert rik
         },
         {
           id: '4.2',
+          follows: '4.1',
           points: 4,
           topic: '3',
           kind: 'forklar',
@@ -285,6 +289,7 @@ Sensor sjekker skrivemåten og gir 2 poeng hvis riktig tall ble oppgitt i 5.2, s
         },
         {
           id: '5.2',
+          follows: '5.1',
           points: 6,
           topic: '3',
           kind: 'forklar',
@@ -426,6 +431,7 @@ Sensor ga 2 poeng ved ombyttet MSB og LSB i svarfeltene dersom adresseformatet v
         },
         {
           id: '7.2',
+          follows: '7.1',
           points: 6,
           topic: '6',
           kind: 'forklar',
@@ -449,6 +455,7 @@ Sensor gir full uttelling hvis tallet er rett i 7.4, også når Inspera avviser 
         },
         {
           id: '7.4',
+          follows: '7.3',
           points: 4,
           topic: '6',
           kind: 'forklar',

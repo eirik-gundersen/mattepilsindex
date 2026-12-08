@@ -33,6 +33,11 @@ export function getProblem(key: string) {
   return byKey.get(key)
 }
 
+/** Oppgavene som bygger på denne (Problem.follows), i rekkefølgen i eksamenen. */
+export function followUps(p: ProblemRef): ProblemRef[] {
+  return problems.filter((q) => q.exam === p.exam && q.problem.follows === p.problem.id)
+}
+
 export const examPoints = (e: Exam) => e.sections.reduce((n, s) => n + s.problems.reduce((m, p) => m + (p.points ?? 0), 0), 0)
 
 /** Ankeret til en oppgave på eksamenssiden. */

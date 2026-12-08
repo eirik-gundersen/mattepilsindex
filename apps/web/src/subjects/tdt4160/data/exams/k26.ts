@@ -69,7 +69,7 @@ Tabellen i oppgaven oppgir funct7 = 0110000 for sub. Standard RISC-V bruker 0100
           explain: String.raw`Gjør hvert heksadesimale siffer om til fire bit. Opcode og funct3 gir addi, som har I-format. Del ordet etter I-formatet i tabellen. Sensor krever binær for imm i denne oppgaven.`,
         },
         {
-          id: '1.3', points: 8, kind: 'forklar', topic: '2',
+          id: '1.3', follows: '1.2', points: 8, kind: 'forklar', topic: '2',
           q: String.raw`Forklar hvordan du kom frem til svaret i oppgave 1.2. Angi instruksjonen i assembly.`,
           answer: String.raw`Vis konverteringen til binær, identifiser addi ved hjelp av opcode og funct3, les ut I-feltene og angi addi x5, x20, -10. Fasiten godtar også immediate-verdien 0xFF6 eller 0b111111110110.`,
           explain: String.raw`1. Del 0xFF6A0293 i firebitsgrupper: 1111 1111 0110 1010 0000 0010 1001 0011.
@@ -117,7 +117,7 @@ ALUOp0 er det minst signifikante bitet i ALUOp-signalet, og ALUOp1 er det mest s
           explain: String.raw`Velg immediate og addisjon for å beregne adressen. Aktiver bare skriving til minne og velg PC + 4. Tilbakeskrivingsmultiplekseren er uten betydning når RegWrite er 0. Sensor må sjekke eventuelle feilaktige trekk i Inspera for ubesvarte felt.`,
         },
         {
-          id: '2.2', points: 4, kind: 'forklar', topic: '3',
+          id: '2.2', follows: '2.1', points: 4, kind: 'forklar', topic: '3',
           q: String.raw`Forklar hvordan kontrollsignalene du oppga i oppgave 2.1 fører til at sw-instruksjonen utføres korrekt.`,
           answer: String.raw`Read data 1 leverer x7. ALUSrc = 1 velger 32 fra ImmGen, og ALUOp = 00 gir addisjon. ALU-resultatet x7 + 32 går til minneadressen, mens Read data 2 leverer x4 til minnet. MemWrite = 1 og MemRead = 0 skriver ordet. RegWrite = 0 og MemtoReg = X lar registrene være uendret. PCSrc = 0 velger neste instruksjon ved PC + 4.`,
         },
@@ -158,7 +158,7 @@ Forklar hva disse kontrollsignalene får prosessoren til å gjøre. Kan du ident
           explain: String.raw`Del bitmønsteret i fortegn 0, eksponent 130 og brøkdel $2^{-4}+2^{-5}$. Da er verdien $(1+3/32)2^3=8{,}75$.`,
         },
         {
-          id: '3.2', points: 6, kind: 'forklar', topic: '3',
+          id: '3.2', follows: '3.1', points: 6, kind: 'forklar', topic: '3',
           q: String.raw`Forklar hvordan du kom frem til tallet i oppgave 3.1.`,
           answer: String.raw`Konverter 0x410c0000 til 0100 0001 0000 1100 0000 0000 0000 0000. Les ut s = 0, eksponent 10000010 = 130 og brøkdel 00011000000000000000000. Enerne i fjerde og femte brøkbit gir $1/16+1/32=3/32$. Innsatt i formelen blir verdien $(1+3/32)\cdot 2^{130-127}=8{,}75$.`,
         },
@@ -171,7 +171,7 @@ Forklar hva disse kontrollsignalene får prosessoren til å gjøre. Kan du ident
           explain: String.raw`Normaliser $6{,}5=1{,}625\cdot2^2$. Bruk fortegn 0, lagret eksponent 129 og brøkdel 101 fulgt av nuller. Sensor sjekker manuelt riktig svar i formater Inspera ikke kjenner igjen.`,
         },
         {
-          id: '3.4', points: 6, kind: 'forklar', topic: '3',
+          id: '3.4', follows: '3.3', points: 6, kind: 'forklar', topic: '3',
           q: String.raw`Forklar hvordan du kom frem til svaret i oppgave 3.3.`,
           answer: String.raw`1. Tallet er positivt, så s = 0. Normaliser med $2^2$: $6{,}5/4=1{,}625$. Eksponentfeltet blir $127+2=129$, altså 10000001.
 2. Brøkdelen er $0{,}625=1/2+1/8$. Alternativt kan du doble brøkdelen gjentatte ganger og ta ut heltallsbiten: 1,25 gir 1, 0,50 gir 0 og 1,00 gir 1. Resten er null.
@@ -243,7 +243,7 @@ Bruk «don't care» (X) der du kan, og oppgi kontrollsignalene i binær med rett
           explain: String.raw`Hent og øk PC, les registeroperandene, skift, og skriv tilbake. Bruk X på ubrukte mux-valg. Sensor godtar også X i stedet for XX for et 2-bits signal og sjekker gyldige alternativer manuelt mot forklaringen i 4.2.`,
         },
         {
-          id: '4.2', points: 8, kind: 'forklar', topic: '4',
+          id: '4.2', follows: '4.1', points: 8, kind: 'forklar', topic: '4',
           q: String.raw`Forklar hvordan kontrollsignalene du oppga i oppgave 4.1 fører til at instruksjonen utføres korrekt.`,
           answer: String.raw`1. Hent instruksjonen fra PC-adressen med IorD = 0, MemRead = 1 og IRWrite = 1. Velg samtidig PC og 4 med ALUSrcA = 0 og ALUSrcB = 01. PCWrite = 1 lagrer PC + 4.
 2. Dekod instruksjonen og les x1 og x2 til A og B.
@@ -373,7 +373,7 @@ ${'```'}`,
           explain: String.raw`Følg adressen i x5 til neste node ved hjelp av x6. Summer de fire dataordene som L3 laster i x7: 16 + 14 + 4 + 8.`,
         },
         {
-          id: '5.2', points: 6, kind: 'forklar', topic: '2',
+          id: '5.2', follows: '5.1', points: 6, kind: 'forklar', topic: '2',
           q: String.raw`Forklar hvordan du kom frem til svaret i oppgave 5.1.`,
           answer: String.raw`x5 peker på en node. L2 leser den relative avstanden til neste node, L3 leser dataordet fire byte lenger ut, L4 summerer data i x8, og L5 flytter pekeren.
 
@@ -395,7 +395,7 @@ Null i x6 avslutter løkka. L7 endrer bare x5. I første avsnitt av fasiten kall
           explain: String.raw`Regn 4 sykler for fylling, 4 iterasjoner med 5 instruksjoner og 1 les-bruk-stans hver, 3 tatt-hopp med 2 sykler straff hver og 1 siste sykel for L7. Sensor godtar også konsistente tallsvar under andre faglig godt begrunnede antagelser.`,
         },
         {
-          id: '5.4', points: 6, kind: 'forklar', topic: '5',
+          id: '5.4', follows: '5.3', points: 6, kind: 'forklar', topic: '5',
           q: String.raw`Forklar hvordan du kom frem til svaret i oppgave 5.3.`,
           answer: String.raw`Med én klokkesykel per steg når L2 først WB i sykel 5 og L3 i sykel 6. L4 trenger x7 fra L3 og må vente én sykel, så WB blir sykel 8. L5 og L6 når WB i sykel 9 og 10. Fremoversending håndterer avhengigheten på x6 for L6. De første tre hoppene tas, avgjøres i EX og tømmer IF og ID. Siste hopp faller gjennom.
 
@@ -448,7 +448,7 @@ Null i x6 avslutter løkka. L7 endrer bare x5. I første avsnitt av fasiten kall
           explain: String.raw`Alle aksesser betaler 2 sykler. 10 % betaler 15 ekstra, og halvparten av disse betaler ytterligere 50. Summen er $2+0{,}10\cdot15+0{,}05\cdot50=6$.`,
         },
         {
-          id: '6.2', points: 4, kind: 'forklar', topic: '6',
+          id: '6.2', follows: '6.1', points: 4, kind: 'forklar', topic: '6',
           q: String.raw`Forklar hvordan du kom frem til svaret i oppgave 6.1.`,
           answer: String.raw`90 % av aksessene treffer i L1 og tar 2 sykler. Halvparten av L1-bommene, altså 5 % av alle aksessene, treffer i L2 og tar 17 sykler. De siste 5 % går til minnet og tar 67 sykler. Vektet gjennomsnitt er $0{,}90\cdot2+0{,}05\cdot17+0{,}05\cdot67=6$ klokkesykler.`,
         },
@@ -461,7 +461,7 @@ Null i x6 avslutter løkka. L7 endrer bare x5. I første avsnitt av fasiten kall
           explain: String.raw`Fem offsetbit gir 32 byte per blokk og ni indeksbit gir 512 sett. Gang med to blokker per sett.`,
         },
         {
-          id: '6.4', points: 4, kind: 'forklar', topic: '6',
+          id: '6.4', follows: '6.3', points: 4, kind: 'forklar', topic: '6',
           q: String.raw`Forklar hvordan du kom frem til svaret i oppgave 6.3.`,
           answer: String.raw`Minnet er byteadressert. Offsetfeltet på fem bit gir $2^5=32$ byte per blokk, og indeksfeltet på ni bit gir $2^9=512$ sett. To veier gir to blokker per sett, altså $512\cdot2\cdot32=32\,768$ byte eller 32 KiB datakapasitet.`,
         },

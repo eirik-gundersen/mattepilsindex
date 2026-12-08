@@ -135,6 +135,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.2',
+          follows: '2.1',
           points: 5,
           topic: '3',
           kind: 'forklar',
@@ -163,6 +164,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.4',
+          follows: '2.3',
           points: 5,
           topic: '3',
           kind: 'forklar',
@@ -189,6 +191,7 @@ Du må bruke «don’t care» (X) når du kan. Gjør alle nødvendige antagelser
         },
         {
           id: '2.6',
+          follows: '2.5',
           points: 5.5,
           topic: '3',
           kind: 'forklar',
@@ -281,6 +284,7 @@ Sensor retter 3.2 og 3.3 i sammenheng og gir uttelling for faglig godt begrunned
         },
         {
           id: '3.3',
+          follows: '3.2',
           points: 4,
           topic: '5',
           kind: 'forklar',
@@ -362,6 +366,7 @@ Sensorveiledningen oppgir SIZE aksesser til a[i] per ytre iterasjon. I den viste
         },
         {
           id: '4.3',
+          follows: '4.2',
           points: 6,
           topic: '6',
           kind: 'forklar',

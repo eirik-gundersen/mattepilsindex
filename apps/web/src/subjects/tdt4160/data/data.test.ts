@@ -30,6 +30,15 @@ test('hver oppgave har tekst og fasit, svarfeltene har unike navn, og flervalg h
   expect(bad.map((p) => p.key)).toEqual([])
 })
 
+test('follows peker på en tidligere oppgave i samme eksamen, som ikke selv følger en annen', () => {
+  const bad = problems.filter((p) => {
+    const parent = p.problem.follows && getProblem(`${p.exam.id}:${p.problem.follows}`)
+    if (!p.problem.follows) return false
+    return !parent || parent.problem.follows || problems.indexOf(parent) >= problems.indexOf(p)
+  })
+  expect(bad.map((p) => p.key)).toEqual([])
+})
+
 test('forekomstene i oppgavetypene finnes i eksamenene', () => {
   const missing = taskTypes.flatMap((t) => t.occ.filter((k) => !getProblem(k)).map((k) => `${t.id}: ${k}`))
   expect(missing).toEqual([])

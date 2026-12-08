@@ -134,6 +134,11 @@ export type Problem = {
    */
   id: string
   points?: number
+  /**
+   * Oppgaven bygger på en annen oppgave i samme eksamen, f.eks. «Forklar hvordan du kom frem til svaret i oppgave 1.2»
+   * har follows: '1.2'. Den kommer da ikke alene i Øv, men rett under den andre oppgaven.
+   */
+  follows?: string
   topic: TopicId
   kind: ProblemKind
   /** Md. Oppgaveteksten, ordrett der det går. Det som gjelder flere deloppgaver, står i `Section.context`. */

@@ -8,7 +8,7 @@ import { PracticeKeys } from '#/subjects/tdt4160/components/PracticeKeys'
 import { ProblemCard, SectionContext } from '#/subjects/tdt4160/components/Problem'
 import { Flashcards, isDeck } from '#/subjects/tdt4160/components/Flashcards'
 import { Win } from '#/subjects/tdt4160/components/ui'
-import { problemAnchor, problems, type ProblemRef } from '#/subjects/tdt4160/data/exams'
+import { followUps, problemAnchor, problems, type ProblemRef } from '#/subjects/tdt4160/data/exams'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import { topicIds, topicNames } from '#/subjects/tdt4160/data/topics'
 import type { DeckId } from '#/subjects/tdt4160/data/flashcards'
@@ -113,12 +113,20 @@ function Problems({ type, tema, review }: { type?: string; tema?: TopicId; revie
   const tt = taskTypes.find((t) => t.id === type)
 
   const pool = useMemo(() => {
-    let list: ProblemRef[] = tt ? occurrences(tt) : review ? problems : problems.filter((p) => !p.problem.outOfScope)
+    // Oppgaver som bygger på en annen («Forklar hvordan du kom frem til …»), kommer under den, ikke alene.
+    let list: ProblemRef[] = (tt ? occurrences(tt) : review ? problems : problems.filter((p) => !p.problem.outOfScope)).filter((p) => !p.problem.follows)
     if (tema) list = list.filter((p) => p.problem.topic === tema)
     if (!tt && !review && scope === 'nye') list = list.filter((p) => p.exam.relevance === 1)
     return list
   }, [tt, tema, scope, review])
-  const { hydrated, current, round, next, card, nextButton, count, focusNext } = usePracticeDeck(pool, levels, review)
+  // En oppgave trekkes etter den svakeste vurderingen av den og oppgavene som bygger på den.
+  const groupLevels = { ...levels }
+  for (const p of problems) {
+    const l = levels[p.key]
+    const parent = p.problem.follows && `${p.exam.id}:${p.problem.follows}`
+    if (parent && l !== undefined && (groupLevels[parent] === undefined || l < groupLevels[parent])) groupLevels[parent] = l
+  }
+  const { hydrated, current, round, next, card, nextButton, count, focusNext } = usePracticeDeck(pool, groupLevels, review)
 
   const set = (s: Search) =>
     navigate({ search: { modus: 'oppgaver', type, tema, vurdering: review ? 'repeter' : undefined, ...s }, replace: true, resetScroll: false })
@@ -173,7 +181,9 @@ function Problems({ type, tema, review }: { type?: string; tema?: TopicId; revie
               {current.exam.id.toUpperCase()} {current.problem.id}
             </Link>
             <SectionContext section={current.section} />
-            <ProblemCard p={current} withSource onNext={next} onRated={focusNext} />
+            {[current, ...followUps(current)].map((p, i, group) =>
+              i === group.length - 1 ? <ProblemCard key={p.key} p={p} withSource onNext={next} onRated={focusNext} /> : <ProblemCard key={p.key} p={p} withSource />,
+            )}
           </div>
           <div className="row">
             <button ref={nextButton} type="button" className="btn btn-primary" onClick={next}>
