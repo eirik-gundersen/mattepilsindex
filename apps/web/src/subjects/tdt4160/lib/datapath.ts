@@ -209,28 +209,30 @@ export function simulate(i: Instr, c: PartialControl): Sim {
   const memWrite = c.MemWrite === 0 ? null : c.MemWrite === 1 ? { addr: alu, value: rd2 } : 'ukjent'
   const memRead = c.MemRead === 1 ? true : c.MemRead === 0 ? false : 'ukjent'
 
+  // Ledninger lyser for signaler som er 1 eller X (kanskje). Signaler som ikke er satt ennå, tenner ingenting.
+  const may = (b: Bit | undefined) => b === 1 || b === 'X'
+  const may0 = (b: Bit | undefined) => b === 0 || b === 'X'
   const used = new Set<Wire>(['pc-imem', 'pc-add4', 'inst-ctrl', 'mux-pc'])
   const add = (...w: Wire[]) => w.forEach((x) => used.add(x))
   if (pcSrc !== 1) add('add4-mux')
-  if (pcSrc !== 0) add('pc-addb', 'inst-imm', 'imm-shl', 'shl-addb', 'addb-mux')
+  if (pcSrc === 1 || (pcSrc === null && may(c.Branch))) add('pc-addb', 'inst-imm', 'imm-shl', 'shl-addb', 'addb-mux')
   // ALU-en brukes hvis resultatet går videre: til minnet, til registerfila eller som Zero til et hopp.
-  const memUsed = c.MemRead !== 0 || c.MemWrite !== 0
-  const wbAlu = c.RegWrite !== 0 && c.MemtoReg !== 1
-  const wbMem = c.RegWrite !== 0 && c.MemtoReg !== 0 && c.MemRead !== 0
-  const branchUsed = c.Branch !== 0 && !(c.Branch === undefined && c.PCSrc === 0)
-  const aluUsed = memUsed || wbAlu || branchUsed
-  if (aluUsed) {
+  const memUsed = may(c.MemRead) || may(c.MemWrite)
+  const wbAlu = may(c.RegWrite) && may0(c.MemtoReg)
+  const wbMem = may(c.RegWrite) && may(c.MemtoReg) && may(c.MemRead)
+  const branchUsed = may(c.Branch)
+  if (memUsed || wbAlu || branchUsed) {
     add('inst-rs1', 'rd1-alu', 'mux-alu', 'aluctl-alu')
-    if (c.ALUOp1 !== 0) add('inst-aluctl')
-    if (c.ALUSrc !== 1) add('inst-rs2', 'rd2-mux')
-    if (c.ALUSrc !== 0 && k !== 'R') add('inst-imm', 'imm-mux')
+    if (may(c.ALUOp1)) add('inst-aluctl')
+    if (may0(c.ALUSrc)) add('inst-rs2', 'rd2-mux')
+    if (may(c.ALUSrc) && k !== 'R') add('inst-imm', 'imm-mux')
   }
   if (memUsed) add('alu-dmem')
-  if (c.MemWrite !== 0) add('inst-rs2', 'rd2-dmem')
+  if (may(c.MemWrite)) add('inst-rs2', 'rd2-dmem')
   if (branchUsed) add('zero-and')
   if (wbAlu) add('alu-wbmux')
   if (wbMem) add('dmem-wbmux')
-  if (c.RegWrite !== 0) add('inst-rd', 'wbmux-reg')
+  if (may(c.RegWrite)) add('inst-rd', 'wbmux-reg')
 
   return { word, pc4, rd1, rd2, imm, aluB, fn, alu, zero, target, memData, wb, pcSrc, nextPc, regWrite, memWrite, memRead, used }
 }

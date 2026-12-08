@@ -4,7 +4,8 @@
 //  Sett kontrollordet: eksamensoppgaven. Diagrammet viser hva kontrollordet ditt gjør mens du fyller det ut,
 //           og rettingen bruker eksamensregelen (+0,5 / −0,25).
 //  Finn instruksjonen: motsatt vei, fra kontrollord til instruksjonsklasse.
-// Logikken (maskinkode, kontrollord, simulering og retting) ligger i lib/datapath.ts. Modusen lagres som ui:datasti.
+// Logikken (maskinkode, kontrollord, simulering og retting) ligger i lib/datapath.ts. Diagrammet står på sin egen side
+// (/datasti, modusen i adressen) og på temasiden for T3 (modusen lagres som ui:datasti).
 import { useEffect, useMemo, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import {
@@ -15,16 +16,19 @@ import {
 import { pick, seeded } from '../lib/drill/rand'
 import { store, type DrillEvent } from '../lib/store'
 
-type Mode = 'utforsk' | 'kontroll' | 'baklengs'
+export type Mode = 'utforsk' | 'kontroll' | 'baklengs'
+export const isMode = (v: unknown): v is Mode => v === 'utforsk' || v === 'kontroll' || v === 'baklengs'
 type Pt = readonly [number, number]
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 const fmt = (n: number) => String(n).replace('.', ',').replace('-', '−')
 
-export function Datapath() {
+/** Uten `mode` husker komponenten modusen selv (ui:datasti). Siden /datasti styrer den med adressen i stedet. */
+export function Datapath({ mode: controlled, onMode }: { mode?: Mode; onMode?: (m: Mode) => void } = {}) {
   const hydrated = useHydrated()
-  const [stored, setMode] = store.useStored<Mode>('ui:datasti', 'utforsk')
-  const mode: Mode = hydrated && (stored === 'kontroll' || stored === 'baklengs') ? stored : 'utforsk'
+  const [stored, setStored] = store.useStored<Mode>('ui:datasti', 'utforsk')
+  const mode: Mode = controlled ?? (hydrated && isMode(stored) ? stored : 'utforsk')
+  const setMode = onMode ?? setStored
 
   return (
     <div className="dp">

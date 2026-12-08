@@ -223,6 +223,25 @@ export const context = defineContext({
       },
     },
     {
+      path: '/datasti',
+      title: 'Datasti',
+      summary: 'Enkeltsykelprosessoren i P&H figur 4.21 som interaktivt diagram, med øving på kontrollordet.',
+      render: (_, { link }) =>
+        join(
+          'Interaktiv datasti for add, sub, and, or, lw, sw og beq (egen tegning av P&H figur 4.21). Tre moduser, valgt med ?modus=:',
+          bullets([
+            '«Utforsk» (standard): velg en instruksjon og se hvilke ledninger, verdier og kontrollsignaler den bruker, trinn for trinn gjennom IF, ID, EX, MEM og WB. Maskinkoden vises delt i felt.',
+            '«Sett kontrollordet» (?modus=kontroll): sett RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch, PCSrc, ALUOp1 og ALUOp0 til 0, 1 eller X for en tilfeldig instruksjon. Diagrammet viser hva kontrollordet gjør, og rettingen bruker eksamensregelen (+0,5 riktig, −0,25 feil, X der det er mulig).',
+            '«Finn instruksjonen» (?modus=baklengs): gitt et kontrollord, velg R-type, lw, sw eller beq.',
+          ]),
+          section(
+            'Kontrollordene',
+            '| Klasse | RegWrite | ALUSrc | MemRead | MemWrite | MemtoReg | Branch | ALUOp |\n|---|---|---|---|---|---|---|---|\n| R (add, sub, and, or) | 1 | 0 | 0 | 0 | 0 | 0 | 10 |\n| lw | 1 | 1 | 1 | 0 | 1 | 0 | 00 |\n| sw | 0 | 1 | 0 | 1 | X | 0 | 00 |\n| beq | 0 | 0 | 0 | 0 | X | 1 | 01 |\n\nPCSrc = Branch AND Zero: 1 bare for beq når registerverdiene er like.',
+          ),
+          `Notatene om datastien står på ${link('T3 Enkeltsykelprosessor', '/tema/3')}.`,
+        ),
+    },
+    {
       path: '/ov',
       title: 'Øv',
       summary: 'Tilfeldige eksamensoppgaver, flashkort og drill som lager nye oppgaver.',

@@ -89,6 +89,11 @@ export function ProblemCard({
         )}
         <MyAnswerToggle hasAnswer={hasAnswer} open={writing} onToggle={() => setWritingKey(writing ? null : p.key)} />
         {!locked && <AskAI label={`oppgave ${problem.id}`} prompt={askPrompt(`/eksamen/${exam.id}`, `oppgave ${problem.id} (${exam.title})`, problem.q)} />}
+        {!locked && aboutControl(problem) && (
+          <Link to="/tdt4160/datasti" search={{ modus: 'kontroll' }} className="ask-ai-btn" title="Øv på kontrollsignalene i et interaktivt diagram">
+            Øv i datastien
+          </Link>
+        )}
         <span style={{ flex: 1 }} />
         {!comparing && levelPicker}
       </div>
@@ -190,3 +195,6 @@ export function SectionContext({ section }: { section: Section }) {
     </div>
   )
 }
+
+/** Oppgaver om kontrollsignalene i enkeltsykelprosessoren får en lenke til datastien. */
+const aboutControl = (p: Problem) => p.topic === '3' && /RegWrite|ALUSrc|MemtoReg|kontrollsignal|kontrollord/i.test(p.q)

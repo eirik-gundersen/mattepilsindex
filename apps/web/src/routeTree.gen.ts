@@ -15,6 +15,7 @@ import { Route as TilbakemeldingerRouteImport } from './routes/tilbakemeldinger'
 import { Route as Ttk4115RouteRouteImport } from './routes/ttk4115/route'
 import { Route as Ttt4265RouteRouteImport } from './routes/ttt4265/route'
 import { Route as Tdt4160IndexRouteImport } from './routes/tdt4160/index'
+import { Route as Tdt4160DatastiRouteImport } from './routes/tdt4160/datasti'
 import { Route as Tdt4160FlashkortRouteImport } from './routes/tdt4160/flashkort'
 import { Route as Tdt4160FormelarkRouteImport } from './routes/tdt4160/formelark'
 import { Route as Tdt4160NotaterRouteImport } from './routes/tdt4160/notater'
@@ -74,6 +75,11 @@ const Ttt4265RouteRoute = Ttt4265RouteRouteImport.update({
 const Tdt4160IndexRoute = Tdt4160IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => Tdt4160RouteRoute,
+} as any)
+const Tdt4160DatastiRoute = Tdt4160DatastiRouteImport.update({
+  id: '/datasti',
+  path: '/datasti',
   getParentRoute: () => Tdt4160RouteRoute,
 } as any)
 const Tdt4160FlashkortRoute = Tdt4160FlashkortRouteImport.update({
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/ttk4115': typeof Ttk4115RouteRouteWithChildren
   '/ttt4265': typeof Ttt4265RouteRouteWithChildren
   '/tilbakemeldinger': typeof TilbakemeldingerRoute
+  '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
@@ -268,6 +275,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/tilbakemeldinger': typeof TilbakemeldingerRoute
+  '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/ov': typeof Tdt4160OvRoute
@@ -305,6 +313,7 @@ export interface FileRoutesById {
   '/ttk4115': typeof Ttk4115RouteRouteWithChildren
   '/ttt4265': typeof Ttt4265RouteRouteWithChildren
   '/tilbakemeldinger': typeof TilbakemeldingerRoute
+  '/tdt4160/datasti': typeof Tdt4160DatastiRoute
   '/tdt4160/flashkort': typeof Tdt4160FlashkortRoute
   '/tdt4160/formelark': typeof Tdt4160FormelarkRoute
   '/tdt4160/notater': typeof Tdt4160NotaterRouteWithChildren
@@ -345,6 +354,7 @@ export interface FileRouteTypes {
     | '/ttk4115'
     | '/ttt4265'
     | '/tilbakemeldinger'
+    | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
     | '/tdt4160/formelark'
     | '/tdt4160/notater'
@@ -380,6 +390,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/tilbakemeldinger'
+    | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
     | '/tdt4160/formelark'
     | '/tdt4160/ov'
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '/ttk4115'
     | '/ttt4265'
     | '/tilbakemeldinger'
+    | '/tdt4160/datasti'
     | '/tdt4160/flashkort'
     | '/tdt4160/formelark'
     | '/tdt4160/notater'
@@ -499,6 +511,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/tdt4160/'
       preLoaderRoute: typeof Tdt4160IndexRouteImport
+      parentRoute: typeof Tdt4160RouteRoute
+    }
+    '/tdt4160/datasti': {
+      id: '/tdt4160/datasti'
+      path: '/datasti'
+      fullPath: '/tdt4160/datasti'
+      preLoaderRoute: typeof Tdt4160DatastiRouteImport
       parentRoute: typeof Tdt4160RouteRoute
     }
     '/tdt4160/flashkort': {
@@ -729,6 +748,7 @@ const Tdt4160NotaterRouteWithChildren = Tdt4160NotaterRoute._addFileChildren(
 )
 
 interface Tdt4160RouteRouteChildren {
+  Tdt4160DatastiRoute: typeof Tdt4160DatastiRoute
   Tdt4160FlashkortRoute: typeof Tdt4160FlashkortRoute
   Tdt4160FormelarkRoute: typeof Tdt4160FormelarkRoute
   Tdt4160NotaterRoute: typeof Tdt4160NotaterRouteWithChildren
@@ -744,6 +764,7 @@ interface Tdt4160RouteRouteChildren {
 }
 
 const Tdt4160RouteRouteChildren: Tdt4160RouteRouteChildren = {
+  Tdt4160DatastiRoute: Tdt4160DatastiRoute,
   Tdt4160FlashkortRoute: Tdt4160FlashkortRoute,
   Tdt4160FormelarkRoute: Tdt4160FormelarkRoute,
   Tdt4160NotaterRoute: Tdt4160NotaterRouteWithChildren,

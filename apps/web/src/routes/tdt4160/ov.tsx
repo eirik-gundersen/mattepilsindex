@@ -236,6 +236,9 @@ function Drill({ type }: { type: DrillId }) {
             {drills[id].title}
           </button>
         ))}
+        <Link to="/tdt4160/datasti" search={{ modus: 'kontroll' }} className="btn btn-sm">
+          Kontrollord i datastien →
+        </Link>
       </div>
       <Win title={drill.title} icon="chip">
         <div className="row ux-filter">

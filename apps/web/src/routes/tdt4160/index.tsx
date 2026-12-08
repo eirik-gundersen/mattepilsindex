@@ -162,6 +162,12 @@ function Prioritert() {
                 </Link>
               </li>
               <li>
+                <Link to="/tdt4160/datasti" className="icon-tile">
+                  <Icon name="chip" large />
+                  <span className="icon-name">Datasti</span>
+                </Link>
+              </li>
+              <li>
                 <Link to="/tdt4160/riscv" className="icon-tile">
                   <Icon name="computer" large />
                   <span className="icon-name">Kjør RISC-V</span>
@@ -343,6 +349,11 @@ function TaskTypeItem({ t, done, hydrated, levels }: { t: TaskType; done: boolea
           {t.drill && (
             <Link to="/tdt4160/ov" search={{ modus: 'drill', type: t.drill }} className="btn">
               Drill
+            </Link>
+          )}
+          {t.id === 'enkeltsykel-kontroll' && (
+            <Link to="/tdt4160/datasti" search={{ modus: 'kontroll' }} className="btn">
+              Øv i datastien
             </Link>
           )}
           <Link to="/tdt4160/tema/$id" params={{ id: t.topic }} className="btn">
