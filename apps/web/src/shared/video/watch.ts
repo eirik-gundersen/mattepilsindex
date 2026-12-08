@@ -1,7 +1,8 @@
-// Begrenset, lokal dekning av videoen. Ingen rå hendelseslogg eller persondata.
+// Begrenset, lokal dekning av en Panopto-video. Ingen rå hendelseslogg eller persondata.
+// Videoen merkes som sett når avspilte deler dekker det meste av den (se complete()).
 import type { PlaybackSample } from './panopto'
 
-const BINS = 200
+export const BINS = 200
 export type WatchProgress = { version: 1; duration: number; bins: number[] }
 
 /** Vektet sikkerhet, ikke en kalibrert statistisk sannsynlighet eller et tilfeldig trekk. */
@@ -51,4 +52,19 @@ export class VideoWatch {
 
   snapshot(): WatchProgress { return { version: 1, duration: this.duration, bins: [...this.bins].sort((a, b) => a - b) } }
   complete() { return this.bins.size >= BINS * 0.8 && watchConfidence(this.snapshot()) >= 0.95 }
+}
+
+/** Det et fag lagrer per video for at «sett» skal virke (samlingen 'videos'). */
+export type SeenState = {
+  seen?: boolean
+  /** Mangler på gamle avkrysninger, som regnes som manuelle. */
+  seenBy?: 'manual' | 'auto'
+  /** Når videoen sist ble åpnet (ms). */
+  openedAt?: number
+  watch?: WatchProgress
+}
+
+/** Eksisterende avkrysninger før automatikk ble innført regnes også som manuelle valg. */
+export function canAutoMark(row: SeenState | undefined) {
+  return row?.seen === undefined || row.seenBy === 'auto'
 }

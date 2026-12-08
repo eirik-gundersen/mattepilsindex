@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test'
-import { canAutoMark } from './store'
 import type { PlaybackSample } from './panopto'
-import { VideoWatch, watchConfidence } from './videoWatch'
+import { VideoWatch, canAutoMark, watchConfidence } from './watch'
 
 const sample = (time: number, options: Partial<PlaybackSample> = {}): PlaybackSample => ({ time, duration: 100, speed: 1, paused: false, finished: false, ...options })
 function play(watch: VideoWatch, from: number, to: number, clock = 0, speed = 1) {

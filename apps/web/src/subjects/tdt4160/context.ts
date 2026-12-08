@@ -34,7 +34,7 @@ const lectureName = (l: Lecture) => (l.kind === 'gjest' ? l.title : `${l.code} $
 function lectureMd(l: Lecture, link: Link) {
   const ts = topicsOfLecture(l).flatMap((id) => getTopic(id) ?? [])
   return join(
-    [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging, så innholdet i videoen finnes ikke som tekst her.', 'På siden kan spilleren gjøres større eller mindre ved å dra i håndtakene på sidene av den. Den fester seg til normal størrelse, «Passer skjermen» og full bredde, og «Kinomodus» under spilleren gjør den så stor som skjermhøyden tillater. Bredden huskes.'].filter(Boolean).join(' '),
+    [l.date ? `Opptak fra ${fmtDate(l.date)} 2026.` : '', 'Opptakene ligger i Panopto og krever NTNU-innlogging, så innholdet i videoen finnes ikke som tekst her.', 'På siden kan spilleren gjøres større eller mindre ved å dra i håndtakene på sidene av den. Den fester seg til normal størrelse, «Passer skjermen» og full bredde, og «Kinomodus» under spilleren gjør den så stor som skjermhøyden tillater. Bredden huskes. Opptaket merkes som sett av seg selv når det meste er spilt av, og en stripe under spilleren viser hvilke deler som er sett. Knappen «Merk som sett» overstyrer.'].filter(Boolean).join(' '),
     section('Opptak', bullets(l.videos.map((v, i) => `${partName(l, i + 1) || 'Opptak'}${v.duration ? ` (${v.duration})` : ''}: ${panoptoViewer(v.panopto)}`))),
     ts.length ? section('Temaer', bullets(ts.map((t) => `${topicLink(t, link)}: ${t.short}`))) : '',
   )
@@ -201,6 +201,7 @@ export const context = defineContext({
       render: (_, { link }) =>
         join(
           'Opptakene krever NTNU-innlogging i Panopto. Hver forelesning er normalt to timer (to videoer).',
+          'Siden viser hvor mange opptak studenten har sett, hvilket som sist ble åpnet og det neste usette. Hvert opptak kan krysses av i lista. Et opptak blir også merket som sett av seg selv når avspilte deler dekker det meste av det. Hopping til slutten teller ikke, og et valg studenten gjør selv, overstyres aldri. Dette lagres i nettleseren.',
           ...lectureKinds.map((g) =>
             section(
               g.name,

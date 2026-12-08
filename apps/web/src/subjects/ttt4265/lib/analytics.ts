@@ -22,7 +22,7 @@ import { track } from '#/shared/analytics'
 import { getVideo } from '../data/videos'
 import type { Round, Score } from './oral'
 import type { Level } from './store'
-import type { WatchProgress } from './videoWatch'
+import type { WatchProgress } from '#/shared/video/watch'
 
 const moduleOf = (video: string) => getVideo(video)?.module ?? null
 

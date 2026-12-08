@@ -2,6 +2,8 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
+import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
+import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { CinemaPlayer } from '#/subjects/ttt4265/components/CinemaPlayer'
 import { Comments } from '#/subjects/ttt4265/components/Comments'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
@@ -10,11 +12,11 @@ import { Missing } from '#/subjects/ttt4265/components/Missing'
 import { PrevNext } from '#/subjects/ttt4265/components/PrevNext'
 import { getVideo, getVideoModule, panoptoEmbed, panoptoViewer, videos, type Video } from '#/subjects/ttt4265/data/videos'
 import { useMarkOpened } from '#/subjects/ttt4265/lib/lastVideo'
-import { playbackSample, playbackTime, remoteEmbed } from '#/subjects/ttt4265/lib/panopto'
 import { topicsOfVideo } from '#/subjects/ttt4265/lib/links'
-import { trackVideoSeen } from '#/subjects/ttt4265/lib/analytics'
-import { useVideoWatch } from '#/subjects/ttt4265/lib/useVideoWatch'
+import { trackVideoSeen, trackVideoStarted } from '#/subjects/ttt4265/lib/analytics'
 import { setVideoSeen, store, type VideoState } from '#/subjects/ttt4265/lib/store'
+
+const EMBED_ID = 'ttt4265-player'
 
 export const Route = createFileRoute('/ttt4265/video/$id')({
   loader: ({ params }) => {
@@ -41,7 +43,10 @@ function VideoPage({ video }: { video: Video }) {
   const hydrated = useHydrated()
   const row = store.useRow<VideoState>('videos', video.id)
   const seen = row?.seen ?? false
-  const { record, reset } = useVideoWatch(video.id)
+  const { record, reset } = useVideoWatch(store, video.id, {
+    onStarted: () => trackVideoStarted(video.id),
+    onAutoSeen: (watch) => trackVideoSeen(video.id, 'auto', 'video', watch),
+  })
   useMarkOpened(video.id)
   // `n` gjør at samme tidspunkt kan startes flere ganger.
   const t = Route.useSearch({ select: (s) => s.t })
@@ -57,9 +62,9 @@ function VideoPage({ video }: { video: Video }) {
   useEffect(() => {
     setHost(window.location.origin)
     const onMessage = (event: MessageEvent) => {
-      const time = playbackTime(event, frame.current?.contentWindow ?? null)
+      const time = playbackTime(event, frame.current?.contentWindow ?? null, EMBED_ID)
       if (time !== undefined) currentTime.current = time
-      const sample = playbackSample(event, frame.current?.contentWindow ?? null)
+      const sample = playbackSample(event, frame.current?.contentWindow ?? null, EMBED_ID)
       if (sample) record(sample)
     }
     window.addEventListener('message', onMessage)
@@ -98,7 +103,7 @@ function VideoPage({ video }: { video: Video }) {
               <iframe
                 ref={frame}
                 key={start.n}
-                src={remoteEmbed(panoptoEmbed(video.panopto, start.at), host)}
+                src={remoteEmbed(panoptoEmbed(video.panopto, start.at), host, EMBED_ID)}
                 title={video.title}
                 allow="autoplay; fullscreen; picture-in-picture"
               />

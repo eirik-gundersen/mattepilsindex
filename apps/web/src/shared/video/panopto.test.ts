@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test'
-import { EMBED_ID, PANOPTO_ORIGIN, playbackTime, remoteEmbed } from './panopto'
+import { PANOPTO_ORIGIN, playbackTime as time, playbackSample as sampleOf, remoteEmbed } from './panopto'
+
+const EMBED_ID = 'test-player'
+const playbackTime = (e: Parameters<typeof time>[0], f: Window | null) => time(e, f, EMBED_ID)
 
 test('Embed API får riktig avsenderadresse og beholder starttid og spillerinnstillinger', () => {
-  const url = new URL(remoteEmbed(`${PANOPTO_ORIGIN}/Panopto/Pages/Embed.aspx?id=video&start=75&autoplay=true`, 'https://ttt4265.mattepils.no'))
+  const url = new URL(remoteEmbed(`${PANOPTO_ORIGIN}/Panopto/Pages/Embed.aspx?id=video&start=75&autoplay=true`, 'https://ttt4265.mattepils.no', EMBED_ID))
   expect(url.searchParams.get('remoteHost')).toBe('https://ttt4265.mattepils.no')
   expect(url.searchParams.get('remoteEmbed')).toBe('true')
   expect(url.searchParams.get('embedApiId')).toBe(EMBED_ID)
@@ -27,8 +30,8 @@ test('leser faktisk tid, også 0, men avviser feil iframe, domene og ugyldige me
   }
 })
 
-test('tracking krever gyldig lengde, hastighet og avspillingstilstand', async () => {
-  const { playbackSample } = await import('./panopto')
+test('tracking krever gyldig lengde, hastighet og avspillingstilstand', () => {
+  const playbackSample = (e: Parameters<typeof sampleOf>[0], f: Window | null) => sampleOf(e, f, EMBED_ID)
   const frame = {} as Window
   const data = { currentTime: 50, duration: 100, speed: 2, isPaused: false, isFinished: false }
   const event = (state: object) => ({ origin: PANOPTO_ORIGIN, source: frame, data: { source: 'PanoptoEmbed', id: EMBED_ID, msg: 'iframeState', data: state } })

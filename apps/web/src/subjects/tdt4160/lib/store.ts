@@ -6,7 +6,7 @@
 //  questions/<tema>.<id>   QuestionState  egenvurdering av et kontrollspørsmål
 //  cards/<id>              CardState      egenvurdering av et flashkort (formler, fallgruver, oppgavetyper)
 //  answers/<eks>:<oppg>    AnswerState    ditt eget svar på en eksamensoppgave, f.eks. answers/d25:1.1: tekst (Md) eller felt
-//  videos/<forel>-<del>   VideoState     forelesningsopptaket er merket som sett, f.eks. videos/f4-1 (data/lectures.ts)
+//  videos/<forel>-<del>   VideoState     sett (manuelt/auto), sist åpnet og avspilte deler (maks 200), f.eks. videos/f4-1
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
 //  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
@@ -25,6 +25,7 @@
 //  ui:video-bredde         number         bredden på videospilleren i piksler, 0 er normal (components/ResizablePlayer.tsx)
 //  ui:datasti             'utforsk' | 'kontroll' | 'baklengs'   modusen i datastien på T3 (components/Datapath.tsx)
 import { createFileStore } from '#/shared/state/files'
+import type { SeenState } from '#/shared/video/watch'
 import { createStore } from '#/shared/state/store'
 import { createSync } from '#/shared/sync/client'
 
@@ -47,8 +48,15 @@ export type TaskTypeState = { done?: boolean }
  * er svarfeltene (navn → verdi, se AnswerField i data/types.ts).
  */
 export type AnswerState = { text?: string; fields?: Record<string, string> }
-/** Et forelesningsopptak er sett (routes/tdt4160/video.*). */
-export type VideoState = { seen?: boolean }
+/**
+ * Et forelesningsopptak (routes/tdt4160/video.*): sett, sist åpnet og hvilke deler som er spilt av. Det merkes som sett
+ * av seg selv når det meste er spilt av (src/shared/video). Et valg du gjør selv, overstyres aldri.
+ */
+export type VideoState = SeenState
+
+export function setVideoSeen(key: string, seen: boolean) {
+  store.put<VideoState>('videos', key, { seen, seenBy: 'manual' })
+}
 
 /** Hendelsene. `ref` er nøkkelen til raden det gjelder. */
 export type ProblemEvent = { ref: string; level: Level | null }

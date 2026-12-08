@@ -13,7 +13,7 @@
 //  chat-id                string         tilfeldig id til live chat; navnet regnes ut fra den (src/chat)
 //  ui:*                   visningsvalg og utkast, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
 //  sync:*                 online lagring sin egen tilstand, synkes ikke
-import type { WatchProgress } from './videoWatch'
+import type { SeenState } from '#/shared/video/watch'
 import { createFileStore } from '#/shared/state/files'
 import { createStore } from '#/shared/state/store'
 import { createSync } from '#/shared/sync/client'
@@ -30,22 +30,13 @@ export const levelNames: Record<Level, string> = { 0: 'Kan ikke', 1: 'Usikker', 
 
 export type QuestionState = { level?: Level }
 export type TopicState = { level?: Level; note?: string }
-export type VideoState = {
-  seen?: boolean
-  seenBy?: 'manual' | 'auto'
-  /** Når videoen sist ble åpnet (ms). */
-  openedAt?: number
-  watch?: WatchProgress
-}
+/** Sett (manuelt/auto), sist åpnet og avspilte deler. Automatikken ligger i src/shared/video. */
+export type VideoState = SeenState
 
 export function setVideoSeen(id: string, seen: boolean) {
   store.put<VideoState>('videos', id, { seen, seenBy: 'manual' })
 }
 
-/** Eksisterende avkrysninger før automatikk ble innført regnes også som manuelle valg. */
-export function canAutoMark(row: VideoState | undefined) {
-  return row?.seen === undefined || row.seenBy === 'auto'
-}
 export type Comment = { video: string; text: string; /** Sekunder inn i videoen. */ at?: number; createdAt: number }
 
 export type Note = {

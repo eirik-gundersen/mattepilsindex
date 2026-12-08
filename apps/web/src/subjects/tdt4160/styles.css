@@ -1079,10 +1079,50 @@ a.qf-all:hover { color: var(--strong); }
 }
 .video-row.is-seen .video-code { background: color-mix(in srgb, var(--kan) 14%, transparent); color: var(--kan); }
 .video-row.is-seen .file-name { color: var(--muted); }
-.video-parts { gap: 6px; }
-.video-part { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font: 0.75rem var(--mono); font-variant-numeric: tabular-nums; }
-.video-part .ico { width: 15px; height: 15px; }
-.video-part.on { color: var(--kan); }
+/* En rad per forelesning: lenken til venstre, opptakene som avkrysningsknapper til høyre. `--p` er hvor mye som er spilt av. */
+.video-row { display: flex; align-items: center; gap: 8px; padding-right: 8px; }
+.video-row > .file { flex: 1; }
+.video-parts { display: flex; gap: 6px; flex-shrink: 0; }
+.video-part {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 9px 3px 5px;
+  border: 1.5px solid color-mix(in srgb, var(--pencil) 35%, transparent); border-radius: 99px; cursor: pointer;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent) var(--p, 0%), transparent 0);
+  color: var(--muted); font: 0.75rem var(--mono); font-variant-numeric: tabular-nums;
+  transition: border-color 120ms, background-color 120ms, color 120ms;
+}
+.video-part:hover:not(:disabled) { border-color: var(--pencil); color: var(--ink); }
+.video-part:disabled { cursor: default; }
+.video-part:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.video-check {
+  display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--pencil) 55%, transparent); font: 700 0.6875rem/1 var(--font);
+}
+.video-part.on { color: var(--kan); border-color: color-mix(in srgb, var(--kan) 50%, transparent); background: color-mix(in srgb, var(--kan) 10%, transparent); }
+.video-part.on .video-check { background: var(--kan); border-color: var(--kan); color: var(--paper); animation: video-check 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.video-part.is-last::after { content: ''; position: absolute; top: -3px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--paper); }
+@keyframes video-check { from { scale: 0.4; } }
+/* Sist åpnet og neste usette (routes/tdt4160/video.index.tsx). */
+.resume { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 28rem)); gap: 10px; }
+.resume-card {
+  display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px 10px 10px; color: var(--ink); text-decoration: none;
+  background: var(--paper); border: 1.5px solid var(--pencil); border-radius: var(--r); box-shadow: 2px 2px 0 var(--pencil-soft);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.resume-card:visited { color: var(--ink); }
+.resume-card:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--pencil-soft); }
+.resume-card:hover .file-name { text-decoration: underline; text-underline-offset: 0.2em; }
+.resume-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-primary); font-weight: 700; }
+.resume-ico .ico { width: 16px; height: 16px; }
+.resume-bar { display: block; height: 4px; margin-top: 6px; border-radius: 99px; background: color-mix(in srgb, var(--pencil) 15%, transparent); overflow: hidden; }
+.resume-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+/* Hva av opptaket du har spilt av (components/WatchStrip.tsx), rett under spilleren. */
+.watch-strip { height: 6px; margin-top: 6px; border-radius: 99px; background: color-mix(in srgb, var(--pencil) 14%, transparent); overflow: hidden; }
+.watch-strip svg { display: block; width: 100%; height: 100%; }
+.watch-strip rect { fill: var(--accent); }
+.watch-strip.is-seen rect { fill: var(--kan); }
+.seen-btn { display: inline-flex; align-items: center; gap: 6px; }
+.seen-auto { padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, var(--kan) 16%, transparent); color: var(--kan); font: 600 0.6875rem var(--mono); }
+.watch-text { color: var(--muted); font-size: 0.8125rem; }
 .video-tabs { margin: 0; max-width: 100%; }
 .video-player { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #14151f; border-radius: var(--r); overflow: hidden; box-shadow: var(--win-sh); }
 .video-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -1121,7 +1161,7 @@ a.qf-all:hover { color: var(--strong); }
 .vp-tool { border: 0; background: none; padding: 2px 0; color: var(--muted); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--dash); text-underline-offset: 3px; }
 .vp-tool:hover { color: var(--ink); text-decoration-color: currentColor; }
 @media (max-width: 43.99rem) { .vp-grip, .vp-tools { display: none; } }
-@media (prefers-reduced-motion: reduce) { .vp-stage, .vp-grip i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .vp-stage, .vp-grip i { transition: none; } .video-part.on .video-check { animation: none; } }
 .video-nav .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 40rem) {
   .video-parts { flex-direction: column; align-items: flex-end; gap: 2px; }
