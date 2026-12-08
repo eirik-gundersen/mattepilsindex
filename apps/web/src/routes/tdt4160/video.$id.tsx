@@ -62,7 +62,7 @@ function LecturePage({ l }: { l: Lecture }) {
                 to="/tdt4160/video/$id"
                 params={{ id: l.id }}
                 search={n === 0 ? {} : { time: 2 }}
-                aria-current={part === n + 1 ? 'page' : undefined}
+                activeOptions={{ exact: true }}
                 replace
               >
                 {partName(l, n + 1)}
