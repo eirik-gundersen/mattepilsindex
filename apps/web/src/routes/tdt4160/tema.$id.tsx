@@ -4,6 +4,7 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { Md } from '#/shared/components/Md'
 import { Tex } from '#/shared/components/Tex'
 import { useHydrated } from '#/shared/state/store'
+import { Datapath } from '#/subjects/tdt4160/components/Datapath'
 import { QuestionItem } from '#/subjects/tdt4160/components/Question'
 import { Dot, Progress, Win } from '#/subjects/tdt4160/components/ui'
 import { problemAnchor } from '#/subjects/tdt4160/data/exams'
@@ -46,6 +47,7 @@ function TopicPage({ topic }: { topic: Topic }) {
         <p className="lede">{topic.short}</p>
         <Progress done={known} total={topic.questions.length} label="Kontrollspørsmål du kan" />
         <nav className="chips" aria-label="Hopp til">
+          {topic.id === '3' && <a href="#datasti" className="chip">Datasti</a>}
           <a href="#notater" className="chip">Notater</a>
           <a href="#sporsmal" className="chip">Spørsmål</a>
           {topic.formulas.length > 0 && <a href="#formler" className="chip">Formler</a>}
@@ -64,6 +66,12 @@ function TopicPage({ topic }: { topic: Topic }) {
           </div>
         )}
       </Win>
+
+      {topic.id === '3' && (
+        <Win title="Datastien i P&H figur 4.21" icon="chip" id="datasti" className="ux-anchor">
+          <Datapath />
+        </Win>
+      )}
 
       <div className="cols">
         <div className="stack">

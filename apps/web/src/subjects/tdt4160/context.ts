@@ -63,6 +63,9 @@ function topicMd(t: Topic, link: Link) {
   const refs = problemsOfTopic(t.id)
   return join(
     t.short,
+    t.id === '3'
+      ? 'Siden har en interaktiv datasti (P&H figur 4.21, egen tegning) for add, sub, and, or, lw, sw og beq. «Utforsk» viser hvilke ledninger og verdier en instruksjon bruker, trinn for trinn gjennom IF, ID, EX, MEM og WB. «Sett kontrollordet» lar studenten sette RegWrite, ALUSrc, MemRead, MemWrite, MemtoReg, Branch, PCSrc og ALUOp til 0, 1 eller X, viser hva kontrollordet gjør, og retter med eksamensregelen (+0,5 for riktig, −0,25 for feil, X der det er mulig). «Finn instruksjonen» går motsatt vei. Kontrollordene står i tabellen under «Datasti og kontrollord».'
+      : '',
     section('Læringsutbytte', t.goals.map((g) => `### ${g.id} ${g.title}\n\n${bullets(g.items)}`).join('\n\n')),
     t.notes,
     section('Formler', t.formulas.map((f) => `${f.name}:\n\n$$${f.tex}$$`).join('\n\n')),
