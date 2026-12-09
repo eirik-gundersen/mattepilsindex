@@ -8,7 +8,7 @@ import { PracticeKeys } from '#/subjects/tdt4160/components/PracticeKeys'
 import { ProblemCard, SectionContext } from '#/subjects/tdt4160/components/Problem'
 import { Flashcards, isDeck } from '#/subjects/tdt4160/components/Flashcards'
 import { Win } from '#/subjects/tdt4160/components/ui'
-import { followUps, problemAnchor, problems, type ProblemRef } from '#/subjects/tdt4160/data/exams'
+import { followUps, getProblem, problemAnchor, problems, type ProblemRef } from '#/subjects/tdt4160/data/exams'
 import { taskTypes } from '#/subjects/tdt4160/data/tasktypes'
 import { topicIds, topicNames } from '#/subjects/tdt4160/data/topics'
 import type { DeckId } from '#/subjects/tdt4160/data/flashcards'
@@ -81,7 +81,8 @@ function Practice() {
 
 /**
  * Trekker neste oppgave fra `pool`. `shown` er oppgaven som står i adressen: den beholdes ved refresh hvis den fortsatt er
- * i utvalget. `onPick` får hver nye oppgave, så den kan skrives til adressen.
+ * i utvalget. `onPick` får hver nye oppgave, så den kan skrives til adressen. `lookup` finner oppgaven i adressen allerede
+ * på serveren, så siden har full høyde når nettleseren gjenoppretter scroll-posisjonen ved refresh.
  */
 function usePracticeDeck<T extends { key: string }>(
   pool: T[],
@@ -89,9 +90,10 @@ function usePracticeDeck<T extends { key: string }>(
   review: boolean,
   shown: string | undefined,
   onPick: (key: string) => void,
+  lookup: (key: string) => T | undefined,
 ) {
   const hydrated = useHydrated()
-  const [current, setCurrent] = useState<T>()
+  const [current, setCurrent] = useState<T | undefined>(() => (shown ? lookup(shown) : undefined))
   const [round, setRound] = useState(0)
   const card = useRef<HTMLDivElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -150,6 +152,10 @@ function Problems({ type, tema, review, oppgave }: { type?: string; tema?: Topic
     navigate({ search: { modus: 'oppgaver', type, tema, vurdering: review ? 'repeter' : undefined, ...s }, replace: true, resetScroll: false })
   const { hydrated, current, round, next, card, nextButton, count, focusNext } = usePracticeDeck(pool, groupLevels, review, oppgave, (key) =>
     set({ oppgave: key }),
+    (key) => {
+      const p = getProblem(key)
+      return p && !p.problem.follows ? p : undefined
+    },
   )
 
   return (

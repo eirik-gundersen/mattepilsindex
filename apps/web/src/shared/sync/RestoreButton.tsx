@@ -24,7 +24,17 @@ export function RestoreButton({ sync }: { sync: Sync }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode])
 
-  // Kontoen er alt aktiv (eller vi vet ikke ennå). Rett etter aktivering står panelet med beskjeden til det lukkes.
+  // Hold plassen mens vi ikke vet om det finnes en konto, som SyncButton. Forsvinner den, blir siden kortere, og da står
+  // en side som er scrollet helt ned fortsatt nederst ved refresh.
+  if (status === 'loading') {
+    return (
+      <div className="fb sy" aria-hidden="true">
+        <span className="fb-btn sy-toggle sy-ghost">Aktiver konto fra tilgangskode</span>
+      </div>
+    )
+  }
+
+  // Kontoen er alt aktiv. Rett etter aktivering står panelet med beskjeden til det lukkes.
   const active = status !== 'off'
   if (active && !(panel.open && activated)) return null
 

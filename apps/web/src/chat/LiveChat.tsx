@@ -27,6 +27,14 @@ type Status = 'kobler' | 'tilkoblet' | 'frakoblet'
 /** Åpen som standard på skjermer der det er plass ved siden av innholdet. */
 const WIDE = '(min-width: 1100px)'
 
+/**
+ * Kjøres før React tar over: setter data-chat="open" med en gang når chatten vil være åpen (samme regel som `open`),
+ * så innholdet har riktig bredde fra start og nettleseren kan gjenopprette scroll-posisjonen ved refresh.
+ */
+const openEarly = (prefix: string) =>
+  `try{var v=localStorage.getItem(${JSON.stringify(prefix + 'ui:chat')});v=v==null?null:JSON.parse(v);` +
+  `if(v==null?matchMedia(${JSON.stringify(WIDE)}).matches:v)document.documentElement.dataset.chat='open'}catch(e){}`
+
 const errors: Record<Extract<ServerEvent, { type: 'error' }>['reason'], string> = {
   limit: 'Rolig nå, vent litt før du sender mer.',
   invalid: 'Meldingen kunne ikke sendes.',
@@ -108,7 +116,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const [seen, setSeen] = store.useStored<number | null>('ui:chat-sett', null)
   const seenRef = useRef(seen)
   seenRef.current = seen
-  const [wide, setWide] = useState(false)
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && matchMedia(WIDE).matches)
   const open = hydrated && (stored ?? wide)
 
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -180,14 +188,16 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   }, [])
 
   // Innholdet flytter seg til siden når chatten er åpen på brede skjermer.
+  // Venter til siden er hydrert: før det har skriptet fra openEarly satt det riktige.
   useEffect(() => {
+    if (!hydrated) return
     const root = document.documentElement
     if (open) root.dataset.chat = 'open'
     else delete root.dataset.chat
     return () => {
       delete root.dataset.chat
     }
-  }, [open])
+  }, [open, hydrated])
 
   // Tilkoblingen, med ny tilkobling og økende ventetid hvis den faller ut.
   useEffect(() => {
@@ -403,7 +413,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
     document.getElementById('lc-input')?.focus()
   }
 
-  if (!hydrated) return null
+  if (!hydrated) return <script dangerouslySetInnerHTML={{ __html: openEarly(store.prefix) }} />
 
   // Alle må ha brukernavn: uten ett dekker en dialog hele siden, enten chatten er åpen eller ikke.
   const mustName = status === 'tilkoblet' && named !== null && !username
