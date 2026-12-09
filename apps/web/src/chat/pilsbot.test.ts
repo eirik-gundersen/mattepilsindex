@@ -39,7 +39,7 @@ test('anslaget er større enn et realistisk kall, og budsjettet holder til mange
 })
 
 test('forbruk og tekst leses fra begge svarformatene', () => {
-  expect(neuronsFromUsage({ usage: { input_tokens: 1_000_000, output_tokens: 0 } })).toBeCloseTo(9091)
+  expect(neuronsFromUsage({ usage: { input_tokens: 1_000_000, output_tokens: 0 } })).toBeCloseTo(27273)
   expect(neuronsFromUsage({ response: 'hei' })).toBeNull()
   expect(replyText({ response: 'Hei' })).toBe('Hei')
   expect(replyText({ choices: [{ message: { content: `${BOT_NAME}: **Les** pensum.` } }] })).toBe('Les pensum.')

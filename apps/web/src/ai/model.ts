@@ -2,16 +2,20 @@
 //
 // Kostnad: Cloudflare gir 10 000 gratis neurons per døgn (nullstilles 00:00 UTC). Kontoen er på Workers Paid, og der
 // faktureres alt over det uten noe tak. Derfor deler alle AI-funksjonene ett døgnbudsjett (DAILY_NEURONS) i AiBudget
-// (budget.ts), godt under gratiskvoten. Før hvert kall reserveres det verst tenkelige forbruket, og etterpå byttes det ut
+// (budget.ts), under gratiskvoten. Før hvert kall reserveres det verst tenkelige forbruket, og etterpå byttes det ut
 // med det faktiske hvis svaret sier hvor mange tokens som gikk med.
 
-/** Billig modell som er god på norsk. Prisene står på developers.cloudflare.com/workers-ai/platform/pricing. */
-export const MODEL = '@cf/google/gemma-4-26b-a4b-it'
-const NEURONS_IN = 9091 / 1_000_000
-const NEURONS_OUT = 27273 / 1_000_000
+/**
+ * Stor modell som er god på norsk, og som ikke tenker før den svarer (enable_thinking er av som standard). Prisene står
+ * på developers.cloudflare.com/workers-ai/platform/pricing. Cachet input er billigere, men regnes som vanlig input her,
+ * så forbruket heller blir for høyt enn for lavt.
+ */
+export const MODEL = '@cf/deepseek-ai/deepseek-v4.1-flash-1017'
+const NEURONS_IN = 27273 / 1_000_000
+const NEURONS_OUT = 109091 / 1_000_000
 
 /** Taket per døgn for hele appen. Gratiskvoten er 10 000; resten er margin for `PILSBOT_DEV=1 bun run dev` og feil i anslaget. */
-export const DAILY_NEURONS = 5_000
+export const DAILY_NEURONS = 9_000
 
 export type Message = { role: 'system' | 'user' | 'assistant'; content: string }
 
