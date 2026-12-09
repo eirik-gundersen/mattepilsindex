@@ -1,7 +1,7 @@
 // Flashkort: ett kort om gangen, laget av kontrollspørsmålene, formlene, fallgruvene og oppgavetypene.
 // Brukes som modus på Øv-siden (routes/tdt4160/ov.tsx), som har bunke og tema i adressen.
-// Tastene er de samme som ellers i øvingen (lib/practice-shortcuts.ts): F eller mellomrom viser svaret, 1–3 vurderer og
-// N eller → gir neste kort. Kortet kan vurderes uten at svaret er vist.
+// Tastene er de samme som ellers i øvingen (lib/practice-shortcuts.ts): F eller mellomrom viser svaret, Z, X og C (eller
+// 1–3) vurderer og N eller → gir neste kort. Kortet kan vurderes uten at svaret er vist.
 import { Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { Md } from '#/shared/components/Md'
@@ -142,7 +142,7 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
             <span style={{ flex: 1 }} />
             <div className="lvl-pick" role="group" aria-label="Vurder kortet">
               {([0, 1, 2] as Level[]).map((l) => (
-                <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)} aria-keyshortcuts={String(l + 1)} title={`Tast ${l + 1}`}>
+                <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)} aria-keyshortcuts={`${'ZXC'[l]} ${l + 1}`} title={`Tast ${'ZXC'[l]}`}>
                   <Dot level={l} />
                   {levelNames[l]}
                 </button>
@@ -240,7 +240,7 @@ export function QuickFlashcard() {
         {current && (
           <div className="lvl-pick" role="group" aria-label="Vurder kortet">
             {([0, 1, 2] as Level[]).map((l) => (
-              <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)} aria-keyshortcuts={String(l + 1)} title={`Tast ${l + 1}`}>
+              <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)} aria-keyshortcuts={`${'ZXC'[l]} ${l + 1}`} title={`Tast ${'ZXC'[l]}`}>
                 <Dot level={l} />
                 {levelNames[l]}
               </button>

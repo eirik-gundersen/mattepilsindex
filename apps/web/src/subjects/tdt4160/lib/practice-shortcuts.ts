@@ -1,9 +1,9 @@
-// Tastene i øvingen: 1–3 vurderer (kan ikke, usikker, kan), N eller → gir neste, og F eller mellomrom viser eller skjuler
-// fasiten. Brukes av oppgavene, kontrollspørsmålene og flashkortene. Hintet under er PracticeKeys.tsx.
+// Tastene i øvingen: Z, X og C (eller 1–3) vurderer (kan ikke, usikker, kan), N eller → gir neste, og F eller mellomrom
+// viser eller skjuler fasiten. Z, X og C ligger ved siden av hverandre under venstre hånd. Brukes av oppgavene, kontrollspørsmålene og flashkortene. Hintet under er PracticeKeys.tsx.
 import { useEffect } from 'react'
 import type { Level } from './store'
 
-const ratings: Partial<Record<string, Level>> = { '1': 0, '2': 1, '3': 2 }
+const ratings: Partial<Record<string, Level>> = { z: 0, x: 1, c: 2, '1': 0, '2': 1, '3': 2 }
 
 export type PracticeAction = { type: 'rate'; level: Level } | { type: 'next' } | { type: 'toggle' }
 

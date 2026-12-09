@@ -14,7 +14,10 @@ const { practiceAction } = await import('./practice-shortcuts')
 const key = (k: string, target: unknown = new FakeElement(), more: Partial<KeyboardEvent> = {}) =>
   ({ key: k, target, defaultPrevented: false, repeat: false, isComposing: false, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...more }) as unknown as KeyboardEvent
 
-test('1–3 vurderer, N og → gir neste, F viser svaret', () => {
+test('Z, X og C (eller 1–3) vurderer, N og → gir neste, F viser svaret', () => {
+  expect(practiceAction(key('z'))).toEqual({ type: 'rate', level: 0 })
+  expect(practiceAction(key('X'))).toEqual({ type: 'rate', level: 1 })
+  expect(practiceAction(key('c'))).toEqual({ type: 'rate', level: 2 })
   expect(practiceAction(key('1'))).toEqual({ type: 'rate', level: 0 })
   expect(practiceAction(key('2'))).toEqual({ type: 'rate', level: 1 })
   expect(practiceAction(key('3'))).toEqual({ type: 'rate', level: 2 })
@@ -30,6 +33,9 @@ test('tastene gjør det de ellers gjør i tekstfelt, med Ctrl og når de alt er 
   expect(practiceAction(key('1', new FakeElement(['input'])))).toBeUndefined()
   expect(practiceAction(key('n', new FakeElement(['textarea'])))).toBeUndefined()
   expect(practiceAction(key('2', undefined, { ctrlKey: true }))).toBeUndefined()
+  // Ctrl/⌘ + C kopierer og Ctrl/⌘ + Z angrer, som før.
+  expect(practiceAction(key('c', undefined, { ctrlKey: true }))).toBeUndefined()
+  expect(practiceAction(key('z', undefined, { metaKey: true }))).toBeUndefined()
   expect(practiceAction(key('2', undefined, { defaultPrevented: true }))).toBeUndefined()
   expect(practiceAction(key('2', undefined, { repeat: true }))).toBeUndefined()
 })
