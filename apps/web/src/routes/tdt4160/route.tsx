@@ -13,6 +13,7 @@ import { StorageWarning } from '#/shared/components/StorageWarning'
 import { SwitchSubject } from '#/shared/components/SwitchSubject'
 import { Calculator } from '#/subjects/tdt4160/components/Calculator'
 import { Icon, type IconName } from '#/subjects/tdt4160/components/Icon'
+import { Motivation } from '#/subjects/tdt4160/components/Motivation'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { store, sync } from '#/subjects/tdt4160/lib/store'
 import { notebook as notes } from '#/subjects/tdt4160/lib/pages'
@@ -142,6 +143,7 @@ function Layout() {
       <div className="scene" aria-hidden="true" />
       <LiveChat store={store} snapshots={snapshots} />
       <Calculator />
+      <Motivation />
     </>
   )
 }
