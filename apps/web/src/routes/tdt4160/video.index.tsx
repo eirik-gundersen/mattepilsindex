@@ -6,6 +6,7 @@ import { whenText } from '#/shared/video/opened'
 import { Icon } from '#/subjects/tdt4160/components/Icon'
 import { Progress, Win } from '#/subjects/tdt4160/components/ui'
 import { fmtDate, groupOf, lectureKinds, lectures, partName, topicsOfLecture, videoKey, type Lecture } from '#/subjects/tdt4160/data/lectures'
+import { useCommentCounts } from '#/subjects/tdt4160/lib/comments'
 import { setVideoSeen, store, type VideoState } from '#/subjects/tdt4160/lib/store'
 import { coverage, getPart, latestPart, nextUnseenPart, partTitle, type Part } from '#/subjects/tdt4160/lib/videos'
 
@@ -19,6 +20,7 @@ const allKeys = lectures.flatMap((l) => l.videos.map((_, i) => videoKey(l, i + 1
 function Videos() {
   const hydrated = useHydrated()
   const rows = store.useRows<VideoState>('videos')
+  const notes = useCommentCounts()
   const seen = new Set(hydrated ? rows.filter((r) => r.seen).map((r) => r.id) : [])
   const watched: Record<string, number> = {}
   if (hydrated) for (const r of rows) watched[r.id] = coverage(r.watch)
@@ -49,7 +51,7 @@ function Videos() {
               .filter((l) => groupOf(l) === g.kind)
               .map((l) => (
                 <li key={l.id}>
-                  <LectureRow l={l} seen={seen} watched={watched} last={last?.id} disabled={!hydrated} />
+                  <LectureRow l={l} seen={seen} watched={watched} notes={notes} last={last?.id} disabled={!hydrated} />
                 </li>
               ))}
           </ul>
@@ -76,8 +78,10 @@ function PartCard({ p, label, icon, pct }: { p: Part; label: string; icon: React
   )
 }
 
-function LectureRow({ l, seen, watched, last, disabled }: { l: Lecture; seen: Set<string>; watched: Record<string, number>; last?: string; disabled: boolean }) {
+function LectureRow({ l, seen, watched, notes, last, disabled }: { l: Lecture; seen: Set<string>; watched: Record<string, number>; notes: Record<string, number>; last?: string; disabled: boolean }) {
   const topics = topicsOfLecture(l)
+  // Notatene til opptakene (videosiden), for alle delene til sammen.
+  const n = l.videos.reduce((sum, _, i) => sum + (notes[videoKey(l, i + 1)] ?? 0), 0)
   const done = l.videos.every((_, i) => seen.has(videoKey(l, i + 1)))
   return (
     <div className={`video-row${done ? ' is-seen' : ''}`}>
@@ -86,7 +90,7 @@ function LectureRow({ l, seen, watched, last, disabled }: { l: Lecture; seen: Se
         <span className="file-main">
           <span className="file-name">{l.title}</span>
           <span className="file-sub muted">
-            {[l.date && fmtDate(l.date), topics.length ? topics.map((t) => `T${t}`).join(' ') : ''].filter(Boolean).join(' · ')}
+            {[l.date && fmtDate(l.date), topics.length ? topics.map((t) => `T${t}`).join(' ') : '', n ? `${n} ${n === 1 ? 'notat' : 'notater'}` : ''].filter(Boolean).join(' · ')}
           </span>
         </span>
       </Link>

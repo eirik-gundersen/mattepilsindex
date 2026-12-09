@@ -7,6 +7,7 @@
 //  cards/<id>              CardState      egenvurdering av et flashkort (formler, fallgruver, oppgavetyper)
 //  answers/<eks>:<oppg>    AnswerState    ditt eget svar på en eksamensoppgave, f.eks. answers/d25:1.1: tekst (Md) eller felt
 //  videos/<forel>-<del>   VideoState     sett (manuelt/auto), sist åpnet og avspilte deler (maks 200), f.eks. videos/f4-1
+//  comments/<id>          Comment        notat til et opptak (video: <forel>-<del>), med valgfritt tidspunkt (lib/comments.ts og src/shared/video)
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
 //  notes/<id>             Note           sidenotat til en side, med valgfritt sitat (lib/notes.ts og src/shared/sidenotes)

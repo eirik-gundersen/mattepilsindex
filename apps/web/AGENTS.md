@@ -34,6 +34,8 @@ Hvert fag i appen bruker fagkoden (små bokstaver, f.eks. `ttk4115`) og har nøy
 
 **Sidenotater** (`src/shared/sidenotes/`): marker tekst og noter til den, i et panel til høyre som blir stående mens man bytter side. TTT4265 og TDT4160 har dem. Et fag tar dem med ved å lage `createSideNotes(store, { base })` i `lib/notes.ts`, en `components/NotesPanel.tsx` som sender `label` (navnet på en side) til det felles panelet og lastes med `lazyFresh`, og en `components/SideNotes.tsx` med `<SideNotes>` fra shared i `route.tsx` (ikke på notatsidene), og ved å importere `sidenotes.css`. Knappen i hjørnet kan dras og skjules med høyreklikk (`Tab.tsx`), så faget legger også `<ShowNotesTab>` i bunnteksten og på notatsidene, der den vises igjen. Farger, lag og plassering settes med `--sn-*` (se toppen av `sidenotes.css`). Lagring: `../../docs/state.md`.
 
+**Videonotater** (`src/shared/video/comments.ts` og `Comments.tsx`): notater under et opptak, med tidspunkt. Begynner man å skrive mens videoen spilles, får notatet tidspunktet fra Panopto (`playbackTime`), og et trykk på tidspunktet starter spilleren der. Lenker med `?t=` gjør det samme. TTT4265 og TDT4160 har dem, i samlingen `comments` med `video` lik videoens id (i TDT4160 opptaket, f.eks. `f4-1`). Et fag lager `createComments(store)` i `lib/comments.ts`. På et tema viser sidenotatpanelet også notatene fra videoene til temaet (`useRelated`).
+
 **Felles kode** ligger i `src/shared/`. Lag en felles komponent først når et fag nummer to trenger den, og flytt den da fra faget der den oppsto.
 
 ## Nytt fag

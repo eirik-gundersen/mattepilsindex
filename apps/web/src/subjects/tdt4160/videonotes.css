@@ -1,0 +1,26 @@
+/* Notatene til et opptak på videosiden (src/shared/video/Comments.tsx), som kommentarene i TTT4265: et tidspunkt som
+   spiller av derfra, teksten med formler, og knapper for å endre og slette. Klassene er de felles, her under .video-notes. */
+.video-notes { gap: 10px; }
+.video-notes .comments-title { font-size: 0.8125rem; font-weight: 700; }
+.video-notes .comment-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.video-notes .field { min-width: 0; }
+/* Tekstfeltene ellers i faget er høye og bruker kodefont (styles.css). Notater er vanlig tekst. */
+.video-notes textarea.input { min-height: 0; font: 0.9375rem/1.5 var(--font); }
+.video-notes .input-time {
+  width: 6rem; min-height: 36px; padding: 6px 10px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--btn-line); border-radius: var(--r-sm);
+  font: 0.875rem var(--mono); font-variant-numeric: tabular-nums;
+}
+.video-notes .comments { margin: 4px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--dash); }
+.video-notes .comments > li { padding: 10px 0; border-bottom: 1px solid var(--dash); }
+.video-notes .comments > li:last-child { border-bottom: 0; }
+.video-notes .comments > li > * + * { margin-top: 6px; }
+.video-notes .comment-text { margin: 0; max-width: 46rem; white-space: pre-line; overflow-wrap: anywhere; }
+.video-notes .comment-text .katex { display: inline-block; margin-block: 0.125em; font-size: 1.15em; }
+.video-notes .comment-text code { padding: 0 4px; background: var(--hover); border-radius: var(--r-sm); font: 0.875em var(--mono); }
+.video-notes .stamp { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.video-notes .small { font-size: 0.8125rem; }
+.video-notes .error { margin: 0; color: var(--red); font-size: 0.875rem; }
+.video-notes .btn-icon { width: 32px; min-height: 32px; height: 32px; padding: 0; color: var(--muted); }
+.video-notes .btn-icon:hover { color: var(--ink); }
+.video-notes .btn-icon .icon { width: 16px; height: 16px; }
