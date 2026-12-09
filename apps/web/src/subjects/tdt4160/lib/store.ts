@@ -21,6 +21,7 @@
 //  ui:notat-utkast        Draft          sidenotatet som skrives, med sitatet (src/shared/sidenotes)
 //  ui:notater-visning     'her' | 'alle' hvilke sidenotater panelet viser
 //  ui:vis-notat           string | null  sidenotatet som skal vises etter at man har gått til siden
+//  ui:notat-knapp         TabState       notatknappen: flyttet (right, bottom) eller skjult (src/shared/sidenotes/Tab.tsx)
 //  ui:riscv-source         string         lokalt utkast i RISC-V-editoren (delt med verkstedet på forsiden)
 //  ui:lab-stor             boolean        verkstedet på forsiden er utvidet
 //  ui:kalk                 boolean        kalkulatoren nede til høyre er åpen (components/Calculator.tsx)

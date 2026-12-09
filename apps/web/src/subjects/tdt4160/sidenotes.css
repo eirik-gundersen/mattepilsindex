@@ -30,8 +30,8 @@
 :where(.sn) :is(ul, blockquote) { margin: 0; padding: 0; list-style: none; }
 :where(.sn) h2 { font-size: inherit; }
 
-.sn-tab, .sn-pop { border-radius: var(--r); }
-.sn-pop { overflow: hidden; }
+.sn-tab, .sn-pop, .sn-menu { border-radius: var(--r); }
+.sn-pop, .sn-menu { overflow: hidden; }
 .sn-tab:hover { transform: translateY(-2px); box-shadow: var(--sh); }
 .sn-grow > textarea, .sn-grow::after { border-radius: var(--r-sm); }
 /* Skrivefeltet vokser med teksten. Tekstfeltene ellers i faget er høye og bruker kodefont (styles.css). */

@@ -1,6 +1,8 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { blocksText, UNTITLED, type Block } from '#/shared/notebook/pages'
+import { ShowNotesTab } from '#/shared/sidenotes/Tab'
+import { sideNotes } from '#/subjects/tdt4160/lib/notes'
 import { notebook } from '#/subjects/tdt4160/lib/pages'
 
 export const Route = createFileRoute('/tdt4160/notater/')({
@@ -32,6 +34,7 @@ function AllPages() {
       ) : (
         <p>{words.length ? 'Ingen sider passer.' : 'Lag en side for tekst, bilder og formler.'}</p>
       )}
+      <ShowNotesTab api={sideNotes} as="page" />
     </section>
   )
 }

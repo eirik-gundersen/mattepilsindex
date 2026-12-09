@@ -3,6 +3,8 @@ import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { blocksText, UNTITLED, type Block, type NotePage } from '#/shared/notebook/pages'
+import { ShowNotesTab } from '#/shared/sidenotes/Tab'
+import { sideNotes } from '#/subjects/ttt4265/lib/notes'
 import { notebook } from '#/subjects/ttt4265/lib/pages'
 
 export const Route = createFileRoute('/ttt4265/notater/')({
@@ -51,6 +53,7 @@ function AllPages() {
             : 'Lag en side for oppsummeringer, skjermbilder fra forelesningen og formler. Skriv «/» for å velge blokk, og lim inn bilder rett fra utklippstavlen. Notatene du har tatt andre steder, står samlet ved siden av, og kan dras inn.'}
         </p>
       )}
+      <ShowNotesTab api={sideNotes} as="page" />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 // Sidenotater: marker tekst og noter til den, eller trykk N (`shortcut`) hvor som helst. Ligger i layouten til faget, så
 // panelet står åpent mens man bytter side. Selve panelet lastes først når det åpnes: faget sender med `Panel`, laget
-// med lazyFresh fra en fil som bruker NotesPanel.tsx, og `loadPanel`, som henter den på forhånd.
+// med lazyFresh fra en fil som bruker NotesPanel.tsx, og `loadPanel`, som henter den på forhånd. Knappen i hjørnet kan
+// dras og skjules (Tab.tsx).
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { NoteIcon } from './Icon'
@@ -9,6 +10,7 @@ import { EMPTY_DRAFT, type Draft, type SideNote, type SideNotesApi } from './not
 import type { PanelProps } from './NotesPanel'
 import { captureQuote, findQuote, flatten } from './quote'
 import { reveal } from './reveal'
+import { NotesTab } from './Tab'
 
 /** Hvor man er. */
 export type Place = {
@@ -191,7 +193,7 @@ export function SideNotes({ api, place, Panel, loadPanel, go, root = '#innhold m
           />
         </Suspense>
       ) : (
-        <button ref={tab} type="button" className="sn sn-tab" aria-expanded={false} onClick={show} onPointerEnter={loadPanel} title={`Notater (${key})`}>
+        <NotesTab api={api} tabRef={tab} shortcut={shortcut} title={`Notater (${key})`} onOpen={show} onPointerEnter={loadPanel}>
           <span className="sn-tab-head">
             <NoteIcon name="edit" />
             Notater
@@ -206,7 +208,7 @@ export function SideNotes({ api, place, Panel, loadPanel, go, root = '#innhold m
               {here.length > 3 && <span className="muted">+ {here.length - 3} til</span>}
             </span>
           )}
-        </button>
+        </NotesTab>
       )}
     </>
   )

@@ -26,6 +26,13 @@ export const MAX_NOTE = 4000
 export const EMPTY_DRAFT: Draft = { text: '' }
 
 /**
+ * Notatknappen (kortet i hjørnet). `right` og `bottom` er avstanden i piksler fra kanten når den er dratt et annet sted
+ * enn standardplassen. `hidden` er satt når den er skjult med høyreklikk; den vises igjen fra bunnteksten og notatsidene.
+ */
+export type TabState = { hidden?: boolean; right?: number; bottom?: number }
+const DEFAULT_TAB: TabState = {}
+
+/**
  * Notatene til ett fag. `base` er den interne stien til faget, f.eks. «/ttt4265». `onAdd` kalles når et notat er lagt
  * til (analyse).
  */
@@ -86,6 +93,8 @@ export function createSideNotes(store: Store, { base, onAdd }: { base: string; o
     restoreNote: (n: SideNote) => store.put<Note>('notes', n.id, n),
     /** Ber SideNotes vise notatet på siden det hører til, etter at man har gått dit. */
     showNoteOnPage: (id: string) => store.set('ui:vis-notat', id),
+    /** Plassen til notatknappen, og om den er skjult (ui:notat-knapp). */
+    useTab: () => store.useStored<TabState>('ui:notat-knapp', DEFAULT_TAB),
   }
 }
 

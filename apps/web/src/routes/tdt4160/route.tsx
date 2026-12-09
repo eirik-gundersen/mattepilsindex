@@ -18,6 +18,8 @@ import { Win } from '#/subjects/tdt4160/components/ui'
 import { store, sync } from '#/subjects/tdt4160/lib/store'
 import { notebook as notes } from '#/subjects/tdt4160/lib/pages'
 import { SideNotes } from '#/subjects/tdt4160/components/SideNotes'
+import { sideNotes } from '#/subjects/tdt4160/lib/notes'
+import { ShowNotesTab } from '#/shared/sidenotes/Tab'
 import appCss from '#/subjects/tdt4160/styles.css?url'
 import katexCss from 'katex/dist/katex.min.css?url'
 
@@ -128,6 +130,7 @@ function Layout() {
                 <li>
                   <RenameButton />
                 </li>
+                <ShowNotesTab api={sideNotes} as="item" />
                 <li>
                   <FeedbackButton from="TDT4160" />
                 </li>

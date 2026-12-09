@@ -13,6 +13,8 @@ import { SwitchSubject } from '#/shared/components/SwitchSubject'
 import { Icon } from '#/subjects/ttt4265/components/Icon'
 import { Missing } from '#/subjects/ttt4265/components/Missing'
 import { SideNotes } from '#/subjects/ttt4265/components/SideNotes'
+import { sideNotes } from '#/subjects/ttt4265/lib/notes'
+import { ShowNotesTab } from '#/shared/sidenotes/Tab'
 import { store, sync } from '#/subjects/ttt4265/lib/store'
 import { notebook as notes } from '#/subjects/ttt4265/lib/pages'
 import appCss from '#/subjects/ttt4265/styles.css?url'
@@ -90,6 +92,7 @@ function Layout() {
           <a href="/llms.txt">llms.txt</a>
           <FeedbackButton from="TTT4265" />
           <RenameButton />
+          <ShowNotesTab api={sideNotes} />
           <RestoreButton sync={sync} />
           <SyncButton sync={sync} />
         </div>

@@ -46,6 +46,8 @@ Koden er felles i `apps/web/src/shared/sidenotes/`, og hvert fag har sin egen sa
 
 Innhold fra et tema som vises på en annen side (øving), er merket med `data-note-page`, så notatene havner på temaet. I TDT4160 er hver eksamensoppgave merket slik, så notater til en oppgave under Øv havner på eksamenen. I en muntlig runde i TTT4265 er notatene om temaet skjult til fasiten vises.
 
+Notatknappen i hjørnet kan dras et annet sted og skjules med høyreklikk. Plassen (avstand i piksler fra høyre og nedre kant) og om den er skjult ligger i `ui:notat-knapp`, og synkes ikke. Skjult vises den igjen fra bunnteksten og notatsidene (`<ShowNotesTab>`).
+
 Utkastet ligger i `ui:notat-utkast`. I TTT4265 gjelder dette også: notatfeltet som før lå på temasidene (`topics/<tema>.note`), kopieres til raden `notes/tema-<tema>` én gang og blir ellers liggende urørt.
 
 ## TTT4265: notatsider
