@@ -2,6 +2,7 @@
 @import "../../shared/sync/sync.css";
 @import "./ux.css";
 @import "./notebook.css";
+@import "./motivation.css";
 
 /* TDT4160 · «Skissebok»: varmt papir med svakt rutenett og morgenlys, som en skissebok. Kort og knapper er tegnet med
    blyantstreker og har en skravert skygge (skrå streker), som i de graverte bildene. Nesten skarpe hjørner.

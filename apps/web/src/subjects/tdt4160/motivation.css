@@ -1,0 +1,21 @@
+/* Motivasjon etter tre feil på rad (components/Motivation.tsx). Et kort over siden under oppgavelinja, ikke fullskjerm. */
+.hope {
+  position: fixed; z-index: 45; left: 50%; top: calc(var(--bar-h) + 16px); translate: -50% 0;
+  width: min(420px, calc(100vw - 24px)); overflow: hidden;
+  background: var(--paper); border: 1px solid var(--frame); border-radius: var(--r); box-shadow: var(--sh);
+  animation: hope-in 0.2s ease-out;
+}
+.hope-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 14px; }
+.hope-title { font: 600 1.125rem/1 var(--hand); color: var(--muted); }
+.hope-close {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  background: none; border: 0; border-radius: var(--r-sm); color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.hope-close:hover { background: var(--hover); color: var(--ink); }
+.hope img { display: block; width: 100%; height: auto; }
+@keyframes hope-in { from { opacity: 0; translate: -50% -8px; } }
+
+/* Mobil: oppgavelinja ligger nederst, så kortet står øverst. */
+@media (max-width: 43.99rem) { .hope { top: 12px; } }
+@media (prefers-reduced-motion: reduce) { .hope { animation: none; } }
+@media print { .hope { display: none; } }
