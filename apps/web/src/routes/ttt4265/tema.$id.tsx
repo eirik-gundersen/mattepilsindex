@@ -16,7 +16,7 @@ import { getTopic, topics } from '#/subjects/ttt4265/data/topics'
 import type { Topic } from '#/subjects/ttt4265/data/types'
 import { getVideo } from '#/subjects/ttt4265/data/videos'
 import { setTopicLevel } from '#/subjects/ttt4265/lib/levels'
-import { useReveal } from '#/subjects/ttt4265/lib/reveal'
+import { useReveal } from '#/shared/sidenotes/reveal'
 import { store, type TopicState } from '#/subjects/ttt4265/lib/store'
 
 export const Route = createFileRoute('/ttt4265/tema/$id')({

@@ -1,109 +1,13 @@
-/* Sidenotater (components/SideNotes.tsx). Panelet tar plass fra siden i stedet for å dekke den. */
+/* Sidenotater i TTT4265. Det meste er felles (src/shared/sidenotes/sidenotes.css, importert i styles.css). Her er
+   fargene på markeringen og det som bare gjelder faget. */
 :root { --mark: #f6e3a1; --mark-on: #ecc94f; }
 @media (prefers-color-scheme: dark) { :root { --mark: #57502f; --mark-on: #7d6f2f; } }
-::highlight(notat) { background-color: var(--mark); }
-::highlight(notat-aktiv) { background-color: var(--mark-on); }
 
-@media (min-width: 64rem) {
-  body { transition: padding-right 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-  html.notes-open { --notes: clamp(20rem, 27vw, 26rem); }
-  html.notes-open body { padding-right: var(--notes); }
-  /* Innholdsfortegnelsen viker, så teksten beholder linjelengden. */
-  @media (max-width: 84rem) { html.notes-open .chapter { grid-template-columns: minmax(0, 1fr); } html.notes-open .toc { position: static; max-height: none; } }
-}
+/* Innholdsfortegnelsen viker når panelet er åpent, så teksten beholder linjelengden. */
+@media (min-width: 64rem) and (max-width: 84rem) { html.notes-open .chapter { grid-template-columns: minmax(0, 1fr); } html.notes-open .toc { position: static; max-height: none; } }
 
-.sn { font-size: 0.9375rem; line-height: 1.5; }
-.sn .icon { width: 1.0625rem; height: 1.0625rem; }
-.sn-n { display: inline-block; min-width: 1.375rem; padding: 0 0.3125rem; background: var(--mark); color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.375rem; text-align: center; font-variant-numeric: tabular-nums; }
-.sn-icon { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; color: var(--muted); }
-.sn-icon:hover { background: var(--soft); color: var(--ink); }
-.sn-text { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.25rem; color: var(--link); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-
-/* ── Knappene ved markert tekst ── */
-.sn-pop { position: absolute; z-index: 7; transform: translateX(-50%); display: flex; border: 1.5px solid var(--line); background: var(--paper); box-shadow: var(--sh); animation: sn-in 0.14s ease-out; }
-.sn-pop button { display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding: 0.25rem 0.75rem; font-weight: 600; font-size: 0.875rem; white-space: nowrap; }
-.sn-pop button + button { border-left: 1.5px solid var(--line); }
-.sn-pop button:hover { background: var(--mark); }
-@keyframes sn-in { from { opacity: 0; translate: 0 -4px; } }
-
-/* ── Kortet i hjørnet ── */
-.sn-tab { position: fixed; z-index: 4; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: 0.375rem; min-height: 2.75rem; padding: 0.5rem 0.875rem; justify-content: center; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); text-align: left; box-shadow: var(--sh); transition: transform 0.08s ease-out, box-shadow 0.08s ease-out; }
-.sn-tab:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--shadow); }
-.sn-tab-head { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.875rem; }
-.sn-mini { display: none; }
-/* Bare der margen er bred nok til at kortet ikke ligger over teksten. */
-@media (min-width: 98rem) {
-  .sn-tab:has(.sn-mini) { width: 14.5rem; padding: 0.75rem 0.875rem; }
-  .sn-tab-head .sn-n { margin-left: auto; }
-  .sn-mini { display: grid; gap: 0.1875rem; font-size: 0.8125rem; line-height: 1.5; }
-  .sn-mini > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .sn-mini .katex, .sn-mini .katex-display { display: inline; font-size: 1em; margin: 0; }
-  .sn-mini .katex-display > .katex { display: inline; }
-  .sn-mini-quote { box-shadow: inset 3px 0 0 var(--mark-on); padding-left: 0.5rem; color: var(--muted); }
-}
 body:has(.is-cinema) .sn-tab { display: none; }
-
-/* ── Panelet ── */
-.sn-panel { position: fixed; z-index: 6; inset: 0 0 0 auto; width: min(26rem, 100vw); display: flex; flex-direction: column; border-left: 1.5px solid var(--line); background: var(--paper); color: var(--ink); animation: sn-side 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-@media (min-width: 64rem) { .sn-panel { width: var(--notes); } }
-@media (max-width: 63.99rem) { .sn-panel { box-shadow: -4px 0 0 var(--shadow); } }
-@keyframes sn-side { from { transform: translateX(2rem); opacity: 0; } }
-.sn-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.75rem 0 1.125rem; border-bottom: 1.5px solid var(--line); }
-.sn-views { display: flex; gap: 0.25rem; }
-.sn-views button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.625rem; margin-bottom: -1.5px; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; }
-.sn-views button:hover { color: var(--ink); }
-.sn-views button[aria-pressed="true"] { color: var(--ink); border-color: var(--mark-on); }
-.sn-form { padding: 0.875rem 1.125rem; border-bottom: 1.5px solid var(--soft); }
-.sn-form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem 0.75rem; margin-top: 0.5rem; }
-.sn-form-foot > .small:first-child { margin-right: auto; }
-.sn-form-foot .btn { flex: none; }
-.sn-form-foot .small { font-size: 0.8125rem; }
-.sn-draft-quote { display: flex; align-items: flex-start; gap: 0.25rem; margin-bottom: 0.5rem; }
-.sn-draft-quote .sn-quote { max-height: 8rem; overflow-y: auto; }
-.sn-grow { display: grid; max-height: 45dvh; overflow-y: auto; }
-.sn-grow > textarea, .sn-grow::after { grid-area: 1 / 1; min-width: 0; padding: 0.5rem 0.75rem; border: 1.5px solid var(--line); font: inherit; font-size: 1rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.sn-grow::after { content: attr(data-value) " "; visibility: hidden; min-height: 4rem; }
-.sn-grow > textarea { width: 100%; background: var(--bg); color: var(--ink); resize: none; overflow: hidden; }
-.sn-grow > textarea::placeholder { color: var(--muted); opacity: 1; }
-.sn-grow > textarea:focus-visible { outline-offset: -2px; }
-.sn-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 1.125rem 1rem; }
-.sn-empty { padding: 0.75rem 0; color: var(--muted); }
-.sn-empty .icon { vertical-align: -0.125rem; }
-.sn-group { margin-top: 1rem; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
-.sn-note { display: flex; gap: 0.75rem; margin-inline: -0.5rem; padding: 0.75rem 0.5rem 0.25rem; border-bottom: 1.5px solid var(--soft); transition: background-color 0.15s; }
-.sn-note.is-active { background: color-mix(in srgb, var(--mark) 45%, transparent); }
-.sn-note > input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0.1875rem 0 0; accent-color: var(--link); cursor: pointer; }
-.sn-body { flex: 1; min-width: 0; }
-.sn-body > * + * { margin-top: 0.375rem; }
-.sn-quote { display: block; flex: 1; min-width: 0; width: 100%; padding-left: 0.75rem; box-shadow: inset 4px 0 0 var(--mark-on); color: var(--muted); text-align: left; overflow-wrap: anywhere; overflow-x: auto; overflow-y: hidden; }
-button.sn-quote:hover { color: var(--ink); }
-.sn-noted { white-space: pre-line; overflow-wrap: anywhere; cursor: text; }
-.sn-noted code { padding: 0 0.25rem; background: var(--soft); font-size: 0.9em; }
-.sn-panel .katex { white-space: nowrap; font-size: 1.05em; }
-.sn-panel .katex-display { white-space: normal; }
-.is-done .sn-noted { color: var(--muted); }
-.sn-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.125rem; color: var(--muted); font-size: 0.8125rem; }
-.sn-meta > :last-child { flex: none; opacity: 0.55; }
-.sn-meta .sn-icon { width: 2rem; height: 2rem; }
-.sn-note:hover .sn-meta > :last-child, .sn-note:focus-within .sn-meta > :last-child { opacity: 1; }
-.sn-done { margin-top: 0.75rem; }
-.sn-done > summary { min-height: 2.75rem; line-height: 2.75rem; color: var(--muted); cursor: pointer; }
-.sn-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3rem; padding: 0.25rem 1.125rem calc(0.25rem + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--soft); }
-
-/* Mobil: et ark fra bunnen, over navigasjonen. */
-@media (max-width: 44rem) {
-  .sn-tab { right: 0.75rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); min-height: 2.5rem; padding: 0.25rem 0.75rem; }
-  .sn-panel { inset: auto 0 0; width: 100%; height: min(85dvh, 40rem); border-left: 0; border-top: 1.5px solid var(--line); box-shadow: 0 -4px 0 var(--shadow); animation-name: sn-up; }
-}
-@keyframes sn-up { from { transform: translateY(2rem); opacity: 0; } }
 
 /* ── Tellere ── */
 .note-count { display: inline-flex; align-items: center; gap: 0.1875rem; color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .note-count .icon { width: 0.875rem; height: 0.875rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  body, .sn-tab, .sn-note { transition: none; }
-  .sn-pop, .sn-panel { animation: none; }
-  .sn-tab:hover { transform: none; }
-}
-@media print { .sn { display: none; } ::highlight(notat) { background-color: #ddd; } }

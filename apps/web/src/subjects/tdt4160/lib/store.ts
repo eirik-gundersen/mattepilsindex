@@ -9,6 +9,7 @@
 //  videos/<forel>-<del>   VideoState     sett (manuelt/auto), sist åpnet og avspilte deler (maks 200), f.eks. videos/f4-1
 //  tasktypes/<id>          TaskTypeState  oppgavetypen er krysset av som gjort på forsiden
 //  pages/<id>             Page           egne notatsider med BlockNote-blokker
+//  notes/<id>             Note           sidenotat til en side, med valgfritt sitat (lib/notes.ts og src/shared/sidenotes)
 //  tdt4160:filer (IndexedDB)             bildefiler som blokkene peker til med fil:<id>
 //  events/<id>             hendelseslogg  (store.log): 'problem', 'question', 'card', 'choice', 'tasktype', 'drill' og 'exam'
 //  eksamen-tid             { [eksamen]: ExamTimerState }  eksamen på tid som pågår (components/ExamTimer.tsx)
@@ -17,6 +18,9 @@
 //  ui:*                    visningsvalg, synkes ikke (ui:chat: åpen eller minimert, ui:chat-sett: siste leste melding)
 //  sync:*                 online lagring sin egen tilstand, synkes ikke
 //  ui:eksamen-filter       'alle' | 'nei' | 'usikker' | 'ny' for eksamenssiden
+//  ui:notat-utkast        Draft          sidenotatet som skrives, med sitatet (src/shared/sidenotes)
+//  ui:notater-visning     'her' | 'alle' hvilke sidenotater panelet viser
+//  ui:vis-notat           string | null  sidenotatet som skal vises etter at man har gått til siden
 //  ui:riscv-source         string         lokalt utkast i RISC-V-editoren (delt med verkstedet på forsiden)
 //  ui:lab-stor             boolean        verkstedet på forsiden er utvidet
 //  ui:kalk                 boolean        kalkulatoren nede til høyre er åpen (components/Calculator.tsx)

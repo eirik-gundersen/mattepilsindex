@@ -40,13 +40,13 @@ Sikkerhetsscoren er `sigmoid(-8 + 12 × dekning + 0,8 × dekning av siste tidel)
 
 `seenBy: 'auto'` viser at avkrysningen kom automatisk. Et manuelt klikk på videosiden eller oversikten setter `seenBy: 'manual'` og overstyrer automatikken, også når boksen fjernes. Eldre rader med eksplisitt `seen` regnes også som manuelle. Sporingen gjelder den innebygde spilleren; Canvas og separate Panopto-faner kan ikke spores her.
 
-## TTT4265: sidenotater
+## Sidenotater (TTT4265 og TDT4160)
 
-Ett notat er én rad i `notes`, og hører til en side (`page`, f.eks. `/tema/4`). `section` er id-en til delen av siden. Er det notert til markert tekst, er `quote` teksten med formler som `$tex$`, og `before` noen tegn foran. `lib/quote.ts` leser siden på samme form og finner igjen stedet. Er innholdet endret så sitatet ikke finnes, beholdes notatet i panelet uten utheving. Derfor trengs ingen posisjoner i DOM-en, og uthevingen (CSS Custom Highlight API) endrer den ikke. Nettlesere uten støtte viser bare notatene i panelet.
+Koden er felles i `apps/web/src/shared/sidenotes/`, og hvert fag har sin egen samling i sitt lager. Ett notat er én rad i `notes`, og hører til en side (`page`, f.eks. `/tema/4`). `section` er id-en til delen av siden. Er det notert til markert tekst, er `quote` teksten med formler som `$tex$`, og `before` noen tegn foran. `quote.ts` leser siden på samme form og finner igjen stedet. Er innholdet endret så sitatet ikke finnes, beholdes notatet i panelet uten utheving. Derfor trengs ingen posisjoner i DOM-en, og uthevingen (CSS Custom Highlight API) endrer den ikke. Nettlesere uten støtte viser bare notatene i panelet.
 
-Innhold fra et tema som vises på en annen side (øving), er merket med `data-note-page`, så notatene havner på temaet. I en muntlig runde er notatene om temaet skjult til fasiten vises.
+Innhold fra et tema som vises på en annen side (øving), er merket med `data-note-page`, så notatene havner på temaet. I TDT4160 er hver eksamensoppgave merket slik, så notater til en oppgave under Øv havner på eksamenen. I en muntlig runde i TTT4265 er notatene om temaet skjult til fasiten vises.
 
-Utkastet ligger i `ui:notat-utkast`. Notatfeltet som før lå på temasidene (`topics/<tema>.note`), kopieres til raden `notes/tema-<tema>` én gang og blir ellers liggende urørt.
+Utkastet ligger i `ui:notat-utkast`. I TTT4265 gjelder dette også: notatfeltet som før lå på temasidene (`topics/<tema>.note`), kopieres til raden `notes/tema-<tema>` én gang og blir ellers liggende urørt.
 
 ## TTT4265: notatsider
 

@@ -3,6 +3,7 @@
 @import "./feedback.css";
 @import "../../shared/sync/sync.css";
 @import "./cinema.css";
+@import "../../shared/sidenotes/sidenotes.css";
 @import "./notes.css";
 @import "./notebook.css";
 @import "../../chat/chat.css";

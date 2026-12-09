@@ -1,0 +1,45 @@
+/* Sidenotater i TDT4160 (components/SideNotes.tsx). Det meste er felles (src/shared/sidenotes/sidenotes.css). Her er
+   det som gjør dem til en del av skisseboka: gul markeringstusj, tynne streker og litt runde hjørner, panelet under
+   oppgavelinja og kortet over kalkulatorknappen. Ingen Tailwind her, så knapper og lister nullstilles for notatene. */
+:root {
+  --sn-mark: #f6e3a1;
+  --sn-mark-on: #ecc94f;
+  --sn-line: var(--frame);
+  --sn-bg: var(--well);
+  --sn-shadow: rgb(70 70 130 / 0.14);
+  --sn-bw: 1px;
+  /* Over kalkulatoren (35), under oppgavelinja (40). */
+  --sn-z: 36;
+  --sn-z-tab: 34;
+  --sn-z-pop: 38;
+  --sn-top: var(--bar-h);
+  --sn-tab-right: 16px;
+  /* Kalkulatorknappen er 40 px høy, 16 px fra bunnen. */
+  --sn-tab-bottom: 68px;
+  --sn-tab-bottom-mobile: calc(var(--bar-h) + 66px + env(safe-area-inset-bottom));
+  --sn-bottom-mobile: var(--bar-h);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --sn-mark: #57502f; --sn-mark-on: #7d6f2f; --sn-shadow: rgb(0 0 0 / 0.4); }
+}
+:root[data-theme='dark'] { --sn-mark: #57502f; --sn-mark-on: #7d6f2f; --sn-shadow: rgb(0 0 0 / 0.4); }
+/* Mobil: oppgavelinja ligger nederst. */
+@media (max-width: 43.99rem) { :root { --sn-top: 0px; } }
+
+:where(.sn button, button.sn) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+:where(.sn) :is(ul, blockquote) { margin: 0; padding: 0; list-style: none; }
+:where(.sn) h2 { font-size: inherit; }
+
+.sn-tab, .sn-pop { border-radius: var(--r); }
+.sn-pop { overflow: hidden; }
+.sn-tab:hover { transform: translateY(-2px); box-shadow: var(--sh); }
+.sn-grow > textarea, .sn-grow::after { border-radius: var(--r-sm); }
+/* Skrivefeltet vokser med teksten. Tekstfeltene ellers i faget er høye og bruker kodefont (styles.css). */
+.sn-grow > textarea { min-height: 0; }
+.sn-panel { box-shadow: var(--win-sh); }
+
+/* Kalkulatoren flytter seg når panelet tar plass fra siden. */
+@media (min-width: 64rem) {
+  html.notes-open :is(.calc-fab, .calc) { right: calc(var(--notes) + 16px); transition: right 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .sn-tab:hover { transform: none; } }

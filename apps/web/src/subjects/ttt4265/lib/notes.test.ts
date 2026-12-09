@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 import { splitMath } from '#/shared/notebook/splitMath'
-import { noteToHtml, quoteToHtml } from './noteFormat'
+import { noteToHtml, quoteToHtml } from '#/shared/sidenotes/noteFormat'
 import { addNote, migrateTopicNotes, notesToPrompt, pageOf, pathOf, removeNote, type SideNote } from './notes'
-import { matchQuote } from './quote'
+import { matchQuote } from '#/shared/sidenotes/quote'
 import { store, type Note, type TopicState } from './store'
 
 test('formler: alle skilletegn, og escapet innliming fra en chat', () => {
