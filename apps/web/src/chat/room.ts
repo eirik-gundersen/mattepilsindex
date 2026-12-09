@@ -23,10 +23,13 @@ import {
   SUBJECT_PATTERN,
   SNAP_LIMIT,
   SNAP_WINDOW_MS,
+  GIF_PREFIX,
+  cleanGif,
   cleanSnapshot,
   cleanText,
   nameFromSeed,
   within,
+  type ChatGif,
   type ChatMessage,
   type ClientEvent,
   type Me,
@@ -47,7 +50,7 @@ import { FORGET_MS, MAX_USERS, NAME_CHANGE_MS, NAME_LIMIT, NAME_WINDOW_MS, check
 
 type Voice = { id: string; pub: string; mid: string; sub?: string; pulls: VoiceTrack[]; muted: boolean; alive: number; awaiting?: boolean }
 type Attachment = { name: string; key: string; ip: string; names?: number[]; from?: string; sent: number[]; snaps?: number[]; asks?: number[]; last?: string; voice?: Voice }
-type Row = { id: number; name: string; text: string; at: number; src: string | null; snap_id: number | null; snap_title: string | null }
+type Row = { id: number; name: string; text: string; at: number; src: string | null; snap_id: number | null; snap_title: string | null; gif: string | null }
 type UserRow = { key: string; name: string; changed_at: number }
 type VoiceSocket = { ws: WebSocket; a: Attachment; voice: Voice }
 type VoiceClose = { session: string; mids: string[] }
@@ -83,6 +86,8 @@ export class ChatRoom extends DurableObject {
     if (!cols.includes('snap_id')) sql.exec('ALTER TABLE messages ADD COLUMN snap_id INTEGER')
     if (!cols.includes('snap_title')) sql.exec('ALTER TABLE messages ADD COLUMN snap_title TEXT')
     if (!cols.includes('src')) sql.exec('ALTER TABLE messages ADD COLUMN src TEXT')
+    // GIF fra GIPHY som JSON ({ id, w, h }), sjekket med cleanGif.
+    if (!cols.includes('gif')) sql.exec('ALTER TABLE messages ADD COLUMN gif TEXT')
     sql.exec('CREATE TABLE IF NOT EXISTS snapshots (id INTEGER PRIMARY KEY AUTOINCREMENT, json TEXT NOT NULL, at INTEGER NOT NULL)')
     sql.exec('CREATE TABLE IF NOT EXISTS users (key TEXT PRIMARY KEY, name TEXT NOT NULL, lower TEXT NOT NULL UNIQUE, changed_at INTEGER NOT NULL, seen_at INTEGER NOT NULL)')
     sql.exec('CREATE TABLE IF NOT EXISTS voice_usage (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, month TEXT NOT NULL, monthBytes REAL NOT NULL, day TEXT NOT NULL, dayBytes REAL NOT NULL)')
@@ -122,7 +127,7 @@ export class ChatRoom extends DurableObject {
     const me = this.me(user.row, seed)
     const from = SUBJECT_PATTERN.test(fra) ? fra : undefined
     server.serializeAttachment({ name: me.name, key: user.key, ip: ipKey(request.headers.get('cf-connecting-ip') ?? 'ukjent'), from, sent: [] } satisfies Attachment)
-    this.send(server, { type: 'hello', ...me, users: this.users(), messages: this.history(), ...this.presence() })
+    this.send(server, { type: 'hello', ...me, users: this.users(), messages: this.history(), ...this.presence(), gif: !!this.env.GIPHY_API_KEY?.trim() })
     const voice = this.voiceEvent()
     this.send(server, voice)
     this.broadcastVoiceIfChanged(server)
@@ -159,24 +164,41 @@ export class ChatRoom extends DurableObject {
         return this.queueVoice(() => this.handleVoice(ws, event))
       }
     }
+    if (event?.type === 'gif') {
+      const gif = cleanGif(event.gif)
+      if (!gif) return this.send(ws, { type: 'error', reason: 'invalid' })
+      const title = cleanText(typeof event.title === 'string' ? event.title.slice(0, 80) : '') ?? 'GIF'
+      this.post(ws, `${GIF_PREFIX} ${title}`, gif)
+      return
+    }
     if (event?.type !== 'send') return
     const text = cleanText(event.text)
     if (!text) return this.send(ws, { type: 'error', reason: 'invalid' })
+    if (this.post(ws, text) && mentionsBot(text)) await this.askBot(ws)
+  }
 
+  /** Lagrer og sender en melding, innenfor grensene. true hvis den ble sendt. */
+  private post(ws: WebSocket, text: string, gif?: ChatGif): boolean {
     const a = ws.deserializeAttachment() as Attachment
     const now = Date.now()
     const sent = within(a.sent, now, BURST_WINDOW_MS)
     const ip = within(this.byIp.get(a.ip) ?? [], now, IP_WINDOW_MS)
-    if (sent.length >= BURST || ip.length >= IP_LIMIT) return this.send(ws, { type: 'error', reason: 'limit' })
-    if (a.last === text) return this.send(ws, { type: 'error', reason: 'duplicate' })
+    const last = gif ? `gif:${gif.id}` : text
+    const refused = sent.length >= BURST || ip.length >= IP_LIMIT ? 'limit' : a.last === last ? 'duplicate' : null
+    if (refused) {
+      this.send(ws, { type: 'error', reason: refused })
+      return false
+    }
 
     const { sql } = this.ctx.storage
-    const id = sql.exec<{ id: number }>('INSERT INTO messages (name, text, at, src) VALUES (?, ?, ?, ?) RETURNING id', a.name, text, now, a.from ?? null).one().id
+    const id = sql
+      .exec<{ id: number }>('INSERT INTO messages (name, text, at, src, gif) VALUES (?, ?, ?, ?, ?) RETURNING id', a.name, text, now, a.from ?? null, gif ? JSON.stringify(gif) : null)
+      .one().id
     sql.exec('DELETE FROM messages WHERE id <= ?', id - MAX_ROWS)
-    ws.serializeAttachment({ ...a, sent: [...sent, now], last: text } satisfies Attachment)
+    ws.serializeAttachment({ ...a, sent: [...sent, now], last } satisfies Attachment)
     this.byIp.set(a.ip, [...ip, now])
-    this.broadcast({ type: 'msg', message: { id, name: a.name, text, at: now, ...(a.from && { from: a.from }) } })
-    if (mentionsBot(text)) await this.askBot(ws)
+    this.broadcast({ type: 'msg', message: { id, name: a.name, text, at: now, ...(a.from && { from: a.from }), ...(gif && { gif }) } })
+    return true
   }
 
   async webSocketClose(ws: WebSocket) {
@@ -762,10 +784,21 @@ export class ChatRoom extends DurableObject {
   /** De siste meldingene, eldste først. */
   private history(): ChatMessage[] {
     return this.ctx.storage.sql
-      .exec<Row>('SELECT id, name, text, at, src, snap_id, snap_title FROM messages ORDER BY id DESC LIMIT ?', HISTORY)
+      .exec<Row>('SELECT id, name, text, at, src, snap_id, snap_title, gif FROM messages ORDER BY id DESC LIMIT ?', HISTORY)
       .toArray()
       .reverse()
-      .map((r) => ({ id: r.id, name: r.name, text: r.text, at: r.at, ...(r.src && { from: r.src }), ...(r.snap_id != null && { snap: { id: r.snap_id, title: r.snap_title ?? 'Uten tittel' } }) }))
+      .map((r) => {
+        const gif = r.gif ? cleanGif(JSON.parse(r.gif)) : null
+        return {
+          id: r.id,
+          name: r.name,
+          text: r.text,
+          at: r.at,
+          ...(r.src && { from: r.src }),
+          ...(r.snap_id != null && { snap: { id: r.snap_id, title: r.snap_title ?? 'Uten tittel' } }),
+          ...(gif && { gif }),
+        }
+      })
   }
 
   /** Hvem som er koblet til, og fra hvilke fag. Samme navn i flere faner teller én gang. Bare navn og fagkode, aldri IP. */

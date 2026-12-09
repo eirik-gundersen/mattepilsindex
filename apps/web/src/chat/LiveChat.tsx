@@ -10,7 +10,8 @@ import { useHydrated, type Store } from '#/shared/state/store'
 import { appSubjects } from '#/subjects'
 import { layoutRows } from './layout'
 import { BOT_NAME, completeMention, fixMentions, mentionAt } from './pilsbot'
-import { MAX_LENGTH, nameFromSeed, nameHue, newSeed, type ChatMessage, type Person, type ServerEvent } from './rules'
+import { GIF_PREFIX, MAX_LENGTH, gifStill, gifUrl, nameFromSeed, nameHue, newSeed, type ChatGif, type ChatMessage, type Person, type ServerEvent } from './rules'
+import { GifPicker } from './GifPicker'
 import { MAX_NAME, checkUsername, fixTags, splitTags, suggestTags, tagsUser, userMap, type NameError } from './usernames'
 import { pulseScreen } from './pulse'
 import { onRenameRequest } from './RenameButton'
@@ -75,7 +76,7 @@ class ViewerBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 /** Tagger meldingen deg? Bare brukernavn kan tagges, og ikke av deg selv. */
-const isTag = (m: ChatMessage, me: string, username?: string | null) => !!username && !m.snap && m.name !== me && tagsUser(m.text, username)
+const isTag = (m: ChatMessage, me: string, username?: string | null) => !!username && !m.snap && !m.gif && m.name !== me && tagsUser(m.text, username)
 
 /** Fanen hopper én gang (ikke hvis brukeren har slått av animasjoner). */
 function bounce(el: HTMLElement | null) {
@@ -115,6 +116,9 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
   const [people, setPeople] = useState<Person[]>([])
   const [status, setStatus] = useState<Status>('kobler')
   const [notice, setNotice] = useState('')
+  const [gifs, setGifs] = useState(false)
+  const [gifOn, setGifOn] = useState(false)
+  const gifButton = useRef<HTMLButtonElement>(null)
   const [draft, setDraft] = useState('')
   /** Navnet i chatten (brukernavnet, eller det tilfeldige til man har valgt ett). Kommer fra serveren. */
   const [named, setNamed] = useState<string | null>(null)
@@ -228,6 +232,7 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
           setOnline(ev.online)
           setPeople(ev.people ?? [])
           setUsers(ev.users ?? [])
+          setGifOn(!!ev.gif)
           // Tagget mens man var borte: pulser én gang.
           if (pulsedUpTo.current === null) pulsedUpTo.current = seenRef.current
           const after = pulsedUpTo.current
@@ -390,6 +395,14 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
     stick.current = true
   }
 
+  const sendGif = (gif: ChatGif, title: string) => {
+    if (ws.current?.readyState !== WebSocket.OPEN) return setNotice('Chatten er ikke tilkoblet. Prøv igjen om litt.')
+    ws.current.send(JSON.stringify({ type: 'gif', gif, title }))
+    setGifs(false)
+    stick.current = true
+    document.getElementById('lc-input')?.focus()
+  }
+
   if (!hydrated) return null
 
   // Alle må ha brukernavn: uten ett dekker en dialog hele siden, enten chatten er åpen eller ikke.
@@ -489,7 +502,12 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
                   {m.name}, {time(m.at)}:
                 </span>
               )}
-              {m.snap ? (
+              {m.gif ? (
+                <picture className="lc-gif">
+                  <source media="(prefers-reduced-motion: reduce)" srcSet={gifStill(m.gif.id)} />
+                  <img src={gifUrl(m.gif.id)} width={m.gif.w} height={m.gif.h} alt={m.text.slice(GIF_PREFIX.length).trim() || 'GIF'} loading="lazy" decoding="async" />
+                </picture>
+              ) : m.snap ? (
                 <button type="button" className="lc-snap" onClick={() => view(m)}>
                   <span className="lc-snap-icon" aria-hidden="true">
                     📄
@@ -532,10 +550,33 @@ export function LiveChat({ store, title = 'Live chat', snapshots, below }: { sto
             placeholder={status === 'tilkoblet' ? 'Skriv en melding …' : 'Venter på tilkobling …'}
             onChange={setDraft}
           />
+          {gifOn && (
+            <button
+              ref={gifButton}
+              type="button"
+              className="lc-gif-btn"
+              aria-expanded={gifs}
+              aria-label="Send en GIF"
+              title="Send en GIF"
+              disabled={status !== 'tilkoblet'}
+              onClick={() => setGifs((g) => !g)}
+            >
+              GIF
+            </button>
+          )}
           <button type="submit" className="lc-send" disabled={!draft.trim() || status !== 'tilkoblet'}>
             Send
           </button>
         </div>
+        {gifs && (
+          <GifPicker
+            onPick={sendGif}
+            onClose={(refocus) => {
+              setGifs(false)
+              if (refocus) gifButton.current?.focus()
+            }}
+          />
+        )}
         <p className="lc-notice" role="status">
           {notice}
         </p>

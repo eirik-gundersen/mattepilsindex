@@ -20,6 +20,7 @@ import { makeTools, renderFull, renderIndex, renderPage } from './shared/context
 import { contexts } from './shared/context/registry'
 import { handoffPage } from './shared/handoff'
 import { latexHandler } from './shared/latex/handler'
+import { gifHandler } from './chat/gif'
 import { INGEST_PATH, POSTHOG_HOST, POSTHOG_KEY } from './shared/posthog'
 
 // Durable Objects må eksporteres fra serverinngangen.
@@ -99,6 +100,7 @@ export default createServerEntry({
 
     if (url.pathname.startsWith(`${INGEST_PATH}/`)) return ingest(request, url)
     if (url.pathname === '/api/latex') return latexHandler(request)
+    if (url.pathname === '/api/gif') return gifHandler(request)
     if (url.pathname === '/api/konto' || url.pathname.startsWith('/api/konto/')) return kontoHandler(request)
 
     // 1. Gamle adresser

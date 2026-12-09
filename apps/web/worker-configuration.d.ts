@@ -11,6 +11,7 @@ interface __BaseEnv_Env {
 	REALTIME_SFU_APP_ID: string;
 	REALTIME_SFU_APP_TOKEN: string;
 	CF_ANALYTICS_TOKEN: string;
+	GIPHY_API_KEY: string;
 	FEEDBACK: DurableObjectNamespace<import("./src/server").Feedback>;
 	CHAT: DurableObjectNamespace<import("./src/server").ChatRoom>;
 	AI_BUDGET: DurableObjectNamespace<import("./src/server").AiBudget>;
@@ -27,7 +28,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "CF_ACCOUNT_ID" | "REALTIME_SFU_APP_ID" | "REALTIME_SFU_APP_TOKEN" | "CF_ANALYTICS_TOKEN">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "CF_ACCOUNT_ID" | "REALTIME_SFU_APP_ID" | "REALTIME_SFU_APP_TOKEN" | "CF_ANALYTICS_TOKEN" | "GIPHY_API_KEY">> {}
 }
 declare module "*.txt" {
 	const value: string;

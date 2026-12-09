@@ -22,9 +22,26 @@ export const MAX_TITLE = 120
 
 /**
  * En melding. `from` er fagkoden meldingen ble sendt fra (alle fag deler ett rom). `snap` betyr at meldingen er en delt
- * notatside; selve siden hentes med get-snapshot.
+ * notatside; selve siden hentes med get-snapshot. `gif` er en GIF fra GIPHY (gif.ts); teksten er da «[GIF] tittel».
  */
-export type ChatMessage = { id: number; name: string; text: string; at: number; from?: string; snap?: { id: number; title: string } }
+export type ChatMessage = { id: number; name: string; text: string; at: number; from?: string; snap?: { id: number; title: string }; gif?: ChatGif }
+
+/** En GIF fra GIPHY. Bare id-en og størrelsen lagres; adressen lages av gifUrl, så ingen kan sende en vilkårlig lenke. */
+export type ChatGif = { id: string; w: number; h: number }
+export const GIF_ID = /^[A-Za-z0-9]{6,40}$/
+/** `200w` er 200 px bred, `100w` 100 px, og `200w_s` er et stillbilde (for redusert bevegelse). */
+export const gifUrl = (id: string, size: '200w' | '100w' = '200w') => `https://media.giphy.com/media/${id}/${size}.webp`
+export const gifStill = (id: string) => `https://media.giphy.com/media/${id}/200w_s.gif`
+export const GIF_PREFIX = '[GIF]'
+
+/** Sjekker en GIF fra nettleseren: gyldig id og heltallsstørrelse. null hvis noe er galt. */
+export function cleanGif(input: unknown): ChatGif | null {
+  if (!input || typeof input !== 'object') return null
+  const { id, w, h } = input as Record<string, unknown>
+  const size = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= 2000
+  if (typeof id !== 'string' || !GIF_ID.test(id) || !size(w) || !size(h)) return null
+  return { id, w: w as number, h: h as number }
+}
 
 /** Fagkoder, som i src/subjects.ts. */
 export const SUBJECT_PATTERN = /^[a-z]{2,4}\d{4}$/
@@ -40,7 +57,8 @@ export type Me = { name: string; username?: string | null; nextChange?: number |
 
 /** Fra server til nettleser. */
 export type ServerEvent =
-  | ({ type: 'hello'; messages: ChatMessage[]; online: number; people?: Person[]; users?: string[] } & Me)
+  /** `gif`: GIF-søket er slått på (secret GIPHY_API_KEY finnes). Uten den vises ikke GIF-knappen. */
+  | ({ type: 'hello'; messages: ChatMessage[]; online: number; people?: Person[]; users?: string[]; gif?: boolean } & Me)
   /** Til alle fanene til den som byttet navn. */
   | ({ type: 'me' } & Me)
   /** Alle brukernavn (de som var innom sist), til forslagene når man tagger. */
@@ -54,7 +72,7 @@ export type ServerEvent =
   | VoiceServerEvent
 
 /** Fra nettleser til server. */
-export type ClientEvent = { type: 'send'; text: string } | { type: 'set-name'; name: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number } | VoiceClientEvent
+export type ClientEvent = { type: 'send'; text: string } | { type: 'gif'; gif: ChatGif; title?: string } | { type: 'set-name'; name: string } | { type: 'snapshot'; page: SnapshotPage } | { type: 'get-snapshot'; id: number } | VoiceClientEvent
 
 /** Største WebSocket-melding serveren tar imot. */
 export const MAX_FRAME = MAX_SNAPSHOT_BYTES + 2_000
