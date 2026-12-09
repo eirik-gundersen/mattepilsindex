@@ -33,7 +33,13 @@ function NotePageView() {
         </button>
       </div>
       <Suspense fallback={<p>Laster editoren …</p>}>
-        <NotebookEditor key={id} page={page} notebook={notebook} shareClassName="btn btn-sm" />
+        <NotebookEditor
+          key={id}
+          page={page}
+          notebook={notebook}
+          shareClassName="btn btn-sm"
+          onInsertDrop={() => document.documentElement.classList.remove('nbr-dragging')}
+        />
       </Suspense>
     </article>
   )

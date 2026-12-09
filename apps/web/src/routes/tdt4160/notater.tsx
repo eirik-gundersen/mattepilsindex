@@ -1,7 +1,9 @@
-import { Link, Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
+// Notater: egne sider (som i Notion) til venstre, og samlingen av sidenotater og videonotater til høyre (NotesRail).
+import { Link, Outlet, createFileRoute, useNavigate, useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { TRASH_DAYS, UNTITLED } from '#/shared/notebook/pages'
 import { Icon } from '#/subjects/tdt4160/components/Icon'
+import { NotesRail } from '#/subjects/tdt4160/components/NotesRail'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { notebook } from '#/subjects/tdt4160/lib/pages'
 
@@ -12,6 +14,7 @@ export const Route = createFileRoute('/tdt4160/notater')({
 
 function Notebook() {
   const { pages, trash } = notebook.usePages()
+  const current = useParams({ strict: false, select: (p) => (p as { id?: string }).id })
   const navigate = useNavigate()
   const [showTrash, setShowTrash] = useState(false)
 
@@ -20,7 +23,7 @@ function Notebook() {
   }, [])
 
   return (
-    <Win title="Notater" icon="pencil" as="h1" bodyClass="nt-layout" status={['Lagres i denne nettleseren']}>
+    <Win title="Notater" icon="pencil" as="h1" bodyClass={`nt-layout${current ? ' nt-on-page' : ''}`} status={['Lagres i denne nettleseren']}>
       <nav className="nt-sidebar" aria-label="Notatsider">
         <div className="row">
           <Link to="/tdt4160/notater" activeOptions={{ exact: true }} className="btn btn-sm">Alle notater</Link>
@@ -75,6 +78,7 @@ function Notebook() {
       <div className="nt-main">
         <Outlet />
       </div>
+      <NotesRail onPage={!!current} />
     </Win>
   )
 }

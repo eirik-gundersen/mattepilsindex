@@ -36,6 +36,8 @@ Hvert fag i appen bruker fagkoden (små bokstaver, f.eks. `ttk4115`) og har nøy
 
 **Videonotater** (`src/shared/video/comments.ts` og `Comments.tsx`): notater under et opptak, med tidspunkt. Begynner man å skrive mens videoen spilles, får notatet tidspunktet fra Panopto (`playbackTime`), og et trykk på tidspunktet starter spilleren der. Lenker med `?t=` gjør det samme. TTT4265 og TDT4160 har dem, i samlingen `comments` med `video` lik videoens id (i TDT4160 opptaket, f.eks. `f4-1`). Et fag lager `createComments(store)` i `lib/comments.ts`. På et tema viser sidenotatpanelet også notatene fra videoene til temaet (`useRelated`).
 
+**Samlingen på notatsidene** (`src/shared/notebook/NotesRail.tsx`): sidenotater, videonotater og annet faget legger til, gruppert på hvor de hører til. Et notat kan dras inn i en notatside eller settes inn med «Sett inn», og «Lag side» lager en side av en gruppe. Faget lager oppføringene med `sideNoteEntries`, `commentEntry` (`rail.ts`, med test) og egne (TTT4265: øvingen), sender `groupEntries(...)` til `<NotesRail>` i `components/NotesRail.tsx`, og styler klassene `nbr-*`. Lenkene i blokkene lages i `src/shared/notebook/notes.ts`. TTT4265 og TDT4160 har den.
+
 **Felles kode** ligger i `src/shared/`. Lag en felles komponent først når et fag nummer to trenger den, og flytt den da fra faget der den oppsto.
 
 ## Nytt fag

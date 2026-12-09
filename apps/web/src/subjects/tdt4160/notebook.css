@@ -66,3 +66,49 @@
 @media (max-width: 34rem) {
   .nt-page .nb-title, .nt-page .bn-editor { padding-inline: 12px; }
 }
+
+/* Samlingen til høyre (components/NotesRail.tsx, felles i src/shared/notebook): sidenotatene og notatene under opptakene,
+   som kan dras inn i en side eller settes inn med en knapp. En tredje kolonne på brede skjermer, ellers under sidene.
+   På en side på smal skjerm er den skjult, som i TTT4265. */
+@media (min-width: 84rem) {
+  .win-body.nt-layout { grid-template-columns: minmax(13rem, 15rem) minmax(0, 1fr) minmax(16rem, 20rem); }
+  .nbr { position: sticky; top: calc(var(--bar-h) + 16px); max-height: calc(100vh - var(--bar-h) - 32px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+}
+@media (max-width: 83.99rem) { .nbr { grid-column: 1 / -1; } }
+@media (max-width: 50rem) { .nt-on-page .nbr { display: none; } }
+
+.nbr { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: 0.9375rem; }
+.nbr-head h2 { margin: 0; font-size: 1.125rem; }
+.nbr .small { margin: 0; font-size: 0.8125rem; }
+.nbr button.sn-text { padding: 0; background: none; border: 0; font: inherit; cursor: pointer; }
+.nbk-search { position: relative; display: block; }
+.nbk-search .icon { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.nbr-search .input { width: 100%; min-height: 36px; padding: 6px 10px 6px 34px; background: var(--paper); color: var(--ink); border: 1px solid var(--btn-line); border-radius: var(--r-sm); font: inherit; }
+.nbr-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.nbr-kinds button { min-height: 30px; padding: 2px 10px; background: var(--btn); color: var(--ink); border: 1px solid var(--btn-line); border-radius: var(--r-sm); font: 500 0.8125rem var(--font); cursor: pointer; }
+.nbr-kinds button[aria-pressed='true'] { background: var(--mark); border-color: var(--accent); color: var(--strong); }
+.nbr-group { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--lo); }
+.nbr-group-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; }
+.nbr-kind { grid-column: 1 / -1; color: var(--muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.nbr-group-title { min-width: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.nbr-group-head .sn-text, .nbr-foot .sn-text { min-height: 28px; font-size: 0.8125rem; }
+.nbr-group ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nbr-item {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  background: var(--paper); border: 1px solid var(--frame); border-radius: var(--r-sm);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 300ms;
+}
+.nbr-item[draggable='true'] { cursor: grab; }
+.nbr-item[draggable='true']:hover { transform: translateY(-1px); box-shadow: var(--sh); }
+.nbr-item[draggable='true']:active { cursor: grabbing; }
+.nbr-item.is-in { background: var(--sn-mark); }
+.nbr-body { min-width: 0; overflow-wrap: anywhere; }
+.nbr-body > * + * { margin-top: 6px; }
+.nbr-body blockquote { margin: 0; }
+.nbr-body .sn-noted { cursor: inherit; }
+.nbr-body .katex-display { overflow-x: auto; overflow-y: hidden; }
+.nbr-stamp { display: inline-block; margin-right: 2px; padding: 0 6px; background: var(--hover); border-radius: var(--r-sm); font: 600 0.8125rem var(--mono); font-variant-numeric: tabular-nums; }
+.nbr-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8125rem; }
+.nbr-actions { display: inline-flex; gap: 12px; }
+html.nbr-dragging .nt-page .bn-editor { outline: 2px dashed var(--frame); outline-offset: 8px; }
+@media (prefers-reduced-motion: reduce) { .nbr-item { transition: none; } .nbr-item[draggable='true']:hover { transform: none; } }
