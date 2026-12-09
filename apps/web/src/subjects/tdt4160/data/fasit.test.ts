@@ -4,6 +4,7 @@ import { expect, test } from 'bun:test'
 import { assemble } from '../lib/drill/riscv'
 import { floatToHex, hexToFloat, parseDecimal } from '../lib/drill/float'
 import { problems } from './exams'
+import { matchesFasit } from './types'
 
 /**
  * Felt der eksamenen selv bruker en annen koding enn standard RISC-V, nøkkel '<eksamen>:<oppgave>:<felt>'.
@@ -80,4 +81,16 @@ test('flyttallene i svarfeltene stemmer', () => {
     }
   }
   expect(wrong).toEqual([])
+})
+
+test('matchesFasit: rødt bare når svaret ditt er noe annet enn fasiten', () => {
+  for (const [input, answer] of [
+    ['0000 1010', '00001010'], ['0x0a', '0x0A'], ['0A', '0x0A'], ['1.17', '1,17'], ['0,040', '0,04'],
+    ['10400', '10 400'], ['32 kib', '32 KiB'], ['1', 'X'], ['00010100', 'XX0XX1XX'], ['ja', 'Ja'],
+  ]) expect(matchesFasit(input, answer), `${input} vs ${answer}`).toBe(true)
+  for (const [input, answer] of [
+    ['1010', '00001010'], ['01011011', '01011010'], ['0x0B', '0x0A'], ['1,2', '1,17'], ['00100100', 'XX0XX1XX'],
+    ['11', 'X'], ['Nei', 'Ja'],
+  ]) expect(matchesFasit(input, answer), `${input} vs ${answer}`).toBe(false)
+  for (const p of problems) for (const f of p.problem.fields ?? []) expect(matchesFasit(f.answer, f.answer)).toBe(true)
 })

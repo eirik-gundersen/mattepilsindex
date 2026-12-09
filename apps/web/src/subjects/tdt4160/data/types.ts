@@ -119,6 +119,26 @@ export type AnswerField = {
 /** Navnet svaret lagres på: 'Opcode', eller 'Sykel 1 · PCWrite' i en tabell. Unikt innen oppgaven. */
 export const fieldKey = (f: AnswerField) => (f.row ? `${f.row} · ${f.label}` : f.label)
 
+const norm = (v: string) => v.toLowerCase().replace(/[\s_]/g, '').replace(/,/g, '.')
+
+/**
+ * Om svaret ditt stemmer med fasiten. Mellomrom, store/små bokstaver og komma/punktum teller ikke, `0x` og `0b` kan
+ * sløyfes, og en X i fasiten (don't care) godtar hva som helst på den plassen. Desimaltall sammenlignes som tall.
+ */
+export function matchesFasit(input: string, answer: string) {
+  let a = norm(answer)
+  let v = norm(input)
+  if (v === a) return true
+  const prefix = /^0[xb]/.exec(a)?.[0]
+  if (prefix) {
+    a = a.slice(2)
+    if (v.startsWith(prefix)) v = v.slice(2)
+  }
+  if (/x/.test(a) && v.length === a.length && [...a].every((c, i) => c === 'x' || c === v[i])) return true
+  if (a.includes('.') && /^-?\d*\.?\d+$/.test(v) && Number(v) === Number(a)) return true
+  return v === a
+}
+
 /** Radene og kolonnene i svarfelt med `row`, i rekkefølgen de først står i. Celler uten felt er tomme. */
 export function fieldGrid(fields: AnswerField[]) {
   const rows = [...new Set(fields.map((f) => f.row ?? ''))]

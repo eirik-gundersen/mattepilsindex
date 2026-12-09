@@ -1479,6 +1479,7 @@ td.dp-v { display: table-cell; }
 .af-input { min-height: 32px; padding: 4px 10px; }
 .af-head { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .af-fasit { font-family: var(--mono); font-size: 0.875rem; color: var(--kan); overflow-wrap: anywhere; }
+.af-fasit.is-wrong { color: var(--nei); }
 @media (max-width: 30rem) {
   .af-grid, .af-grid.af-with-fasit { grid-template-columns: max-content minmax(0, 1fr); }
   .af-grid .af-head { display: none; }

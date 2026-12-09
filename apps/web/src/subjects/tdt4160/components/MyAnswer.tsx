@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LatexButton } from '#/shared/latex/LatexButton'
 import { Md } from '#/shared/components/Md'
 import type { Row } from '#/shared/state/store'
-import { fieldGrid, fieldKey, type AnswerField } from '../data/types'
+import { fieldGrid, fieldKey, matchesFasit, type AnswerField } from '../data/types'
 import { store, type AnswerState } from '../lib/store'
 
 const SAVE_MS = 500
@@ -76,6 +76,12 @@ export function AnswerFields({ refKey, fields, row, showFasit }: {
       />
     )
   }
+  /** Fasiten, rød når du har svart noe annet. */
+  const fasit = (f: AnswerField) => {
+    const v = draft[fieldKey(f)]?.trim()
+    const wrong = !!v && !matchesFasit(v, f.answer)
+    return <code className={`af-fasit${wrong ? ' is-wrong' : ''}`} title={wrong ? 'Svaret ditt er annerledes' : undefined}>{f.answer}</code>
+  }
   const table = fields.every((f) => f.row) ? fieldGrid(fields) : null
 
   return (
@@ -98,7 +104,7 @@ export function AnswerFields({ refKey, fields, row, showFasit }: {
                     return (
                       <td key={c}>
                         {f && input(f, `${r}, ${c}`)}
-                        {f && showFasit && <code className="af-fasit">{f.answer}</code>}
+                        {f && showFasit && fasit(f)}
                       </td>
                     )
                   })}
@@ -120,7 +126,7 @@ export function AnswerFields({ refKey, fields, row, showFasit }: {
             <label key={f.label} className="af-row">
               <span className="af-label">{f.label}</span>
               {input(f)}
-              {showFasit && <code className="af-fasit">{f.answer}</code>}
+              {showFasit && fasit(f)}
             </label>
           ))}
         </div>
