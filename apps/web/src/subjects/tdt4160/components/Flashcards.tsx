@@ -1,14 +1,18 @@
 // Flashkort: ett kort om gangen, laget av kontrollspørsmålene, formlene, fallgruvene og oppgavetypene.
 // Brukes som modus på Øv-siden (routes/tdt4160/ov.tsx), som har bunke og tema i adressen.
+// Tastene er de samme som ellers i øvingen (lib/practice-shortcuts.ts): F eller mellomrom viser svaret, 1–3 vurderer og
+// N eller → gir neste kort. Kortet kan vurderes uten at svaret er vist.
 import { Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { Md } from '#/shared/components/Md'
 import { useHydrated } from '#/shared/state/store'
+import { PracticeKeys } from '#/subjects/tdt4160/components/PracticeKeys'
 import { Dot, Progress } from '#/subjects/tdt4160/components/ui'
 import { decks, deckCount, flashcards, type DeckId, type Flashcard } from '#/subjects/tdt4160/data/flashcards'
 import { topicIds, topicNames } from '#/subjects/tdt4160/data/topics'
 import type { TopicId } from '#/subjects/tdt4160/data/types'
 import { pickWeighted } from '#/subjects/tdt4160/lib/pick'
+import { runPracticeKey, usePracticeShortcuts } from '#/subjects/tdt4160/lib/practice-shortcuts'
 import { levelNames, questionKey, setCardLevel, setQuestionLevel, useLevels, type Level } from '#/subjects/tdt4160/lib/store'
 
 export type FlashcardFilter = { bunke?: DeckId; tema?: TopicId }
@@ -50,6 +54,8 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
     else setCardLevel(current.id, level)
     next()
   }
+  const flip = () => current && setRevealed((v) => !v)
+  usePracticeShortcuts(hydrated && current ? next : undefined, flip, rate)
   const set = onChange
 
   return (
@@ -105,11 +111,11 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
             role="button"
             tabIndex={0}
             aria-expanded={revealed}
-            onClick={() => setRevealed((v) => !v)}
+            onClick={flip}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
-                setRevealed((v) => !v)
+                flip()
               }
             }}
           >
@@ -127,22 +133,23 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
           </div>
 
           <div className="row">
-            <button type="button" className="btn btn-primary" onClick={() => setRevealed(true)} disabled={revealed}>
+            <button type="button" className="btn btn-primary" onClick={() => setRevealed(true)} disabled={revealed} aria-keyshortcuts="F">
               Vis svar
             </button>
-            <button type="button" className="btn" onClick={next}>
+            <button type="button" className="btn" onClick={next} aria-keyshortcuts="N ArrowRight">
               Neste
             </button>
             <span style={{ flex: 1 }} />
             <div className="lvl-pick" role="group" aria-label="Vurder kortet">
               {([0, 1, 2] as Level[]).map((l) => (
-                <button key={l} type="button" className="btn btn-sm" disabled={!revealed} aria-pressed={levelOf(current) === l} onClick={() => rate(l)}>
+                <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)} aria-keyshortcuts={String(l + 1)} title={`Tast ${l + 1}`}>
                   <Dot level={l} />
                   {levelNames[l]}
                 </button>
               ))}
             </div>
           </div>
+          <PracticeKeys answer="svar" />
         </>
       )}
     </>
@@ -152,6 +159,8 @@ export function Flashcards({ bunke, tema, onChange }: { bunke?: DeckId; tema?: T
 /**
  * Ett tilfeldig kort fra alle bunkene, til kortet øverst på forsiden. Samme vekting og egenvurdering som i Øv,
  * så kort man ikke kan kommer oftere. Teksten scroller inne i kortet, så det ikke vokser ut av bildet.
+ * Kortet kan vurderes uten at svaret er vist. Tastene fra øvingen virker når fokus er i kortet (etter et klikk eller Tab),
+ * så de ikke tar over resten av forsiden.
  */
 export function QuickFlashcard() {
   const hydrated = useHydrated()
@@ -181,7 +190,7 @@ export function QuickFlashcard() {
   const flip = () => current && setRevealed((v) => !v)
 
   return (
-    <div className="qf">
+    <div className="qf" onKeyDown={(e) => current && runPracticeKey(e.nativeEvent, next, flip, rate)}>
       <div className="qf-head">
         <p className="hero-card-title">Tilfeldig flashcard</p>
         {current && (
@@ -223,21 +232,22 @@ export function QuickFlashcard() {
         )}
       </div>
       <div className="row qf-actions">
-        {revealed && current ? (
+        {!revealed && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setRevealed(true)} disabled={!current} aria-keyshortcuts="F">
+            Vis svar
+          </button>
+        )}
+        {current && (
           <div className="lvl-pick" role="group" aria-label="Vurder kortet">
             {([0, 1, 2] as Level[]).map((l) => (
-              <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)}>
+              <button key={l} type="button" className="btn btn-sm" aria-pressed={levelOf(current) === l} onClick={() => rate(l)} aria-keyshortcuts={String(l + 1)} title={`Tast ${l + 1}`}>
                 <Dot level={l} />
                 {levelNames[l]}
               </button>
             ))}
           </div>
-        ) : (
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setRevealed(true)} disabled={!current}>
-            Vis svar
-          </button>
         )}
-        <button type="button" className="btn btn-sm" onClick={next} disabled={!current}>
+        <button type="button" className="btn btn-sm" onClick={next} disabled={!current} aria-keyshortcuts="N ArrowRight" title="Tast N">
           Nytt kort
         </button>
         <span style={{ flex: 1 }} />
