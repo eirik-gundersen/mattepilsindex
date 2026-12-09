@@ -1,6 +1,6 @@
-// Layout for TDT4160: skrivebordet med vinduene, oppgavelinja (øverst på PC og nederst på mobil)
+// Layout for TDT4160: skrivebordet med vinduene, oppgavelinja (øverst på PC og nederst på mobil), sidenotatene til høyre,
 // sidefoten med overskrift, lenker, tilbakemelding og online lagring, og det graverte landskapet under.
-import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
+import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { LiveChat } from '#/chat/LiveChat'
 import { RenameButton } from '#/chat/RenameButton'
 import { notebookSnapshots } from '#/shared/notebook/client'
@@ -16,6 +16,7 @@ import { Icon, type IconName } from '#/subjects/tdt4160/components/Icon'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { store, sync } from '#/subjects/tdt4160/lib/store'
 import { notebook as notes } from '#/subjects/tdt4160/lib/pages'
+import { SideNotes } from '#/subjects/tdt4160/components/SideNotes'
 import appCss from '#/subjects/tdt4160/styles.css?url'
 import katexCss from 'katex/dist/katex.min.css?url'
 
@@ -53,6 +54,8 @@ const tasks: { to: '/tdt4160' | '/tdt4160/tema' | '/tdt4160/eksamen' | '/tdt4160
 ]
 
 function Layout() {
+  // Notatsidene har sin egen editor, med egen meny for markert tekst.
+  const notebook = useLocation({ select: (l) => l.pathname.startsWith('/tdt4160/notater') })
   return (
     <>
       <ChatbotHint />
@@ -140,6 +143,7 @@ function Layout() {
         </footer>
       </div>
       <div className="scene" aria-hidden="true" />
+      {!notebook && <SideNotes />}
       <LiveChat store={store} snapshots={snapshots} />
       <Calculator />
     </>

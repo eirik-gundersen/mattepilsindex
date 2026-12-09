@@ -1,7 +1,7 @@
 // Kommentarer til én video. Lagringen ligger i lib/comments.ts.
 import { useId, useRef, useState, type FormEvent } from 'react'
 import { addComment, COMMENTS_NOTICE, editComment, removeComment, useComments, type CommentInput, type VideoComment } from '../lib/comments'
-import { noteToHtml } from '../lib/noteFormat'
+import { noteToHtml } from '#/shared/sidenotes/noteFormat'
 import { formatTime, parseTime } from '../lib/time'
 import { Icon } from './Icon'
 import { LatexButton } from '#/shared/latex/LatexButton'

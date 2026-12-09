@@ -2,6 +2,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Md } from '#/shared/components/Md'
+import { useReveal } from '#/shared/sidenotes/reveal'
 import { useHydrated } from '#/shared/state/store'
 import { problemAnchor, type ProblemRef } from '../data/exams'
 import { topicNames } from '../data/topics'
@@ -57,6 +58,10 @@ export function ProblemCard({
     if (level !== undefined) onRated?.()
   }
   usePracticeShortcuts(hydrated ? onNext : undefined, toggleAnswer, rate)
+  // Et sidenotat i fasiten kan bare vises når fasiten er åpen (src/shared/sidenotes).
+  useReveal((section) => {
+    if (section === `svar-${p.key}` && !locked) setOpen(true)
+  })
 
   const myAnswer = (
     <MyAnswer
@@ -79,7 +84,13 @@ export function ProblemCard({
   )
 
   return (
-    <article className={`sunken prob stack${hidden ? ' ux-hidden' : ''}`} id={problemAnchor(problem.id)} style={{ gap: 10 }} aria-labelledby={`h-${problemAnchor(problem.id)}`}>
+    <article
+      className={`sunken prob stack${hidden ? ' ux-hidden' : ''}`}
+      id={problemAnchor(problem.id)}
+      style={{ gap: 10 }}
+      aria-labelledby={`h-${problemAnchor(problem.id)}`}
+      data-note-page={`/eksamen/${exam.id}`}
+    >
       <div className="prob-head">
         <h3 className="prob-num" id={`h-${problemAnchor(problem.id)}`}>
           {withSource ? `${exam.id.toUpperCase()} ${problem.id}` : problem.id}
@@ -118,7 +129,7 @@ export function ProblemCard({
       <div className={comparing ? 'my-answer-comparison' : 'my-answer-flow'}>
         {textBox && !writing && myAnswer}
         {open && (problem.answer || problem.explain) && (
-          <div className="answer">
+          <div className="answer" id={`svar-${p.key}`}>
             {problem.answer && (
               <>
                 <span className="answer-label">{fields ? 'Fra sensorveiledningen' : 'Fasit'}</span>

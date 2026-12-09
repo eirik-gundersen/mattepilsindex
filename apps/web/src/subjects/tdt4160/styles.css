@@ -1,5 +1,7 @@
 @import "../../chat/chat.css";
 @import "../../shared/sync/sync.css";
+@import "../../shared/sidenotes/sidenotes.css";
+@import "./sidenotes.css";
 @import "./ux.css";
 @import "./notebook.css";
 
