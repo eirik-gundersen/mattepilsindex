@@ -1,5 +1,5 @@
 // Øv: tilfeldige eksamensoppgaver, flashkort og drill som lager nye oppgaver.
-// Modus og utvalg ligger i adressen, så de kan lenkes til. Markdown-versjonen står i src/subjects/tdt4160/context.ts ('/ov').
+// Modus, utvalg og oppgaven du er på ligger i adressen, så de kan lenkes til og overlever en refresh. Markdown-versjonen står i src/subjects/tdt4160/context.ts ('/ov').
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Md } from '#/shared/components/Md'
@@ -19,7 +19,7 @@ import { pickWeighted } from '#/subjects/tdt4160/lib/pick'
 import { store, useLevels, type DrillEvent, type Level } from '#/subjects/tdt4160/lib/store'
 
 type Modus = 'oppgaver' | 'flashkort' | 'drill'
-type Search = { modus?: Modus; type?: string; tema?: TopicId; bunke?: DeckId; vurdering?: 'repeter' }
+type Search = { modus?: Modus; type?: string; tema?: TopicId; bunke?: DeckId; vurdering?: 'repeter'; oppgave?: string }
 
 const drillIds = Object.keys(drills) as DrillId[]
 const isTopic = (v: unknown): v is TopicId => typeof v === 'string' && (topicIds as string[]).includes(v)
@@ -33,13 +33,14 @@ export const Route = createFileRoute('/tdt4160/ov')({
     ...(typeof s.type === 'string' && s.type && { type: s.type }),
     ...(isTopic(s.tema) && { tema: s.tema }),
     ...(s.vurdering === 'repeter' && { vurdering: s.vurdering }),
+    ...(typeof s.oppgave === 'string' && s.oppgave && { oppgave: s.oppgave }),
   }),
   head: () => ({ meta: [{ title: 'Øv · TDT4160' }] }),
   component: Practice,
 })
 
 function Practice() {
-  const { modus = 'oppgaver', type, tema, bunke, vurdering } = Route.useSearch()
+  const { modus = 'oppgaver', type, tema, bunke, vurdering, oppgave } = Route.useSearch()
   const navigate = Route.useNavigate()
   const drill = drillIds.find((id) => id === type) ?? 'koding'
   return (
@@ -71,14 +72,24 @@ function Practice() {
         ) : modus === 'flashkort' ? (
           <Flashcards bunke={bunke} tema={tema} onChange={(f) => navigate({ search: { modus: 'flashkort', ...f }, replace: true, resetScroll: false })} />
         ) : (
-          <Problems type={type} tema={tema} review={vurdering === 'repeter'} />
+          <Problems type={type} tema={tema} review={vurdering === 'repeter'} oppgave={oppgave} />
         )}
       </div>
     </div>
   )
 }
 
-function usePracticeDeck<T extends { key: string }>(pool: T[], levels: Record<string, Level | undefined>, review = false) {
+/**
+ * Trekker neste oppgave fra `pool`. `shown` er oppgaven som står i adressen: den beholdes ved refresh hvis den fortsatt er
+ * i utvalget. `onPick` får hver nye oppgave, så den kan skrives til adressen.
+ */
+function usePracticeDeck<T extends { key: string }>(
+  pool: T[],
+  levels: Record<string, Level | undefined>,
+  review: boolean,
+  shown: string | undefined,
+  onPick: (key: string) => void,
+) {
   const hydrated = useHydrated()
   const [current, setCurrent] = useState<T>()
   const [round, setRound] = useState(0)
@@ -86,13 +97,21 @@ function usePracticeDeck<T extends { key: string }>(pool: T[], levels: Record<st
   const nextButton = useRef<HTMLButtonElement>(null)
   const level = (item: T) => levels[item.key]
   const eligible = review ? pool.filter((item) => level(item) === 0 || level(item) === 1) : pool
+  const pick = (avoid?: T) => {
+    const item = pickWeighted(eligible, level, avoid)
+    setCurrent(item)
+    if (item) onPick(item.key)
+  }
   const next = () => {
-    setCurrent(pickWeighted(eligible, level, current))
+    pick(current)
     setRound((r) => r + 1)
   }
 
   useEffect(() => {
-    if (hydrated) setCurrent(pickWeighted(eligible, level))
+    if (!hydrated) return
+    const kept = shown ? eligible.find((item) => item.key === shown) : undefined
+    if (kept) setCurrent(kept)
+    else pick()
     // Behold kortet ved egenvurdering. Bruk de nye nivåene ved neste trekk.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, hydrated, review])
@@ -106,7 +125,7 @@ function usePracticeDeck<T extends { key: string }>(pool: T[], levels: Record<st
   return { hydrated, current, round, next, card, nextButton, count: eligible.length, focusNext: () => nextButton.current?.focus() }
 }
 
-function Problems({ type, tema, review }: { type?: string; tema?: TopicId; review: boolean }) {
+function Problems({ type, tema, review, oppgave }: { type?: string; tema?: TopicId; review: boolean; oppgave?: string }) {
   const navigate = Route.useNavigate()
   const levels = useLevels('problems')
   const [scope, setScope] = store.useStored<'nye' | 'alle'>('ui:ov-utvalg', 'nye')
@@ -126,10 +145,12 @@ function Problems({ type, tema, review }: { type?: string; tema?: TopicId; revie
     const parent = p.problem.follows && `${p.exam.id}:${p.problem.follows}`
     if (parent && l !== undefined && (groupLevels[parent] === undefined || l < groupLevels[parent])) groupLevels[parent] = l
   }
-  const { hydrated, current, round, next, card, nextButton, count, focusNext } = usePracticeDeck(pool, groupLevels, review)
-
+  // Et nytt utvalg (set uten oppgave) trekker en ny oppgave.
   const set = (s: Search) =>
     navigate({ search: { modus: 'oppgaver', type, tema, vurdering: review ? 'repeter' : undefined, ...s }, replace: true, resetScroll: false })
+  const { hydrated, current, round, next, card, nextButton, count, focusNext } = usePracticeDeck(pool, groupLevels, review, oppgave, (key) =>
+    set({ oppgave: key }),
+  )
 
   return (
     <>
