@@ -75,3 +75,14 @@ test('Pilsbot er snill 80 % av gangene og frekk 20 %', () => {
   expect(buildMessages([], 'frekk')[0].content).toContain('frekk')
   for (const mood of ['snill', 'frekk'] as const) expect(systemPrompt(mood)).toContain('Aldri banning')
 })
+
+test('Pilsbot svarer på rim i begge humørene', () => {
+  for (const mood of ['snill', 'frekk'] as const) {
+    expect(systemPrompt(mood)).toContain('alltid på rim')
+    expect(systemPrompt(mood)).toContain('Rimet skal aldri gå foran et riktig svar')
+  }
+})
+
+test('Pilsbot beholder linjeskiftene i rimet', () => {
+  expect(cleanReply('Et register er raskt og lite,\nmen RAM er der du lagrer mye.')).toBe('Et register er raskt og lite,\nmen RAM er der du lagrer mye.')
+})
