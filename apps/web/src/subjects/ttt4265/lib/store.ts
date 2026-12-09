@@ -5,7 +5,7 @@
 //  questions/<tema>.<id>  QuestionState  egenvurdering av ett spørsmål
 //  topics/<tema>          TopicState     hvor godt man kan temaet (note: gammelt notat, flyttet til notes)
 //  videos/<id>            VideoState     sett (manuelt/auto), sist åpnet, avspilte deler (maks 200)
-//  comments/<id>          Comment        kommentar til en video, med valgfritt tidspunkt
+//  comments/<id>          Comment        kommentar til en video, med valgfritt tidspunkt (lib/comments.ts og src/shared/video)
 //  notes/<id>             Note           sidenotat, med valgfritt sitat (lib/notes.ts og src/shared/sidenotes)
 //  pages/<id>             Page           egen notatside med blokker fra editoren (src/shared/notebook/pages.ts)
 //  (IndexedDB) files      bilder i notatsidene, referert som «fil:<id>» (src/shared/state/files.ts)
@@ -37,7 +37,8 @@ export function setVideoSeen(id: string, seen: boolean) {
   store.put<VideoState>('videos', id, { seen, seenBy: 'manual' })
 }
 
-export type Comment = { video: string; text: string; /** Sekunder inn i videoen. */ at?: number; createdAt: number }
+/** En kommentar til en video (src/shared/video/comments.ts). */
+export type { Comment } from '#/shared/video/comments'
 
 /** Et sidenotat (src/shared/sidenotes/notes.ts). */
 export type { Note } from '#/shared/sidenotes/notes'

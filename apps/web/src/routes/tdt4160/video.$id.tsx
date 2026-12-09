@@ -1,10 +1,12 @@
-// Én forelesning: Panopto-spilleren (bredden velges ved å dra i kantene), første/andre time, «sett» og temaene den hører til.
-// Opptaket merkes som sett av seg selv når det meste er spilt av (src/shared/video). Stripen under viser hva du har sett.
+// Én forelesning: Panopto-spilleren (bredden velges ved å dra i kantene), første/andre time, «sett», temaene den hører til
+// og notatene til opptaket med tidspunkt (som i TTT4265). Opptaket merkes som sett av seg selv når det meste er spilt av
+// (src/shared/video). Stripen under viser hva du har sett.
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useHydrated } from '#/shared/state/store'
 import { useMarkOpened } from '#/shared/video/opened'
-import { playbackSample, remoteEmbed } from '#/shared/video/panopto'
+import { Comments } from '#/shared/video/Comments'
+import { playbackSample, playbackTime, remoteEmbed } from '#/shared/video/panopto'
 import { useVideoWatch } from '#/shared/video/useVideoWatch'
 import { canAutoMark } from '#/shared/video/watch'
 import { ResizablePlayer } from '#/subjects/tdt4160/components/ResizablePlayer'
@@ -12,6 +14,7 @@ import { WatchStrip } from '#/subjects/tdt4160/components/WatchStrip'
 import { Win } from '#/subjects/tdt4160/components/ui'
 import { fmtDate, getLecture, lectures, panoptoEmbed, panoptoViewer, partName, topicsOfLecture, videoKey, type Lecture } from '#/subjects/tdt4160/data/lectures'
 import { topicNames } from '#/subjects/tdt4160/data/topics'
+import { comments } from '#/subjects/tdt4160/lib/comments'
 import { setVideoSeen, store, type VideoState } from '#/subjects/tdt4160/lib/store'
 import { EMBED_ID, coverage } from '#/subjects/tdt4160/lib/videos'
 
@@ -21,8 +24,11 @@ export const Route = createFileRoute('/tdt4160/video/$id')({
     if (!l) throw notFound()
     return { title: `${l.code === 'Gjest' ? '' : `${l.code} `}${l.title}` }
   },
-  // ?time=2 viser andre time.
-  validateSearch: (s: Record<string, unknown>): { time?: number } => (Number(s.time) === 2 ? { time: 2 } : {}),
+  // ?time=2 viser andre time. ?t=90 starter opptaket 90 sekunder inn (lenker fra notatene).
+  validateSearch: (s: Record<string, unknown>): { time?: number; t?: number } => {
+    const t = Number(s.t)
+    return { ...(Number(s.time) === 2 ? { time: 2 } : {}), ...(s.t !== undefined && Number.isFinite(t) && t >= 0 ? { t } : {}) }
+  },
   head: ({ loaderData }) => ({ meta: [{ title: `${loaderData?.title ?? 'Video'} · TDT4160` }] }),
   component: Page,
 })
@@ -45,14 +51,29 @@ function LecturePage({ l }: { l: Lecture }) {
   const auto = seen && row?.seenBy === 'auto'
   const pct = coverage(row?.watch)
 
-  const { record } = useVideoWatch(store, key)
+  const { record, reset } = useVideoWatch(store, key)
   useMarkOpened(store, key)
+  // Hvor opptaket skal starte. `n` gjør at samme tidspunkt kan startes flere ganger. Et tidspunkt gjelder bare opptaket
+  // det ble valgt i, og et bytte av opptak laster ikke spilleren to ganger.
+  const t = Route.useSearch({ select: (s) => s.t })
+  const [start, setStart] = useState<{ key: string; at?: number; n: number }>({ key, at: t, n: 0 })
+  useEffect(() => {
+    setStart((s) => (s.key !== key ? { key, at: t, n: s.n } : t === undefined || s.at === t ? s : { key, at: t, n: s.n + 1 }))
+  }, [key, t])
+  const startAt = start.key === key ? start.at : t
   // Panopto sender avspillingstilstanden til siden som bygde inn spilleren, så adressen må med i lenken.
   const frame = useRef<HTMLIFrameElement>(null)
+  // Hvor langt opptaket har kommet. Et nytt notat får dette tidspunktet.
+  const currentTime = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    currentTime.current = undefined
+  }, [key])
   const [host, setHost] = useState('')
   useEffect(() => {
     setHost(window.location.origin)
     const onMessage = (event: MessageEvent) => {
+      const time = playbackTime(event, frame.current?.contentWindow ?? null, EMBED_ID)
+      if (time !== undefined) currentTime.current = time
       const sample = playbackSample(event, frame.current?.contentWindow ?? null, EMBED_ID)
       if (sample) record(sample)
     }
@@ -101,7 +122,7 @@ function LecturePage({ l }: { l: Lecture }) {
 
       <ResizablePlayer>
         <div className="video-player">
-          {host && <iframe ref={frame} key={video.panopto} src={remoteEmbed(panoptoEmbed(video.panopto), host, EMBED_ID)} title={`${title}${partName(l, part) ? `, ${partName(l, part).toLowerCase()}` : ''}`} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />}
+          {host && <iframe ref={frame} key={`${video.panopto}-${start.n}`} src={remoteEmbed(panoptoEmbed(video.panopto, startAt), host, EMBED_ID)} title={`${title}${partName(l, part) ? `, ${partName(l, part).toLowerCase()}` : ''}`} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />}
         </div>
         {hydrated && row?.watch && <WatchStrip watch={row.watch} seen={seen} />}
       </ResizablePlayer>
@@ -139,6 +160,20 @@ function LecturePage({ l }: { l: Lecture }) {
           </div>
         </div>
       )}
+
+      <Comments
+        api={comments}
+        video={key}
+        title={l.videos.length > 1 ? `Notater til ${partName(l, part).toLowerCase()}` : 'Notater til opptaket'}
+        className="video-notes stack"
+        getCurrentTime={() => currentTime.current}
+        onSeek={(at) => {
+          currentTime.current = undefined
+          reset()
+          frame.current?.scrollIntoView({ block: 'nearest' })
+          setStart((s) => ({ key, at, n: s.n + 1 }))
+        }}
+      />
 
       <div className="row video-nav">
         {prev ? (

@@ -69,7 +69,8 @@ export const lectureOf = (s: string) => lectures.find((l) => matches(l, s))
 /** '2026-09-10' → «10. sep.» */
 export const fmtDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' })
 
-export const panoptoEmbed = (id: string) =>
-  `https://ntnu.cloud.panopto.eu/Panopto/Pages/Embed.aspx?id=${id}&autoplay=false&offerviewer=true&showtitle=false&showbrand=false&captions=false&interactivity=all`
+/** `start` i sekunder starter avspillingen der (et tidspunkt i et videonotat). */
+export const panoptoEmbed = (id: string, start?: number) =>
+  `https://ntnu.cloud.panopto.eu/Panopto/Pages/Embed.aspx?id=${id}&autoplay=${start === undefined ? 'false' : 'true'}&offerviewer=true&showtitle=false&showbrand=false&captions=false&interactivity=all${start === undefined ? '' : `&start=${start}`}`
 
 export const panoptoViewer = (id: string) => `https://ntnu.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=${id}`
